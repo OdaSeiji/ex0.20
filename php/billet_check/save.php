@@ -1,5 +1,6 @@
 <?php
 // 棚卸しの保存。id があれば更新、無ければ新規。
+// 2026-11-30：号機ごと（press_machine_no 1〜4）に保存する。同じ日・同じ太さ・同じ号機がもうあれば、新規でもその行を上書きする。
 header("Content-Type: application/json; charset=UTF-8");
 require_once "../db.php";
 require_once "columns.php";
@@ -10,9 +11,14 @@ $staffId = (int)($body["staff_id"] ?? 0);
 $checkAt = (string)($body["check_at"] ?? "");
 $sizeId  = (int)($body["billet_size_id"] ?? 0);
 $values  = $body["values"] ?? [];
+$machine = (int)($body["press_machine_no"] ?? 0);
 
 if ($staffId <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkAt) || $sizeId <= 0) {
     echo json_encode(["ok" => false, "message" => "担当者・棚卸し日・太さを選んでください"], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if (!in_array($machine, BILLET_MACHINES, true)) {
+    echo json_encode(["ok" => false, "message" => "号機を選んでください"], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -21,6 +27,7 @@ $data = [
     "staff_id"       => $staffId,
     "check_at"       => $checkAt,
     "billet_size_id" => $sizeId,
+    "press_machine_no" => $machine,
     "A6N01228600"    => 0,   // 6N01 は 6N01A と同じ材質。列は使わない
     "A6N012281200"   => 0,
 ];
@@ -38,6 +45,11 @@ foreach (BILLET_COLUMNS as $key => [$col, $material, $length, $vn]) {
 }
 
 try {
+    if ($id <= 0) {
+        $f = $pdo->prepare("SELECT id FROM t_checkbillet WHERE check_at = :d AND billet_size_id = :s AND press_machine_no = :m");
+        $f->execute([":d" => $checkAt, ":s" => $sizeId, ":m" => $machine]);
+        $id = (int)($f->fetchColumn() ?: 0);
+    }
     if ($id > 0) {
         $sets = implode(", ", array_map(fn($c) => "`{$c}` = :{$c}", array_keys($data)));
         $stmt = $pdo->prepare("UPDATE t_checkbillet SET {$sets} WHERE id = :id");
