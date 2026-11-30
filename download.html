@@ -43,7 +43,7 @@
   </div>
 
   <h1 data-key="title">📥 ダウンロード</h1>
-  <div class="subtitle" data-key="subtitle">データを Excel（.xlsx）でダウンロードします</div>
+  <div class="subtitle" data-key="subtitle">データを CSV でダウンロードします</div>
 
   <div class="toolbar">
     <button class="btn btn-back" onclick="location.href='index.html'" data-key="btn_back">← 戻る</button>
@@ -57,18 +57,17 @@
         <div class="item-desc" data-key="qs_desc">押出ごとの品質のまとめ：押出日・押出時間・型番・品番・ビレット・切断数・不良数・良品数・各工程のチェック日・不良コード別の本数（301〜401）・号機・製造（Dubai/VN）・生産性（ton/h）・総時間・300/200コードの時間・オーダーシート番号。全期間、新しい押出から。</div>
         <div class="item-meta" data-key="qs_meta">列と見出しは旧画面（ex0.11）と同じ（aging_check_date は時効（硬度）の確認日）</div>
       </div>
-      <button class="btn btn-csv" onclick="download(this, './php/download/quality_summary.php')" data-key="btn_xlsx">📥 Excel</button>
+      <button class="btn btn-csv" onclick="download(this, './php/download/quality_summary.php')" data-key="btn_xlsx">📥 CSV</button>
     </div>
   </div>
 
-  <script src="./lib/xlsx.js"></script>
   <script>
     const dict = {
       ja: {
         title: "📥 ダウンロード",
-        subtitle: "データを Excel（.xlsx）でダウンロードします",
+        subtitle: "データを CSV でダウンロードします",
         btn_back: "← 戻る",
-        btn_xlsx: "📥 Excel",
+        btn_xlsx: "📥 CSV",
         downloading: "⏳ 作成中…",
         error: "ダウンロードに失敗しました",
         qs_desc: "押出ごとの品質のまとめ：押出日・押出時間・型番・品番・ビレット・切断数・不良数・良品数・各工程のチェック日・不良コード別の本数（301〜401）・号機・製造（Dubai/VN）・生産性（ton/h）・総時間・300/200コードの時間・オーダーシート番号。全期間、新しい押出から。",
@@ -76,9 +75,9 @@
       },
       vi: {
         title: "📥 Tải xuống",
-        subtitle: "Tải dữ liệu dạng Excel (.xlsx)",
+        subtitle: "Tải dữ liệu dạng CSV",
         btn_back: "← Quay lại",
-        btn_xlsx: "📥 Excel",
+        btn_xlsx: "📥 CSV",
         downloading: "⏳ Đang tạo…",
         error: "Tải xuống thất bại",
         qs_desc: "Tổng hợp chất lượng theo từng lần đùn: ngày đùn, thời gian đùn, mã khuôn, mã SP, phôi, số cây cắt, số NG, số OK, ngày kiểm tra từng công đoạn, số NG theo mã (301〜401), số máy, MFG (Dubai/VN), năng suất (ton/h), tổng thời gian, thời gian mã 300/200, số order sheet. Toàn bộ thời gian, mới nhất trước.",
@@ -99,21 +98,22 @@
       document.getElementById("btnVi").classList.toggle("active", lang === "vi");
     }
 
-    // サーバーから { sheet, file, header, rows } を受け取り、Excel（.xlsx）にして保存する（lib/xlsx.js = SheetJS）
+    // サーバーが作った CSV（UTF-8 BOM 付き）をそのまま保存する（2026-11-30 Excel から CSV に戻した）
     async function download(btn, url) {
       btn.disabled = true;
       btn.textContent = dict[currentLang].downloading;
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(res.status);
-        const data = await res.json();
-        const ws = XLSX.utils.aoa_to_sheet([data.header, ...data.rows]);
-        ws["!freeze"] = { xSplit: 0, ySplit: 1 };
-        ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: data.rows.length, c: data.header.length - 1 } }) };
-        ws["!cols"] = data.header.map(h => ({ wch: Math.max(8, String(h).length + 2) }));
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, data.sheet);
-        XLSX.writeFile(wb, data.file + ".xlsx", { compression: true });
+        const m = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "");
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = m ? m[1] : "download.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       } catch (e) {
         alert(dict[currentLang].error + " (" + e.message + ")");
       } finally {
