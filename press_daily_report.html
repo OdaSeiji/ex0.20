@@ -854,6 +854,9 @@
         dup_die_item: "・ID {id}（{machine}号機、開始 {start}）",
         dup_die_wrong: "パスワードが違います。",
         dup_die_cancel: "同じ日に同じ金型の押出があるので、保存を取りやめました",
+        overlap_alert: "同じ設備で、時間が重なる押出がすでにあります。\n{list}\n\n開始・終了の時刻を確かめてください。保存しませんでした。",
+        overlap_item: "・ID {id}（{die}、{start}〜{finish}）",
+        overlap_status: "同じ設備で時間が重なる押出があるので、保存できません",
         card_worktime: "作業時間ログ", sub_time_extrusion: "押出時間",
         sub_time_pull: "ストレッチ時間", sub_time_cut: "切断時間",
         col_code: "停止理由", col_date: "日付",
@@ -934,6 +937,9 @@
         dup_die_item: "・ID {id} (máy {machine}, bắt đầu {start})",
         dup_die_wrong: "Sai mật khẩu.",
         dup_die_cancel: "Đã hủy lưu vì có lần đùn cùng khuôn trong cùng ngày",
+        overlap_alert: "Đã có lần đùn trùng thời gian trên cùng máy.\n{list}\n\nVui lòng kiểm tra giờ bắt đầu và kết thúc. Chưa lưu.",
+        overlap_item: "・ID {id} ({die}, {start}〜{finish})",
+        overlap_status: "Không thể lưu vì trùng thời gian với lần đùn khác trên cùng máy",
         card_worktime: "Thời gian thao tác", sub_time_extrusion: "Thời gian đùn",
         sub_time_pull: "Thời gian kéo", sub_time_cut: "Thời gian cắt",
         col_code: "Nguyên nhân dừng máy", col_date: "Ngày",
@@ -2872,10 +2878,23 @@
       // validateRamData();
       // validateProductionTime();
     }
+    // 同じ設備で時間が重なる押出があってサーバーが止めたら、どれと重なるかを出して保存しない（2026-11-30）
+    function throwIfOverlap(res, data) {
+      if (!(res.status === 409 && data.overlap)) return;
+      const d = dict[currentLang];
+      const list = (data.overlaps || []).map(r => d.overlap_item
+        .replace("{id}", r.id)
+        .replace("{die}", r.die_number ?? "")
+        .replace("{start}", r.press_start_at ?? "")
+        .replace("{finish}", r.press_finish_at ?? "")).join("\n");
+      alert(d.overlap_alert.replace("{list}", list));
+      throw new Error(d.overlap_status);
+    }
     // 保存・更新を送る。同じ日に同じ金型の押出があってサーバーが止めたら、パスワードを聞いてもう一度送る
     async function postPressWithDuplicateCheck(url, payload, failMsg) {
       let res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       let data = await res.json();
+      throwIfOverlap(res, data);
       while (res.status === 409 && data.duplicate_die) {
         const d = dict[currentLang];
         const list = (data.same_presses || []).map(r => d.dup_die_item
@@ -2888,6 +2907,7 @@
         payload.duplicate_password = pw.trim();
         res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         data = await res.json();
+        throwIfOverlap(res, data);
       }
       if (!res.ok || !data.success) throw new Error(data.error || failMsg);
       return data;

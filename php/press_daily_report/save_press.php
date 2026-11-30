@@ -27,6 +27,7 @@ foreach (PRESS_REQUIRED_KEYS as $key) {
     }
 }
 
+checkMachineOverlapOrExit($pdo, $p);
 checkSameDayDieOrExit($pdo, $p, $body);
 
 try {

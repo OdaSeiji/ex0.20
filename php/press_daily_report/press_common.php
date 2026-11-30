@@ -196,6 +196,55 @@ function checkSameDayDieOrExit($pdo, $p, $body, $excludeId = 0) {
     exit;
 }
 
+// 同じ日・同じ設備で、押出の時間が重なっていたら 409 で止める（2026-11-30 ユーザー：パスワードでも通さない、1分の重なりもだめ）
+//   重なり ＝ 相手の開始 < 自分の終了 かつ 自分の開始 < 相手の終了。終了と次の開始が同じ時刻は重なりではない
+//   更新のとき（$excludeId あり）は、押出日・設備・開始・終了のどれかを変えたときだけ確かめる（昔の重なっている押出も、ほかの項目は直せる）
+function checkMachineOverlapOrExit($pdo, $p, $excludeId = 0) {
+    $start  = substr((string)$p["press_start_at"], 0, 5);
+    $finish = substr((string)$p["press_finish_at"], 0, 5);
+    if ($excludeId) {
+        $cur = $pdo->prepare("
+            SELECT press_date_at, press_machine_no,
+                   DATE_FORMAT(press_start_at, '%H:%i') AS s, DATE_FORMAT(press_finish_at, '%H:%i') AS f
+            FROM t_press WHERE id = :id
+        ");
+        $cur->bindValue(":id", (int)$excludeId, PDO::PARAM_INT);
+        $cur->execute();
+        $row = $cur->fetch(PDO::FETCH_ASSOC);
+        if ($row && $row["press_date_at"] === $p["press_date_at"] && (int)$row["press_machine_no"] === (int)$p["press_machine_no"]
+            && $row["s"] === $start && $row["f"] === $finish) return;
+    }
+    $stmt = $pdo->prepare("
+        SELECT t.id, d.die_number,
+               DATE_FORMAT(t.press_start_at, '%H:%i') AS press_start_at,
+               DATE_FORMAT(t.press_finish_at, '%H:%i') AS press_finish_at
+        FROM t_press t
+        LEFT JOIN m_dies d ON d.id = t.dies_id
+        WHERE t.press_date_at = :date
+          AND t.press_machine_no = :machine
+          AND t.id <> :exclude_id
+          AND t.press_start_at < CAST(:finish AS TIME)
+          AND CAST(:start AS TIME) < t.press_finish_at
+        ORDER BY t.press_start_at, t.id
+    ");
+    $stmt->bindValue(":date", $p["press_date_at"], PDO::PARAM_STR);
+    $stmt->bindValue(":machine", (int)$p["press_machine_no"], PDO::PARAM_INT);
+    $stmt->bindValue(":exclude_id", (int)$excludeId, PDO::PARAM_INT);
+    $stmt->bindValue(":start", $start, PDO::PARAM_STR);
+    $stmt->bindValue(":finish", $finish, PDO::PARAM_STR);
+    $stmt->execute();
+    $overlaps = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if (!$overlaps) return;
+    http_response_code(409);
+    echo json_encode([
+        "success"  => false,
+        "overlap"  => true,
+        "overlaps" => $overlaps,
+        "error"    => "同じ設備で、時間が重なる押出がすでにあります",
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 const PRESS_REQUIRED_KEYS = [
     "dies_id", "is_washed_die", "press_date_at", "pressing_type_id", "press_machine_no",
     "billet_size", "billet_length", "plan_billet_quantities", "actual_billet_quantities",
