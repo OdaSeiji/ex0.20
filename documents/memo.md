@@ -7811,3 +7811,16 @@ http://10.163.50.17/ex0.20/production_number.html
 ## メモ：t_checkbillet はあとで整理する
 - 列名に太さ（228）が入っているのに、太さは billet_size_id で分けている。分かりにくい（ユーザー「センス無い」）
 - 詳しくは documents/2026-10-25_session_handover.md §4 の 26
+
+
+# 2026/12/01
+実行結果。
+```
+PS C:\Users\odaseiji\htdocs\ex0.20\documents> Get-Content .\2026-11-30_checkbillet_machine_no.sql | mysql -u root -p -h 10.163.50.17 extrusion
+Enter password: ********
+all_rows        machine_rows
+2021    0
+Field   Type    Null    Key     Default Extra
+press_machine_no        tinyint(4)      YES             NULL
+PS C:\Users\odaseiji\htdocs\ex0.20\documents>
+```
