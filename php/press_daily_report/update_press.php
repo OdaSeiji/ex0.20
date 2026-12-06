@@ -2,6 +2,7 @@
 header("Content-Type: application/json; charset=UTF-8");
 require_once "../db.php";
 require_once "press_common.php";
+require_once "productivity_rules.php";
 
 $body = json_decode(file_get_contents("php://input"), true);
 if (!is_array($body) || !isset($body["press"]) || !is_array($body["press"]) || empty($body["id"])) {
@@ -39,6 +40,8 @@ try {
     $pressValidationLocked = true;
     $pdo->beginTransaction();
     validatePressInputRules($pdo, $p, $time, $pressId);
+    $rackLocked = array_sum(pressEditLocks($pdo, $pressId)) > 0;
+    ppValidate($pdo, $p, $time, $bundle, $rack, $workLen, $pull, $cut, $subStaff, $body["cycle_reason"] ?? "", $pressId, $rackLocked);
 
     $exists = $pdo->prepare("SELECT id FROM t_press WHERE id = :id");
     $exists->bindValue(":id", $pressId, PDO::PARAM_INT);

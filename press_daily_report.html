@@ -287,6 +287,12 @@
     @media(max-width:1330px) { .layout { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); } }
     @media(max-width:1000px) { .layout { grid-template-columns:minmax(0,1fr); } .lang-buttons { position:static; text-align:right; margin-bottom:8px; } .toolbar { position:static; } }
 </style>
+<style>
+body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6px;margin-bottom:6px}.mid-col{gap:6px}.card-header{padding:4px 8px}.card-body{padding:6px}.form-grid{gap:3px}.form-group{gap:1px}.basic-card .form-grid>.form-group>div{gap:4px!important}.add-form-row,.time-add-form,.work-add-row{margin-top:4px}.sub-title{margin:5px 0 3px}input[type=text],input[type=date],input[type=number],select{min-height:24px;padding:2px 4px;font-size:12px}.btn{padding:4px 8px}.table-wrap{margin-bottom:4px}th,td{padding:3px 4px}.summary-wrap{max-height:60vh}.toolbar{margin-bottom:4px;gap:5px;padding:4px}.pp-save-status{min-height:24px;padding:3px 8px;margin-bottom:4px;overflow-wrap:anywhere}.summary-wrap #summary__table{min-width:1040px;table-layout:fixed}.summary-wrap #summary__table th,.summary-wrap #summary__table td{padding:3px 4px;font-size:11px;overflow:hidden;text-overflow:ellipsis}.mid-col .table-wrap,.right-card .table-wrap,.time-card .table-wrap{max-height:160px;overflow-y:auto}
+#pp-cycle{padding:5px 7px;border:1px solid #b9cce1;background:#f1f6fc;border-radius:4px;color:#24415f;font-size:11px}#pp-cycle[data-state=bad]{background:#fff0f0;border-color:#d66b6b;color:#a42020}#pp-cycle[data-state=ok]{background:#f0f8f1;border-color:#9ccca6;color:#225e37}.pp-numbers{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pp-numbers b{font-size:14px;font-variant-numeric:tabular-nums}.pp-numbers small{font-size:11px}#pp-reason{width:100%;padding:4px;border:1px solid #d66b6b;border-radius:3px;resize:vertical;font:inherit}#pp-reason-wrap[hidden],#pp-retry[hidden]{display:none!important}
+@media(min-width:1200px){.layout{grid-template-columns:minmax(440px,2fr) minmax(255px,1.2fr) minmax(160px,.75fr) minmax(230px,1fr)}}.summary-wrap #summary__table :is(th,td):nth-child(1){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(2){width:38px}.summary-wrap #summary__table :is(th,td):nth-child(3){width:142px}.summary-wrap #summary__table :is(th,td):nth-child(4){width:105px}.summary-wrap #summary__table :is(th,td):nth-child(5){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(6){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(7){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(8){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(9){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(10){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(11){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(12){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(13){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(14){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(15){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(16){width:140px}
+</style>
+<script src="./js/press_productivity.js"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -409,6 +415,13 @@
                 </div>
               </div>
             </div>
+          </div>
+          <div id="pp-cycle" class="form-group full" data-state="idle">
+            <strong id="pp-cycle-label">押出サイクル（分/本）</strong>
+            <div class="pp-numbers"><span><small id="pp-prev-label">前回</small> <b id="pp-prev">—</b></span><span><small id="pp-now-label">今回</small> <b id="pp-now">—</b></span><span><small id="pp-diff-label">差</small> <b id="pp-diff">—</b></span></div>
+            <small id="pp-ref"></small><small id="pp-cycle-msg" role="status"></small>
+            <button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button>
+            <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
           </div>
           <div class="form-group full">
             <div style="display:flex; gap:10px;">
@@ -672,7 +685,6 @@
       <span data-key="lbl_editing">編集中</span>: ID <span id="editing-id__label"></span>
       <button type="button" class="btn btn-cancel-edit" id="cancel-edit__button" data-key="btn_cancel_edit">キャンセル</button>
     </span>
-    <span id="save-status__label" class="save-status"></span>
     <input type="hidden" id="existing_scan_filename" value="" />
     <div class="form-group" style="width:70px;">
       <label data-key="lbl_filter_machine">設備</label>
@@ -707,6 +719,7 @@
     <button class="btn btn-csv" id="download_data" data-key="btn_download" style="margin-left:8px;">📥 ダウンロード</button>
   </div>
 
+  <div id="save-status__label" class="save-status pp-save-status" role="status"></div>
   <!-- 実績一覧 -->
   <div class="card">
     <div class="card-header" data-key="card_summary">実績一覧</div>
@@ -730,11 +743,10 @@
               <th data-key="sc_ram_speed">ラム速度</th>
               <th data-key="sc_die_temp">金型温度</th>
               <th data-key="sc_scan">添付</th>
-              <th data-key="sc_source">入力元</th>
               <th class="sortable" data-sort="inserted"><span data-key="sc_inserted">入力日時</span><span class="sort-mark"></span></th>
             </tr>
           </thead>
-          <tbody><tr><td colspan="17" class="empty-note" data-key="empty_summary">実績データなし</td></tr></tbody>
+          <tbody><tr><td colspan="16" class="empty-note" data-key="empty_summary">実績データなし</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1030,6 +1042,7 @@
       document.getElementById("previewCloseButton").textContent = lang === "vi" ? "Đóng / ESC" : "閉じる / ESC";
       refreshStaffSearch();
       if (typeof renderSummaryTable === "function") renderSummaryTable();
+      checkAllRequiredFields();
     }
 
     /* ラム速度・圧力・温度テーブル：No.1〜No.5 を組み立て */
@@ -1497,23 +1510,44 @@
     // 押出指示書は、左の日付（押出日）と計画日が同じものだけを出す（2026-11-25）。日付が空なら直近5件
     async function loadDirectivesForDie(dieId) {
       const date = document.getElementById("date__input").value;
-      const res = await fetch("./php/press_daily_report/get_directives.php?die_id=" + encodeURIComponent(dieId)
-        + (date ? "&date=" + encodeURIComponent(date) : ""));
-      directiveList = await res.json();
-
+      const seq = ++ppDirectiveSerial;
       const sel = document.getElementById("press-directive__select");
-      sel.innerHTML = "";
-      // 日付を入れているのに、その日の指示書が無い → 赤くして「指示書なし」
-      const none = !directiveList.length && !!date;
-      sel.classList.toggle("directive-none", none);
-      sel.title = none ? dict[currentLang].directive_none + " (" + date + ")" : "";
-      if (!directiveList.length) {
-        sel.appendChild(new Option(none ? dict[currentLang].directive_none : "-", "0"));
-        return;
+      ppDirectivePending = true;
+      sel.innerHTML = '<option value="0">…</option>';
+      directiveList = [];
+      sel.classList.remove("directive-none");
+      checkAllRequiredFields();
+      try {
+        if (!date) { sel.innerHTML = '<option value="0">-</option>'; return; }
+        const res = await fetch("./php/press_daily_report/get_directives.php?die_id=" + encodeURIComponent(dieId) + "&date=" + encodeURIComponent(date));
+        if (!res.ok) throw Error("HTTP " + res.status);
+        const list = await res.json();
+        if (!Array.isArray(list)) throw Error("Invalid response");
+        if (seq !== ppDirectiveSerial || String(dieId) !== document.getElementById("die__select").value || date !== document.getElementById("date__input").value) return;
+        directiveList = list;
+        sel.replaceChildren();
+        if (!list.length) {
+          sel.appendChild(new Option(dict[currentLang].directive_none, "0"));
+          sel.classList.add("directive-none");
+          document.querySelector(".layout").inert = true;
+          document.getElementById("save__button").disabled = true;
+          document.getElementById("update__button").disabled = true;
+          if (!editingPressId) {
+            alert(ppTr("指示書がありません。入力できません。画面を再読み込みします。", "Không có phiếu đùn. Không được nhập báo cáo. Trang sẽ tải lại."));
+            location.reload();
+          }
+          return;
+        }
+        list.forEach(d => sel.appendChild(new Option(d.plan_date_at, d.id)));
+        sel.value = list[0].id;
+        applyDirective(list[0]);
+      } catch (e) {
+        if (seq !== ppDirectiveSerial) return;
+        sel.innerHTML = '<option value="0">!</option>';
+        showSaveStatus(ppTr("指示書取得エラー", "Không tải được phiếu đùn. Chọn lại khuôn."), true);
+      } finally {
+        if (seq === ppDirectiveSerial) { ppDirectivePending = false; checkAllRequiredFields(); }
       }
-      directiveList.forEach(d => sel.appendChild(new Option(d.plan_date_at, d.id)));
-      sel.value = directiveList[0].id;
-      applyDirective(directiveList[0]);
     }
 
     function onDirectiveChange() {
@@ -2587,7 +2621,7 @@
       const tbody = document.querySelector("#summary__table tbody");
       updateSortMarks();
       if (!summaryRows.length) {
-        tbody.innerHTML = `<tr><td colspan="17" class="empty-note">${dict[currentLang].empty_summary}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="16" class="empty-note">${dict[currentLang].empty_summary}</td></tr>`;
         return;
       }
       tbody.innerHTML = [...summaryRows].sort(compareSummaryRows).map(r => {
@@ -2612,7 +2646,6 @@
             <td class="mono right">${r.actual_ram_speed ?? "-"}</td>
             <td class="mono right">${r.actual_die_temperature ?? "-"}</td>
             <td>${scan}</td>
-            <td class="left">${sourceLabel(r.entry_source, true)}</td>
             <td class="mono left">${r.inserted_at ?? "-"}</td>
           </tr>`;
       }).join("");
@@ -2754,7 +2787,8 @@
       checkMachineBillet();
       refreshStaffSearch();
       const cardBody = document.querySelector(".basic-card .card-body");
-      const valid = !cardBody.querySelector(".field-empty, .field-invalid");
+      const cycleOk = ppRender();
+      const valid = !ppBusy && cycleOk && !cardBody.querySelector(".field-empty, .field-invalid");
       if (editingPressId) {
         document.getElementById("save__button").disabled = true;
         document.getElementById("update__button").disabled = !valid;
@@ -3027,7 +3061,7 @@
     }
 
     function stopOverlap(rows) {
-      const intervals = rows.filter(r => String(r.code).trim() !== "401");
+      const intervals = rows; // Stop 401 is billet jam, not NG 401.
       const sec = t => {
         const m = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(String(t).trim());
         return m ? Number(m[1])*3600+Number(m[2])*60+Number(m[3]||0) : NaN;
@@ -3042,6 +3076,7 @@
     }
 
     function validateBeforeSave() {
+      if (!ppRender()) throw new Error(ppTr("指示書・サイクル・停止時間を確認してください", "Kiểm tra phiếu đùn, chu kỳ và thời gian dừng"));
       if (!checkMachineBillet() || !["1","2","3"].includes(v("machine-number__select"))) throw new Error(currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
       const overlap = stopOverlap(collectTimeRows());
       if (overlap) throw new Error(overlap);
@@ -3103,6 +3138,7 @@
     }
 
     function resetPressForm() {
+      ppReset();
       document.querySelectorAll(".auto-filled").forEach(el=>el.classList.remove("auto-filled"));
       document.querySelectorAll(".basic-card .card-body input[type=text], .basic-card .card-body input[type=date]").forEach(el => {
         el.value = "";
@@ -3158,6 +3194,7 @@
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || "読み込みに失敗しました");
 
+        ppReset();
         const p = data.press;
 
         // 基本情報
@@ -3189,6 +3226,7 @@
         document.getElementById("first_actual_length").value = p.first_actual_length ?? "";
         document.getElementById("stretch-ratio__input").value = p.stretch_ratio ?? "";
         document.getElementById("special_note").value = p.special_note ?? "";
+        ppLoadNote();
 
         const staffSel = document.getElementById("name__select");
         if (p.staff_id && !staffSel.querySelector(`option[value="${p.staff_id}"]`)) {
@@ -3256,8 +3294,11 @@
     });
 
     document.getElementById("update__button").addEventListener("click", async function () {
+      if (ppBusy) return;
+      ppBusy = true;
       const btn = this;
       btn.disabled = true;
+      checkAllRequiredFields();
       showSaveStatus("更新中...", false);
       try {
          validateBeforeSave();
@@ -3273,6 +3314,7 @@
           pull: pullHandlers.collect(),
           cut: cutHandlers.collect(),
           subStaff: subStaff.map(st => st.id),
+          cycle_reason: document.getElementById("pp-reason").value.trim(),
         };
         const data = await postPressWithDuplicateCheck("./php/press_daily_report/update_press.php", payload, "更新に失敗しました");
 
@@ -3281,13 +3323,18 @@
         loadSummary();
       } catch (err) {
         showSaveStatus("❌ " + err.message, true);
+      } finally {
+        ppBusy = false;
         checkAllRequiredFields();
       }
     });
 
     document.getElementById("save__button").addEventListener("click", async function () {
+      if (ppBusy) return;
+      ppBusy = true;
       const btn = this;
       btn.disabled = true;
+      checkAllRequiredFields();
       showSaveStatus("保存中...", false);
       try {
         validateBeforeSave();
@@ -3301,6 +3348,7 @@
           pull: pullHandlers.collect(),
           cut: cutHandlers.collect(),
           subStaff: subStaff.map(st => st.id),
+          cycle_reason: document.getElementById("pp-reason").value.trim(),
         };
         const data = await postPressWithDuplicateCheck("./php/press_daily_report/save_press.php", payload, "保存に失敗しました");
 
@@ -3309,6 +3357,8 @@
         loadSummary();
       } catch (err) {
         showSaveStatus("❌ " + err.message, true);
+      } finally {
+        ppBusy = false;
         checkAllRequiredFields();
       }
     });
@@ -3321,6 +3371,7 @@
           loadStaffList();
           document.getElementById("billet-size__select").addEventListener("change", () => {checkMachineBillet(true);checkAllRequiredFields();});
           document.querySelector(".basic-card").addEventListener("input", e=>e.target.classList.remove("auto-filled"));
+          ppInit();
           initRequiredFieldChecks();
           loadSummary();
   </script>

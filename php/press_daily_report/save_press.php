@@ -2,6 +2,7 @@
 header("Content-Type: application/json; charset=UTF-8");
 require_once "../db.php";
 require_once "press_common.php";
+require_once "productivity_rules.php";
 
 $body = json_decode(file_get_contents("php://input"), true);
 if (!is_array($body) || !isset($body["press"]) || !is_array($body["press"])) {
@@ -35,6 +36,7 @@ try {
     $pressValidationLocked = true;
     $pdo->beginTransaction();
     validatePressInputRules($pdo, $p, $time);
+    ppValidate($pdo, $p, $time, $bundle, $rack, $workLen, $pull, $cut, $subStaff, $body["cycle_reason"] ?? "");
 
     $p["die_production_number_variant_id"] = resolveDieProductionNumberVariantId($pdo, toIntOrNull($p["press_directive_id"] ?? null));
 

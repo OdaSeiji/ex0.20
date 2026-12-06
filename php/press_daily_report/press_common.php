@@ -334,7 +334,7 @@ function validatePressInputRules($pdo, $p, $time, $excludeId = 0) {
         $a = pressValidationSeconds($row["time_start"] ?? "");
         $b = pressValidationSeconds($row["time_end"] ?? "");
         if ($a >= $b) throw new InvalidArgumentException("停止時刻が不正です / Thời gian dừng không hợp lệ");
-        if ($code === "401") continue;
+        // Stop 401 = billet jam; NG 401 is a different table.
         foreach ($ranges as $r) {
             if ($a < $r[1] && $b > $r[0]) {
                 throw new InvalidArgumentException("停止時間重複 / Thời gian dừng chồng lấn: {$code} / {$r[2]}");
