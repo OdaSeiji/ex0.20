@@ -6,13 +6,16 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) { http_response_code(400); ech
 $sql = "SELECT pl.id, pl.plan_date, pl.press_machine, pl.dies_id, d.die_number, d.hole,
  dm.die_diamater, pl.production_number_id, pn.production_number, pl.pressing_type_id,
  pl.quantity, pl.billet_length, pl.shift_id, pl.ordinal,
- (SELECT MAX(t.id) FROM t_press_directive t
- JOIN m_die_production_number_variants v ON v.id=t.die_production_number_variant_id
+ (SELECT t.id FROM t_press_directive t
+ LEFT JOIN m_die_production_number_variants v ON v.id=t.die_production_number_variant_id
  WHERE t.plan_date_at=pl.plan_date AND t.dies_id=pl.dies_id
- AND v.production_number_id=pl.production_number_id AND t.press_machine=pl.press_machine
- AND t.pressing_type_id=pl.pressing_type_id) AS directive_id,
+ AND t.press_machine=pl.press_machine
+ AND t.pressing_type_id=pl.pressing_type_id ORDER BY CASE WHEN v.production_number_id=pl.production_number_id THEN 0 ELSE 1 END, t.id DESC LIMIT 1) AS directive_id,
+ (SELECT MAX(t.id) FROM t_press_directive t JOIN m_die_production_number_variants v ON v.id=t.die_production_number_variant_id
+ WHERE t.plan_date_at=pl.plan_date AND t.dies_id=pl.dies_id AND t.press_machine=pl.press_machine
+ AND t.pressing_type_id=pl.pressing_type_id AND v.production_number_id=pl.production_number_id) AS exact_directive_id,
  (SELECT COUNT(*) FROM t_press_plan p2 WHERE p2.plan_date=pl.plan_date AND p2.dies_id=pl.dies_id
- AND p2.production_number_id=pl.production_number_id AND p2.press_machine=pl.press_machine
+ AND p2.press_machine=pl.press_machine
  AND p2.pressing_type_id=pl.pressing_type_id) AS group_count
  FROM t_press_plan pl LEFT JOIN m_dies d ON d.id=pl.dies_id
  LEFT JOIN m_dies_diamater dm ON dm.id=d.die_diamater_id
