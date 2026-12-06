@@ -690,6 +690,17 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 #historyCard .history-scroll{height:100px}#historyCard table{table-layout:fixed}#historyCard td,#historyCard th{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #formCard .form-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;align-items:start}#formCard .fi-label{height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#formCard .fi-prev{display:block;height:14px;min-height:14px;max-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#formCard .form-item :is(input,select){height:28px;min-height:28px}#formCard .form-item.full textarea{height:60px;min-height:60px;resize:none}#speedKpi,#speedKpi:empty{display:flex;height:32px;min-height:32px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}#speedKpi span{overflow:hidden;text-overflow:ellipsis}#formCard .form-item[data-field="fRamSpeed"] input.ram-review{background:#fff0f0;border:1px solid #c62828;color:#b42318}
 @media(max-width:1000px){.directive-layout{grid-template-columns:minmax(0,1fr) 260px}#formCard .form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#dieCard .die-header-bar{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.directive-layout{grid-template-columns:1fr}#planQueue{position:static;grid-row:1}#queueRows{height:180px}#formCard .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Emphasize the productivity and ram comparison strip without changing KPI logic. */
+#speedKpi{height:auto;min-height:40px;flex-wrap:wrap;white-space:normal;overflow:visible;gap:4px 16px;padding:6px 10px;background:#EAF2FA;border:1px solid #B6CDE3;border-left:4px solid #005BAC;border-radius:3px;color:#263238;font-size:12px;font-weight:600;line-height:20px}
+#speedKpi:empty{min-height:40px;height:40px;background:#F3F5F7;border:1px solid #D5DCE3}
+#speedKpi span{overflow:visible;text-overflow:clip;white-space:nowrap}
+#speedKpi strong{font-size:16px;font-weight:700;color:#005BAC;font-variant-numeric:tabular-nums}
+#speedKpi[data-state="review"] span:last-child{background:#FFF4D6;border:1px solid #E6CF90;border-radius:3px;padding:1px 7px;color:#785000}
+#speedKpi[data-state="review"] span:last-child strong{color:#925400;font-size:17px}
+#speedKpi[data-state="up"] span:last-child strong{color:#166534}
+@media(max-width:700px){#speedKpi{gap:3px 10px}#speedKpi span{white-space:normal}}
+
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
