@@ -482,7 +482,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 .toolbar{justify-content:flex-start;align-items:flex-end;gap:8px}
 .toolbar .report-actions,.toolbar .history-filters{gap:5px}
 .toolbar .history-filters{margin:0;justify-content:flex-start}
-#save-status__label.pp-save-status{display:block;box-sizing:border-box;height:24px;min-height:24px;max-height:24px;overflow:auto;white-space:nowrap;line-height:18px;padding:2px 6px;margin:0}
+#save-status__label.pp-save-status{display:block;box-sizing:border-box;height:24px;min-height:24px;max-height:24px;overflow-x:hidden;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;line-height:18px;padding:2px 6px;margin:0}
 #save-status__label.pp-save-status:empty{display:block}
 #report-entry-layout .rack-lock-note{display:block;box-sizing:border-box;height:28px;min-height:28px;margin:0 0 3px;overflow:auto;font-size:10px;line-height:13px;visibility:hidden}
 #report-entry-layout .rack-locked .rack-lock-note{visibility:visible}
@@ -618,7 +618,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 #pp-cycle #pp-share{position:relative;font-size:10px;line-height:15px}
 #report-entry-layout .range-feedback{height:27px;min-height:27px;overflow:auto;font-size:11px;line-height:13px;color:#a16207}
 #report-entry-layout .range-feedback[data-level=error]{color:#b42318}
-.input-validation{height:24px;box-sizing:border-box;line-height:18px;white-space:nowrap;overflow:auto;padding:2px 6px;font-size:12px;color:#24734a;background:#f4f7f9}
+.input-validation{height:38px;min-height:38px;max-height:38px;box-sizing:border-box;line-height:16px;white-space:normal;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:3px 6px;font-size:12px;color:#24734a;background:#f4f7f9}
+.input-validation[data-level=idle]{color:#64748b;background:transparent}
 .input-validation[data-level=error]{color:#b42318}
 .input-validation[data-level=warn]{color:#a16207}
 </style>
@@ -1070,7 +1071,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
     </div>
   </div>
 
-  <div id="input-validation" class="input-validation" role="status"></div>
+  <div id="input-validation" class="input-validation" data-level="idle" role="status"></div>
   <div id="save-status__label" class="save-status pp-save-status" role="status"></div>
   <!-- 実績一覧 -->
   <div class="card history-card">
@@ -3227,6 +3228,17 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       return issues;
     }
 
+    // Do not present a blank or still-incomplete new form as a failed report.
+    function inputNoticeState(p,editing,issues,warnings,rangeErrors){
+      const selectedDie=Number(p.dies_id)>0;
+      const started=selectedDie||Boolean(String(p.press_start_at??"").trim()||String(p.press_finish_at??"").trim()||String(p.actual_billet_quantities??"").trim());
+      const ready=selectedDie&&Number(p.press_directive_id)>0&&Boolean(p.press_date_at)&&Number(p.actual_billet_quantities)>0&&Number.isFinite(ppSeconds(p.press_start_at))&&Number.isFinite(ppSeconds(p.press_finish_at));
+      if(!editing&&!ready&&!rangeErrors.length){
+        return {level:"idle",message:started?ppTr("入力中… 必須項目を入力してください。","Đang nhập báo cáo — hoàn thành các mục bắt buộc."):""};
+      }
+      return {level:issues.length?"error":warnings.length?"warn":"ok",message:issues.length?ppTr("保存不可：","Chưa thể lưu: ")+issues.join(" · "):ppTr("入力チェックOK","Đạt kiểm tra đầu vào")+(warnings.length?" · "+warnings.join(" · "):"")};
+    }
+
     function checkAllRequiredFields() {
       REQUIRED_FIELD_IDS.forEach(checkRequiredField);
       validateAllFields();
@@ -3239,9 +3251,10 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       renderRangeFeedback(range);
       const issues=getSaveIssues(cycleOk,cardBody,range);
       const notice=document.getElementById("input-validation");
-      notice.dataset.level=issues.length?"error":range.warnings.length?"warn":"ok";
-      notice.textContent=issues.length?ppTr("保存不可：","Chưa thể lưu: ")+issues.join(" · "):ppTr("入力チェックOK","Đạt kiểm tra đầu vào")+(range.warnings.length?" · "+range.warnings.join(" · "):"");
-      notice.title=notice.textContent;
+      const display=inputNoticeState(collectPressData(null),Boolean(editingPressId),issues,range.warnings,range.errors);
+      notice.dataset.level=display.level;
+      notice.textContent=display.message;
+      notice.title=display.message;
       const valid=!ppBusy&&cycleOk&&subStaff.length>0&&!cardBody.querySelector(".field-empty,.field-invalid")&&issues.length===0;
       if (editingPressId) {
         document.getElementById("save__button").disabled = true;
