@@ -1248,10 +1248,10 @@ renderSpeedKpi();
 				if (editingId)
 					document.getElementById('editBadge').textContent =
 						`${dict[lang].editing}: ID ${editingId}`;
-				document.querySelectorAll('[id^=prevF]').forEach((el) => {
-					const val = el.querySelector('.val');
-					if (val) el.innerHTML = `${dict[lang].prev_label}: ${val.outerHTML}`;
-				});
+				document.querySelectorAll('[id^=prevF][data-prev-value]').forEach(el => {
+                    const field = 'f' + el.id.slice(5);
+                    renderPreviousValue(field, el, el.dataset.prevValue);
+                });
 			}
 
 			function showToast(msg, ok = true) {
@@ -1732,7 +1732,23 @@ renderSpeedKpi();
 				await loadHistory(selectedDie.id);
 			}
 
-			function loadIntoForm(r) {
+			function renderPreviousValue(id, prevEl, raw) {
+                prevEl.replaceChildren();
+                if (raw == null || raw === '') { delete prevEl.dataset.prevValue; return; }
+                prevEl.dataset.prevValue = String(raw);
+                const field = document.getElementById(id);
+                let display = String(raw);
+                if (field && field.tagName === 'SELECT') {
+                    const option = Array.from(field.options).find(o => o.value === String(raw));
+                    display = option ? option.textContent.trim() : (currentLang() === 'vi' ? 'Không còn trong danh mục' : 'マスターに登録なし');
+                }
+                const span = document.createElement('span');
+                span.className = 'val';
+                span.textContent = display;
+                prevEl.append(document.createTextNode(dict[currentLang()].prev_label + ': '), span);
+            }
+
+            function loadIntoForm(r) {
 				editingId = r.id;
 				originalPlanDate = r.plan_date_at ?? null;
 				document.getElementById('editBadge').style.display = '';
@@ -1769,11 +1785,7 @@ renderSpeedKpi();
 					const prevEl = document.getElementById(
 						'prev' + id[0].toUpperCase() + id.slice(1),
 					);
-					if (prevEl)
-						prevEl.innerHTML =
-							vals[id] !== ''
-								? `${dict[currentLang()].prev_label}: <span class="val">${vals[id]}</span>`
-								: '';
+					if (prevEl) renderPreviousValue(id, prevEl, vals[id]);
 				});
 
 				if (r.die_production_number_variant_id) {
@@ -1870,7 +1882,7 @@ renderSpeedKpi();
 					const prevEl = document.getElementById(
 						'prev' + id[0].toUpperCase() + id.slice(1),
 					);
-					if (prevEl) prevEl.innerHTML = '';
+					if (prevEl) { prevEl.replaceChildren(); delete prevEl.dataset.prevValue; }
 				});
 				document.getElementById('fMachine').value = '1';
 				document.getElementById('fCooling').value = '1';
