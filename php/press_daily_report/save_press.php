@@ -29,8 +29,12 @@ foreach (PRESS_REQUIRED_KEYS as $key) {
 
 checkSameDayDieOrExit($pdo, $p, $body);
 
+$pressValidationLocked = false;
 try {
+    acquirePressValidationLock($pdo);
+    $pressValidationLocked = true;
     $pdo->beginTransaction();
+    validatePressInputRules($pdo, $p, $time);
 
     $p["die_production_number_variant_id"] = resolveDieProductionNumberVariantId($pdo, toIntOrNull($p["press_directive_id"] ?? null));
 
@@ -53,7 +57,9 @@ try {
     $pdo->commit();
     echo json_encode(["success" => true, "press_id" => $pressId], JSON_UNESCAPED_UNICODE);
 } catch (Exception $e) {
-    $pdo->rollBack();
-    http_response_code(500);
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    http_response_code($e instanceof InvalidArgumentException ? 422 : 500);
     echo json_encode(["success" => false, "error" => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+} finally {
+    if ($pressValidationLocked) releasePressValidationLock($pdo);
 }

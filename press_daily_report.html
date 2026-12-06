@@ -239,6 +239,54 @@
     .die-dropdown-table tr.active td { background: #d6e9ff; }
   </style>
   <link rel="stylesheet" href="./css/lang_buttons.css" />
+<style>
+    /* Responsive production workstation */
+    body { padding: 14px; color: #20364b; }
+    .layout { display:grid; grid-template-columns:minmax(490px,2.1fr) minmax(315px,1.4fr) minmax(190px,.8fr) minmax(260px,1.05fr); gap:12px; align-items:start; }
+    .layout > *, .mid-col > .card { width:100%; min-width:0; }
+    .mid-col { gap:12px; }
+    .card-header { padding:9px 12px; background:#e6eef8; }
+    .card-body { padding:12px; }
+    .basic-card .form-grid > .form-group > div { flex-wrap:wrap; }
+    .basic-card .form-grid > .form-group > div > .form-group { min-width:0; flex-shrink:1 !important; }
+    label { font-size:12px; }
+    input[type=text], input[type=date], input[type=number], select { min-height:28px; }
+    .field-empty { background-color:#fff3cd !important; border-color:#e5b653 !important; }
+    .field-invalid { background-color:#ffe0e0 !important; border-color:#d64b4b !important; }
+    input[readonly], input:disabled, select:disabled { background:#e9edf2; color:#586575; }
+    .staff-search-wrap { position:relative; min-width:0; }
+    .staff-search { margin-bottom:3px; }
+    .staff-results { position:absolute; top:100%; left:0; min-width:100%; width:max-content; max-width: min(360px,85vw); max-height:230px; overflow:auto; background:white; border:1px solid #aac4e8; box-shadow:0 4px 14px #0002; z-index:90; border-radius:4px; }
+    .staff-results[hidden], #name__select[hidden], #sub-staff__select[hidden] { display:none !important; }
+    .staff-results button { display:block; width:100%; text-align:left; padding:7px 10px; border:0; background:white; cursor:pointer; font:inherit; }
+    .staff-results button:hover,.staff-results button:focus { background:#e7f0fc; }
+    .basic-card { overflow:visible; }
+    .staff-results .staff-empty { padding:8px; color:#64748b; font-size:12px; }
+    .auto-filled:not(.field-empty):not(.field-invalid) { background:#eaf3ff; }
+    .basic-card .form-grid > .form-group > div > .form-group { max-width:100%; }
+    #summary__table th { z-index:2; }
+    #summary__table tbody tr.selected-record { background:#d6e9ff; }
+    #summary__table tbody tr.selected-record:hover { background:#c3ddf7; }
+    #previewModal { z-index:1000; }
+    .staff-search:focus { background:#fff; }
+    .toolbar { position:sticky; top:0; z-index:70; background:#f5f7fa; padding:8px; border:1px solid #dfe5ec; border-radius:5px; }
+    #summary__table { width:100%; min-width:1050px; }
+    #summary__table th, #summary__table td { font-size:12px; padding:6px 8px; }
+    #summary__table tbody tr:nth-child(even):not(.selected-record) { background:#f5f8fc; }
+    #summary__table tbody tr:hover { background:#e9f2fc; }
+    .summary-wrap { max-height:52vh; }
+    body.preview-open { overflow:hidden; }
+    #previewModal { inset:0; background:#30363c; }
+    #previewModal .modal-box { width:100%; max-width:none; height:100%; max-height:none; padding:0; border-radius:0; overflow:hidden; }
+    #previewModal h2 { margin:0; padding:10px 14px; background:#183750; color:white; border:0; text-align:left; }
+    #previewModal .modal-footer { margin:0; padding:8px 14px; background:#e5eaf0; justify-content:flex-end; gap:8px; }
+    #previewContent { flex:1; min-height:0; overflow:auto; margin:0 !important; background:#30363c; }
+    #previewContent embed { display:block; width:100%; height:100%; }
+    #previewModal img { max-width:100%; max-height:none; height:auto; display:block; margin:auto; cursor:zoom-in; }
+    #previewModal img.zoomed { max-width:none; width:160%; cursor:zoom-out; }
+    @media(max-width:1330px) { .layout { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); } }
+    @media(max-width:1000px) { .layout { grid-template-columns:minmax(0,1fr); } .lang-buttons { position:static; text-align:right; margin-bottom:8px; } .toolbar { position:static; } }
+</style>
 </head>
 <body>
   <div class="lang-buttons">
@@ -313,6 +361,15 @@
                   <option value="2" data-key="opt_yes">Yes</option>
                 </select>
               </div>
+              <div class="form-group" style="width:80px; flex-shrink:0;">
+                <label data-key="lbl_billet_size">ビレットサイズ</label>
+                <select id="billet-size__select">
+                  <option value="0">-</option>
+                  <option value="9">9</option>
+                  <option value="12">12</option>
+                  <option value="14">14</option>
+                </select>
+              </div>
               <div class="form-group" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_machine">設備番号</label>
                 <select id="machine-number__select">
@@ -321,15 +378,6 @@
                   <option value="2">2</option>
                   <option value="3">3</option>
                   <option value="4">4</option>
-                </select>
-              </div>
-              <div class="form-group" style="width:80px; flex-shrink:0;">
-                <label data-key="lbl_billet_size">ビレットサイズ</label>
-                <select id="billet-size__select">
-                  <option value="0">-</option>
-                  <option value="9">9</option>
-                  <option value="12">12</option>
-                  <option value="14">14</option>
                 </select>
               </div>
             </div>
@@ -734,10 +782,12 @@
   <div class="modal-overlay" id="previewModal" style="display:none;" onclick="if(event.target===this) closeDrawingPreview()">
     <div class="modal-box">
       <h2 data-key="modal_preview_title">🖼 図面プレビュー</h2>
-      <div id="previewContent" style="margin:14px 0;"></div>
       <div class="modal-footer">
-        <button class="btn btn-back" onclick="closeDrawingPreview()" data-key="btn_cancel">キャンセル</button>
+        <a id="previewOpenLink" class="btn btn-add" target="_blank" rel="noopener" data-key="btn_open_file">開く</a>
+        <a id="previewDownloadLink" class="btn btn-csv" data-key="preview_download">ダウンロード</a>
+        <button type="button" id="previewCloseButton" class="btn btn-back" onclick="closeDrawingPreview()" data-key="preview_close">閉じる / ESC</button>
       </div>
+      <div id="previewContent"></div>
     </div>
   </div>
 
@@ -976,6 +1026,9 @@
       });
       document.getElementById("btnJa").classList.toggle("active", lang === "ja");
       document.getElementById("btnVi").classList.toggle("active", lang === "vi");
+      document.getElementById("previewDownloadLink").textContent = lang === "vi" ? "Tải xuống" : "ダウンロード";
+      document.getElementById("previewCloseButton").textContent = lang === "vi" ? "Đóng / ESC" : "閉じる / ESC";
+      refreshStaffSearch();
       if (typeof renderSummaryTable === "function") renderSummaryTable();
     }
 
@@ -1019,6 +1072,10 @@
         sub.appendChild(new Option(row.staff_name, row.id));
       });
       sel.addEventListener("change", renderSubStaff);
+      installStaffSearch(sel);
+      installStaffSearch(sub);
+      renderSubStaff();
+      checkAllRequiredFields();
     }
 
     /* -------------------------
@@ -1027,6 +1084,69 @@
        保存先は t_press_staff（主担当は t_press.staff_id）
     ------------------------- */
     let subStaff = [];   // [{ id, name }]
+
+    function installStaffSearch(sel) {
+      if (sel.staffSearch) return;
+      const isMain = sel.id === "name__select";
+      const wrap = document.createElement("div");
+      wrap.className = "staff-search-wrap";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "staff-search";
+      input.autocomplete = "off";
+      const results = document.createElement("div");
+      results.className = "staff-results";
+      results.hidden = true;
+      wrap.append(input, results);
+      sel.before(wrap);
+      sel.hidden = true;
+      const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi,"d").toLowerCase().trim();
+      let last = null, typing = false;
+      const refresh = () => {
+        input.placeholder = currentLang === "vi" ? (isMain ? "Nhập tên nhân viên..." : "Nhập tên để thêm...") : (isMain ? "担当者名を入力…" : "副担当者名を入力…");
+        input.setAttribute("aria-label", input.placeholder);
+        if (isMain && last !== sel.value && !typing) input.value = sel.value === "0" || !sel.value ? "" : (sel.selectedOptions[0]?.textContent || "");
+        last = sel.value;
+        if (isMain) for (const cls of ["field-empty","field-invalid"]) input.classList.toggle(cls,sel.classList.contains(cls));
+      };
+      const matches = () => [...sel.options].filter(o => o.value !== "0" && !o.disabled && norm(input.value).split(/\s+/).every(token => norm(o.textContent).includes(token)));
+      const close = () => {results.hidden=true;};
+      const choose = opt => {
+        typing=false;
+        sel.value=opt.value;
+        if (isMain) input.value=opt.textContent; else input.value="";
+        sel.dispatchEvent(new Event("change",{bubbles:true}));
+        refresh(); close(); input.focus(); close();
+      };
+      const draw = () => {
+        results.replaceChildren();
+        const list=matches();
+        if (!list.length) {const msg=document.createElement("div");msg.className="staff-empty";msg.textContent=currentLang==="vi"?"Không tìm thấy nhân viên":"該当者なし";results.append(msg);}
+        for (const opt of list) {const btn=document.createElement("button");btn.type="button";btn.textContent=opt.textContent;btn.addEventListener("click",()=>choose(opt));results.append(btn);}
+        results.hidden=false;
+      };
+      input.addEventListener("focus", draw);
+      input.addEventListener("input", () => {
+        typing=true;
+        if(isMain && sel.value!=="0") {sel.value="0";sel.dispatchEvent(new Event("change",{bubbles:true}));}
+        typing=false; refresh(); draw();
+      });
+      input.addEventListener("keydown", e=>{
+        if(e.isComposing)return;
+        if(e.key==="Escape"){close();return;}
+        if(e.key==="ArrowDown"){e.preventDefault();draw();results.querySelector("button")?.focus();}
+        if(e.key==="Enter"){e.preventDefault();const list=matches();if(list.length===1)choose(list[0]);else draw();}
+      });
+      wrap.addEventListener("focusout", e=>{if(!wrap.contains(e.relatedTarget))close();});
+      document.addEventListener("click",e=>{if(!wrap.contains(e.target))close();});
+      sel.addEventListener("change",refresh);
+      sel.staffSearch={refresh,reset:()=>{typing=false;last=null;input.value="";refresh();close();}};
+      refresh();
+    }
+
+    function refreshStaffSearch() {
+      for(const id of ["name__select","sub-staff__select"]) document.getElementById(id)?.staffSearch?.refresh();
+    }
 
     function addSubStaff(sel) {
       const id = sel.value;
@@ -1409,6 +1529,8 @@
       document.getElementById("plan-billet-qty__input").value = d.billet_input_quantity ?? "";
       document.getElementById("actual-ram-speed__input").value = d.ram_speed ?? "";
       document.getElementById("stretch-ratio__input").value    = d.stretch_ratio ?? "";
+      checkMachineBillet(true);
+      for (const id of ["pressing-type__select","billet-size__select","billet-length__select","plan-billet-qty__input","actual-ram-speed__input","stretch-ratio__input"]) document.getElementById(id).classList.add("auto-filled");
       checkAllRequiredFields();
     }
 
@@ -1932,7 +2054,7 @@
     document.getElementById("press-finish__input").addEventListener("change",checkTimeCodeInputs);
     
     /* ---- 押出時間（time__table） ---- */
-    function checkTimeCodeInputs() { const code=document.getElementById("time_code").value,startVal=document.getElementById("time_start").value.trim(),endVal=document.getElementById("time_end").value.trim(),pressFinish=document.getElementById("press-finish__input").value.trim(),warn=document.getElementById("time300-warning"); let timeOk=TIME_RE_LOG.test(startVal)&&TIME_RE_LOG.test(endVal)&&endVal>startVal,msg=""; if(timeOk&&code==="300"){ const [sh,sm]=startVal.split(":").map(Number),[eh,em]=endVal.split(":").map(Number),mins=(eh*60+em)-(sh*60+sm); if(mins>10){ timeOk=false; msg="⚠ 300 tối đa 10 phút"; } else if(TIME_RE_LOG.test(pressFinish)&&endVal>pressFinish){ timeOk=false; msg="⚠ Kết thúc 300 không được vượt thời gian kết thúc đùn"; } } warn.textContent=msg; warn.style.display=msg?"inline":"none"; document.getElementById("time_end").classList.toggle("field-invalid",!!msg); document.getElementById("add_time__button").disabled=!(code!=="0"&&timeOk); }
+    function checkTimeCodeInputs() { const code=document.getElementById("time_code").value,startVal=document.getElementById("time_start").value.trim(),endVal=document.getElementById("time_end").value.trim(),pressFinish=document.getElementById("press-finish__input").value.trim(),warn=document.getElementById("time300-warning"); let timeOk=TIME_RE_LOG.test(startVal)&&TIME_RE_LOG.test(endVal)&&endVal>startVal,msg=""; if(timeOk&&code==="300"){ const [sh,sm]=startVal.split(":").map(Number),[eh,em]=endVal.split(":").map(Number),mins=(eh*60+em)-(sh*60+sm); if(mins>10){ timeOk=false; msg="⚠ 300 tối đa 10 phút"; } else if(TIME_RE_LOG.test(pressFinish)&&endVal>pressFinish){ timeOk=false; msg="⚠ Kết thúc 300 không được vượt thời gian kết thúc đùn"; } } if(timeOk && code!=="0"){ const overlap=stopOverlap([...collectTimeRows(),{code,time_start:startVal,time_end:endVal}]); if(overlap){ timeOk=false; msg=overlap; } } warn.textContent=msg; warn.style.display=msg?"inline":"none"; document.getElementById("time_end").classList.toggle("field-invalid",!!msg); document.getElementById("add_time__button").disabled=!(code!=="0"&&timeOk); }
     ["time_code", "time_start", "time_end"].forEach(id => {
       document.getElementById(id).addEventListener("input", checkTimeCodeInputs);
       document.getElementById(id).addEventListener("change", checkTimeCodeInputs);
@@ -1944,6 +2066,7 @@
       if (!tbody.querySelector("tr")) {
         tbody.innerHTML = `<tr><td colspan="4" class="empty-note">${dict[currentLang].empty_time}</td></tr>`;
       }
+      checkTimeCodeInputs();
     }
 
     function stopCodeLabel(code) {
@@ -2251,26 +2374,41 @@
       }
 
       const content = document.getElementById("previewContent");
-      content.innerHTML = "";
+      content.replaceChildren();
       if (kind === "image") {
         const img = document.createElement("img");
         img.src = url;
         img.alt = name;
+        img.addEventListener("click", () => img.classList.toggle("zoomed"));
         content.appendChild(img);
       } else if (kind === "pdf") {
-        content.innerHTML = `<embed src="${url}" type="application/pdf" width="100%" height="500px" />`;
+        const embed = document.createElement("embed");
+        embed.src = url;
+        embed.type = "application/pdf";
+        content.appendChild(embed);
       } else {
-        content.innerHTML = `
-          <p style="font-size:13px; color:#666; margin-bottom:10px;">${dict[currentLang].preview_unsupported}</p>
-          <a class="btn btn-add" href="${url}" target="_blank" rel="noopener">${dict[currentLang].btn_open_file}</a>
-        `;
+        const msg = document.createElement("p");
+        msg.textContent = dict[currentLang].preview_unsupported;
+        msg.style.color = "white";
+        content.appendChild(msg);
       }
+      document.getElementById("previewOpenLink").href = url;
+      document.getElementById("previewDownloadLink").href = url;
+      document.getElementById("previewDownloadLink").download = name;
       document.getElementById("previewModal").style.display = "flex";
+      document.body.classList.add("preview-open");
+      document.getElementById("previewCloseButton").focus();
     }
 
     function closeDrawingPreview() {
       document.getElementById("previewModal").style.display = "none";
+      document.getElementById("previewContent").replaceChildren();
+      document.body.classList.remove("preview-open");
+      document.getElementById("preview__button").focus();
     }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.getElementById("previewModal").style.display === "flex") closeDrawingPreview();
+    });
 
     /* -------------------------
        押出波形（ラムログ）モーダル
@@ -2613,6 +2751,8 @@
     function checkAllRequiredFields() {
       REQUIRED_FIELD_IDS.forEach(checkRequiredField);
       validateAllFields();
+      checkMachineBillet();
+      refreshStaffSearch();
       const cardBody = document.querySelector(".basic-card .card-body");
       const valid = !cardBody.querySelector(".field-empty, .field-invalid");
       if (editingPressId) {
@@ -2865,7 +3005,46 @@
         }
       }
 
+    // Billet size is the source of machine selection.
+    function checkMachineBillet(autoSelect = false) {
+      const size = document.getElementById("billet-size__select").value;
+      const machine = document.getElementById("machine-number__select");
+      const allowed = {"9":["1","3"],"12":["2"],"14":["2"]}[size] || [];
+      for (const option of machine.options) {
+        option.disabled = option.value !== "0" && !allowed.includes(option.value);
+        option.hidden = option.disabled && option.value !== machine.value;
+      }
+      machine.disabled = !allowed.length;
+      if (autoSelect) {
+        if (allowed.length === 1) machine.value = allowed[0];
+        else if (!allowed.includes(machine.value)) machine.value = "0";
+        for (const option of machine.options) option.hidden = option.disabled && option.value !== machine.value;
+      }
+      const valid = machine.value === "0" || allowed.includes(machine.value);
+      machine.classList.toggle("field-invalid", !valid);
+      machine.title = valid ? "" : (currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
+      return valid;
+    }
+
+    function stopOverlap(rows) {
+      const intervals = rows.filter(r => String(r.code).trim() !== "401");
+      const sec = t => {
+        const m = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(String(t).trim());
+        return m ? Number(m[1])*3600+Number(m[2])*60+Number(m[3]||0) : NaN;
+      };
+      for (let i=0;i<intervals.length;i++) for (let j=i+1;j<intervals.length;j++) {
+        const a=intervals[i], b=intervals[j];
+        if (sec(a.time_start)<sec(b.time_end) && sec(a.time_end)>sec(b.time_start)) {
+          return (currentLang === "vi" ? "Thời gian dừng chồng lấn: " : "停止時間重複: ") + a.code+" / "+b.code;
+        }
+      }
+      return "";
+    }
+
     function validateBeforeSave() {
+      if (!checkMachineBillet() || !["1","2","3"].includes(v("machine-number__select"))) throw new Error(currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
+      const overlap = stopOverlap(collectTimeRows());
+      if (overlap) throw new Error(overlap);
       validateBilletBundle();
       validateRackWorkLength();
       validateRequiredTimeCode300();
@@ -2924,6 +3103,7 @@
     }
 
     function resetPressForm() {
+      document.querySelectorAll(".auto-filled").forEach(el=>el.classList.remove("auto-filled"));
       document.querySelectorAll(".basic-card .card-body input[type=text], .basic-card .card-body input[type=date]").forEach(el => {
         el.value = "";
       });
@@ -2943,6 +3123,7 @@
       if (drawingFileURL) { URL.revokeObjectURL(drawingFileURL); drawingFileURL = null; }
 
       clearSubTables();
+      for(const id of ["name__select","sub-staff__select"]) document.getElementById(id)?.staffSearch?.reset();
       ["pull_date", "cut_date"].forEach(id => {
         document.getElementById(id).value = "";
         document.getElementById(id).dispatchEvent(new Event("input"));
@@ -2957,7 +3138,7 @@
 
       setDefaultDate().then(checkAllRequiredFields);
       checkAllRequiredFields();
-      ensure300Row();
+      prepare300Input();
     }
 
     /* -------------------------
@@ -3138,6 +3319,8 @@
           setLang(currentLang);
           setDefaultDate().then(checkAllRequiredFields);
           loadStaffList();
+          document.getElementById("billet-size__select").addEventListener("change", () => {checkMachineBillet(true);checkAllRequiredFields();});
+          document.querySelector(".basic-card").addEventListener("input", e=>e.target.classList.remove("auto-filled"));
           initRequiredFieldChecks();
           loadSummary();
   </script>

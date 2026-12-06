@@ -306,3 +306,80 @@ function saveSubTables($pdo, $pressId, $bundle, $rack, $workLen, $time, $pull, $
         }
     }
 }
+
+// Input validation shared by save_press.php and update_press.php.
+// Half-open intervals [start,end): consecutive intervals are permitted.
+function pressValidationSeconds($value) {
+    if (!preg_match('/^([01][0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?$/D', trim((string)$value), $m)) {
+        throw new InvalidArgumentException("時刻が不正です / Thời gian không hợp lệ");
+    }
+    return (int)$m[1]*3600 + (int)$m[2]*60 + (int)($m[3] ?? 0);
+}
+
+function validatePressInputRules($pdo, $p, $time, $excludeId = 0) {
+    $machine = (string)$p["press_machine_no"];
+    $size = (string)$p["billet_size"];
+    $allowed = ["1"=>["9"], "2"=>["12","14"], "3"=>["9"]];
+    if (!isset($allowed[$machine]) || !in_array($size, $allowed[$machine], true)) {
+        throw new InvalidArgumentException("設備とビレットサイズが不一致 / Billet Size không phù hợp với máy");
+    }
+    $start = pressValidationSeconds($p["press_start_at"]);
+    $end = pressValidationSeconds($p["press_finish_at"]);
+    if ($end <= $start) {
+        throw new InvalidArgumentException("終了時刻が不正です / End phải lớn hơn Start");
+    }
+    $ranges = [];
+    foreach ($time as $row) {
+        $code = trim((string)($row["code"] ?? ""));
+        $a = pressValidationSeconds($row["time_start"] ?? "");
+        $b = pressValidationSeconds($row["time_end"] ?? "");
+        if ($a >= $b) throw new InvalidArgumentException("停止時刻が不正です / Thời gian dừng không hợp lệ");
+        if ($code === "401") continue;
+        foreach ($ranges as $r) {
+            if ($a < $r[1] && $b > $r[0]) {
+                throw new InvalidArgumentException("停止時間重複 / Thời gian dừng chồng lấn: {$code} / {$r[2]}");
+            }
+        }
+        $ranges[] = [$a,$b,$code];
+    }
+    $day = (string)$p["press_date_at"];
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
+    if (!$date || $date->format('Y-m-d') !== $day) {
+        throw new InvalidArgumentException("日付が不正です / Ngày đùn không hợp lệ");
+    }
+    $previousDay = $date->modify('-1 day')->format('Y-m-d');
+    // Include legacy records whose finish time is on the following day.
+    $stmt = $pdo->prepare("SELECT id, press_date_at, press_start_at, press_finish_at
+        FROM t_press WHERE press_machine_no = :machine AND id <> :id
+        AND press_date_at BETWEEN :previous_day AND :press_day
+        AND press_start_at IS NOT NULL AND press_finish_at IS NOT NULL");
+    $stmt->execute(["machine"=>$machine, "id"=>$excludeId, "previous_day"=>$previousDay, "press_day"=>$day]);
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        try {
+            $a = pressValidationSeconds($r["press_start_at"]);
+            $b = pressValidationSeconds($r["press_finish_at"]);
+        } catch (InvalidArgumentException $e) { continue; }
+        if ($b === $a) continue;
+        if ($b < $a) $b += 86400;
+        $offset = substr((string)$r["press_date_at"], 0, 10) === $previousDay ? -86400 : 0;
+        if ($start < $b + $offset && $end > $a + $offset) {
+            throw new InvalidArgumentException("押出時間重複 / Trùng thời gian đùn: ID {$r['id']} ({$r['press_start_at']} - {$r['press_finish_at']})");
+        }
+    }
+}
+
+// Serialize writes through the two report APIs, even when no prior row exists.
+function acquirePressValidationLock($pdo) {
+    $stmt = $pdo->query("SELECT GET_LOCK(CONCAT('press_report:', MD5(DATABASE())), 10)");
+    if ((int)$stmt->fetchColumn() !== 1) {
+        throw new RuntimeException("保存処理中 / Đang có báo cáo khác được lưu, vui lòng thử lại");
+    }
+}
+function releasePressValidationLock($pdo) {
+    try {
+        $stmt = $pdo->query("SELECT RELEASE_LOCK(CONCAT('press_report:', MD5(DATABASE())))");
+        $stmt->closeCursor();
+    } catch (Exception $e) {
+        error_log("Press validation lock release failed: " . $e->getMessage());
+    }
+}
