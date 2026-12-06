@@ -312,6 +312,100 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
 #pp-reason-wrap[hidden],#pp-retry[hidden]{display:none!important}
 @media(min-width:1200px){.layout{grid-template-columns:minmax(440px,2fr) minmax(255px,1.2fr) minmax(160px,.75fr) minmax(230px,1fr)}}.summary-wrap #summary__table :is(th,td):nth-child(1){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(2){width:38px}.summary-wrap #summary__table :is(th,td):nth-child(3){width:142px}.summary-wrap #summary__table :is(th,td):nth-child(4){width:105px}.summary-wrap #summary__table :is(th,td):nth-child(5){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(6){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(7){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(8){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(9){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(10){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(11){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(12){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(13){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(14){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(15){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(16){width:140px}
 </style>
+
+<style>
+/* Daily report workspace: compact form, full-width searchable history. */
+:root { --report-gap: 6px; --report-control: 25px; }
+body{padding:6px;color:#26384a}
+h1{font-size:20px;line-height:30px;margin-bottom:4px}
+.layout{gap:var(--report-gap);margin-bottom:5px;align-items:start}
+.layout>.card,.mid-col>.card{min-width:0}
+.layout .card-header{padding:4px 7px;font-size:12px;line-height:18px;border-bottom:1px solid #d5e3f3}
+.layout .card-body{padding:5px 6px}
+.layout .sub-title{font-size:11px;line-height:15px;margin:4px 0 2px}
+.layout label{font-size:11px;line-height:14px}
+.layout input[type=text],.layout input[type=date],.layout input[type=number],.layout select{min-height:var(--report-control);height:var(--report-control);padding:2px 4px;font-size:12px;line-height:19px;min-width:0}
+.layout .btn{min-height:23px;padding:3px 7px;font-size:11px;white-space:nowrap}
+.layout .file-label{padding:3px 7px;font-size:11px;line-height:17px}
+.layout .inline-pair{gap:4px;min-width:0}
+.layout .empty-note{padding:6px 3px;font-size:11px}
+.layout .table-wrap{margin-bottom:3px;scrollbar-width:thin;scrollbar-gutter:stable}
+.layout th,.layout td{padding:3px;font-size:11px}
+.layout .form-grid{display:flex;flex-direction:column;gap:4px}
+.layout .entry-row>div{display:grid!important;gap:4px!important;align-items:end}
+.layout .entry-row>div>.form-group{width:auto!important;min-width:0;max-width:100%}
+.entry-date-die>div{grid-template-columns:minmax(140px,1.05fr) minmax(115px,1fr) 32px minmax(90px,1.3fr)}
+.entry-directive>div{grid-template-columns:56px minmax(100px,1fr) 67px 62px 58px}
+.entry-billet-time>div{grid-template-columns:repeat(3,minmax(58px,.85fr)) minmax(130px,1.75fr)}
+.entry-condition>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.entry-staff>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.entry-note-file>div{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.entry-condition label{min-height:14px}
+#die__input{font-size:13px!important}
+#drawingFileName{min-width:0}
+.staff-search{margin-bottom:0}
+.technical-grid{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.technical-grid section{min-width:0}
+.technical-grid table{table-layout:fixed}
+#container-temperature__table th:first-child{width:55px}
+#container-temperature__table td input,#ram-values__table td input{height:23px;min-height:23px;padding:1px 3px}
+#ram-values__table th:first-child{width:35px}
+#ram-values__table th:last-child{width:24px}
+#ram-values__table thead th{overflow:hidden;text-overflow:ellipsis}
+#ram-values__table td:last-child button{min-height:19px;padding:1px 4px!important}
+.billet-card .add-form-row{display:grid;grid-template-columns:minmax(42px,.7fr) minmax(42px,.7fr) minmax(70px,1.5fr) minmax(65px,1fr) minmax(50px,.75fr) minmax(48px,.7fr);gap:4px}
+.billet-card .add-form-row input,.billet-card .add-form-row select{width:100%;min-width:0}
+#note_billet{grid-column:1/6}
+#add_bundle__button{grid-column:6}
+.billet-card .table-wrap{max-height:145px;overflow:auto}
+#bundle__table{min-width:320px}
+.staff-card .table-wrap{max-height:96px;overflow:auto}
+.rack-wrap,.worklength-wrap{max-height:112px!important}
+.time-card .table-wrap{max-height:100px;overflow:auto}
+.time-add-form .add-form-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:3px}
+.time-add-form .add-form-row input{width:100%!important}
+.time-add-form .add-form-row .btn{margin-top:0!important}
+#time_start,#time_end{min-width:0;width:55px!important}
+#time__table td:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#pp-cycle .pp-body{padding:6px 8px}
+#pp-cycle .pp-numbers b{font-size:18px}
+#pp-cycle .pp-status{margin-top:4px;font-size:11px}
+.toolbar{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:5px;padding:4px 6px;position:sticky;top:0;z-index:70;margin-bottom:4px;background:#f5f7fa}
+.report-actions,.history-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:5px;min-width:0}
+.report-actions{align-items:center;min-height:27px}
+.toolbar .btn{font-size:12px;min-height:26px;padding:4px 8px;white-space:nowrap}
+.toolbar input,.toolbar select{font-size:12px;min-height:25px;height:25px}
+.toolbar label{font-size:11px;line-height:13px}
+.toolbar .history-filters>div:nth-child(1),.toolbar .history-filters>div:nth-child(2){width:54px!important}
+.toolbar .history-filters>div:nth-child(3){width:115px!important}
+.toolbar .history-filters>div:nth-child(4){width:240px!important}
+.history-toggle{background:#fff;border:1px solid #a6bfd8;color:#245681}
+.pp-save-status{min-height:0;margin:0;padding:3px 6px;line-height:16px;font-size:11px;max-height:45px;overflow:auto}
+.pp-save-status:empty{display:none}
+.history-card{min-width:0}
+.history-heading{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:12px}
+.history-count{font-weight:400;color:#58728c;font-size:11px}
+.history-card .history-body{padding:3px}
+.history-card .summary-wrap{margin:0;max-height:none;height:clamp(200px,36vh,500px);overflow:auto;scrollbar-width:thin}
+.history-card #summary__table{width:100%;min-width:1030px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.history-card #summary__table th,.history-card #summary__table td{font-size:11px;line-height:16px;height:24px;padding:3px 4px;border-bottom:1px solid #e7edf4;border-right:1px solid #edf1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-card #summary__table th{position:sticky;top:0;z-index:3;background:#e5eef9;color:#224e79}
+.history-card #summary__table tr:nth-child(even){background:#f5f8fc}
+.history-card #summary__table tr.selected-record{background:#d6e9ff}
+.history-card #summary__table tr.selected-record td{box-shadow:inset 0 1px #9fc3e9,inset 0 -1px #9fc3e9}
+.history-card #summary__table td:first-child,.history-card #summary__table th:first-child{position:sticky;left:0;background:inherit}
+.history-card #summary__table td:first-child{background:#fff;z-index:1}
+.history-card #summary__table tr:nth-child(even) td:first-child{background:#f5f8fc}
+.history-card #summary__table tr.selected-record td:first-child{background:#d6e9ff}
+.history-card #summary__table th:first-child{background:#e5eef9;z-index:4}
+.history-expanded #report-entry-layout{display:none}
+.history-expanded .history-card .summary-wrap{height:calc(100dvh - 115px);min-height:200px}
+@media(min-width:1450px){.layout{grid-template-columns:minmax(560px,2.25fr) minmax(315px,1.35fr) minmax(205px,.8fr) minmax(270px,1.1fr)}}
+@media(min-width:1650px){.technical-grid{grid-template-columns:minmax(150px,.8fr) minmax(370px,2fr);align-items:start}}
+@media(min-width:1200px) and (max-width:1449px){.layout{grid-template-columns:minmax(440px,2fr) minmax(270px,1.25fr) minmax(165px,.8fr) minmax(230px,1fr)}.billet-card .add-form-row{grid-template-columns:repeat(3,minmax(0,1fr))}.billet-card #note_billet{grid-column:auto}.billet-card #add_bundle__button{grid-column:auto}}
+@media(min-width:801px) and (max-width:1199px){.layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.technical-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}.lang-buttons{position:static}.toolbar{position:static}.entry-date-die>div,.entry-directive>div,.entry-billet-time>div,.entry-condition>div{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-note-file>div{grid-template-columns:minmax(0,1fr)}.toolbar .history-filters>div:nth-child(4){width:min(240px,100%)!important}.history-expanded .history-card .summary-wrap{height:65vh}.billet-card .add-form-row{grid-template-columns:repeat(3,minmax(0,1fr))}.billet-card #note_billet,.billet-card #add_bundle__button{grid-column:auto}}
+</style>
 <script src="./js/press_productivity.js"></script>
 </head>
 <body>
@@ -325,12 +419,12 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
   <h1 data-key="title">🏭 押出日報入力</h1>
 
   <!-- 基本情報 ＋ 温度・ラム速度測定 -->
-  <div class="layout">
+  <div class="layout" id="report-entry-layout">
     <div class="card basic-card">
       <div class="card-header" data-key="card_press_report">押出日報</div>
       <div class="card-body">
         <div class="form-grid">
-          <div class="form-group full">
+          <div class="form-group full entry-row entry-date-die">
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="width:172px; flex-shrink:0;">
                 <label data-key="lbl_date">日付</label>
@@ -360,7 +454,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
               </div>
             </div>
           </div>
-          <div class="form-group full">
+          <div class="form-group full entry-row entry-directive">
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="width:75px; flex-shrink:0;">
                 <label data-key="lbl_press_type">プレス種別</label>
@@ -408,7 +502,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
               </div>
             </div>
           </div>
-          <div class="form-group full">
+          <div class="form-group full entry-row entry-billet-time">
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_billet_length">ビレット長さ</label>
@@ -436,7 +530,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
               </div>
             </div>
           </div>
-          <div class="form-group full">
+          <div class="form-group full entry-row entry-condition">
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="width:100px; flex-shrink:0;">
                 <label data-key="lbl_ram_speed">ラム速度 (mm/s)</label>
@@ -456,7 +550,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
               </div>
             </div>
           </div>
-          <div class="form-group full">
+          <div class="form-group full entry-row entry-staff">
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="width:185px; flex-shrink:0;">
                 <label data-key="lbl_name">担当者</label>
@@ -468,7 +562,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
               </div>
             </div>
           </div>
-          <div class="form-group full">
+          <div class="form-group full entry-row entry-note-file">
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="flex:1;">
                 <label data-key="lbl_special_note">特記事項</label>
@@ -487,6 +581,8 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
           </div>
         </div>
 
+        <div class="technical-grid">
+        <section class="technical-container">
         <div class="sub-title" data-key="sub_container_temp" style="margin: 6px 0 2px;">コンテナ温度</div>
         <div class="table-wrap" style="margin-bottom: 0;">
           <table id="container-temperature__table">
@@ -508,6 +604,8 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
           </table>
         </div>
 
+        </section>
+        <section class="technical-ram">
         <div class="sub-title sub-title-total" style="margin: 6px 0 2px;">
           <span data-key="sub_ram_values">ラム速度・圧力・温度</span>
           <button type="button" class="btn btn-add" id="waveformBtn" title="押出波形を表示" onclick="openWaveformModal()" style="padding:3px 8px;">🍓</button>
@@ -526,12 +624,14 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
             <tbody id="ram-values__body"></tbody>
           </table>
         </div>
+        </section>
+        </div>
       </div>
     </div>
 
     <!-- mid__wrapper 相当：ビレット情報 ＋ 副担当者（縦に並べる） -->
     <div class="mid-col">
-    <div class="card mid-card">
+    <div class="card mid-card billet-card">
       <div class="card-header card-header-total">
         <span data-key="card_bundle">ビレット情報</span>
         <span class="header-total"><span data-key="lbl_bundle_total">合計本数</span>: <span id="bundle-total__value" class="mono">0</span></span>
@@ -568,7 +668,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
     </div>
 
     <!-- 副担当者：押出日報カードの「副担当者」プルダウンで追加した人の一覧 -->
-    <div class="card mid-card">
+    <div class="card mid-card staff-card">
       <div class="card-header card-header-total">
         <span data-key="card_sub_staff">副担当者</span>
         <span class="header-total"><span data-key="lbl_sub_staff_total">人数</span>: <span id="sub-staff-total__value" class="mono">0</span></span>
@@ -671,8 +771,8 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
             <input type="text" id="pull_no2" placeholder="No.2" style="width:55px; min-width:0;" />
             <input type="text" id="pull_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
             <input type="text" id="pull_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
-          </div>
           <button class="btn btn-add" id="add_pull__button" disabled data-key="btn_save" style="margin-top:3px;">追加</button>
+          </div>
         </div>
 
         <div class="sub-title" data-key="sub_time_cut">切断時間</div>
@@ -696,8 +796,8 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
             <input type="text" id="cut_no2" placeholder="No.2" style="width:55px; min-width:0;" />
             <input type="text" id="cut_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
             <input type="text" id="cut_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
-          </div>
           <button class="btn btn-add" id="add_cut__button" disabled data-key="btn_save" style="margin-top:3px;">追加</button>
+          </div>
         </div>
       </div>
     </div>
@@ -705,6 +805,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
 
   <!-- 保存・フィルタ -->
   <div class="toolbar">
+    <div class="report-actions">
     <button class="btn btn-save" id="save__button" disabled data-key="btn_save_record">保存</button>
     <button class="btn btn-update" id="update__button" disabled data-key="btn_update">更新</button>
     <span id="edit-mode__badge" class="edit-mode-badge" style="display:none;">
@@ -712,6 +813,9 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
       <button type="button" class="btn btn-cancel-edit" id="cancel-edit__button" data-key="btn_cancel_edit">キャンセル</button>
     </span>
     <input type="hidden" id="existing_scan_filename" value="" />
+    <button type="button" class="btn history-toggle" id="history-toggle" aria-expanded="true" aria-controls="report-entry-layout">履歴を拡大</button>
+    </div>
+    <div class="history-filters">
     <div class="form-group" style="width:70px;">
       <label data-key="lbl_filter_machine">設備</label>
       <select id="press-machine-filter">
@@ -743,13 +847,14 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
       </div>
     </div>
     <button class="btn btn-csv" id="download_data" data-key="btn_download" style="margin-left:8px;">📥 ダウンロード</button>
+    </div>
   </div>
 
   <div id="save-status__label" class="save-status pp-save-status" role="status"></div>
   <!-- 実績一覧 -->
-  <div class="card">
-    <div class="card-header" data-key="card_summary">実績一覧</div>
-    <div class="card-body" style="padding: 10px;">
+  <div class="card history-card">
+    <div class="card-header history-heading"><span data-key="card_summary">実績一覧</span><span id="history-count" class="history-count" aria-live="polite">0</span></div>
+    <div class="card-body history-body">
       <div class="table-wrap summary-wrap">
         <table id="summary__table">
           <thead>
@@ -1069,6 +1174,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
       refreshStaffSearch();
       if (typeof renderSummaryTable === "function") renderSummaryTable();
       checkAllRequiredFields();
+      updateHistoryToggle();
     }
 
     /* ラム速度・圧力・温度テーブル：No.1〜No.5 を組み立て */
@@ -2643,9 +2749,23 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
       return d ? String(d).slice(5) : "-";
     }
 
+    function updateHistoryToggle() {
+      const btn = document.getElementById("history-toggle");
+      const expanded = document.body.classList.contains("history-expanded");
+      btn.textContent = currentLang === "vi" ? (expanded ? "Hiện nhập liệu" : "Mở rộng lịch sử") : (expanded ? "入力画面を表示" : "履歴を拡大");
+      btn.setAttribute("aria-expanded", String(!expanded));
+    }
+    function setHistoryExpanded(expanded) {
+      document.body.classList.toggle("history-expanded", expanded);
+      updateHistoryToggle();
+      if (expanded) document.querySelector(".toolbar").scrollIntoView({block:"start"});
+    }
+    document.getElementById("history-toggle").addEventListener("click", () => setHistoryExpanded(!document.body.classList.contains("history-expanded")));
+
     function renderSummaryTable() {
       const tbody = document.querySelector("#summary__table tbody");
       updateSortMarks();
+      document.getElementById("history-count").textContent = summaryRows.length.toLocaleString() + (currentLang === "vi" ? " báo cáo" : " 件");
       if (!summaryRows.length) {
         tbody.innerHTML = `<tr><td colspan="16" class="empty-note">${dict[currentLang].empty_summary}</td></tr>`;
         return;
@@ -3214,6 +3334,7 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
     }
 
     async function loadPressForEdit(id) {
+      setHistoryExpanded(false);
       showSaveStatus("読込中...", false);
       try {
         const res = await fetch("./php/press_daily_report/get_press_detail.php?id=" + encodeURIComponent(id));
