@@ -642,6 +642,30 @@
 @media(max-width:760px){#formCard .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){#formCard .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dieCard #productSelect{width:165px}}
 
+
+:root{--ui-primary:#1A478F;--ui-bg:#FFFFFF;--ui-surface:#F4F6F8;--ui-border:#CBD4DF;--ui-text:#263547;--ui-radius:3px}
+body{background:var(--ui-bg);color:var(--ui-text);font:13px Arial,sans-serif;padding:8px}
+.container{max-width:1500px}
+.page-header,.card{border:1px solid var(--ui-border);border-radius:3px;box-shadow:none;margin-bottom:6px}
+.page-header{padding:5px 9px;gap:8px;background:var(--ui-surface)}
+.page-header h1{font-size:16px;color:var(--ui-primary);border-left:4px solid var(--ui-primary)}
+.page-header button,.btn-row button,.fig-btn{font-family:Arial,sans-serif;border-radius:3px;box-shadow:none}
+.back-btn,.btn-save,.btn-print,.btn-update{background:var(--ui-primary)}
+.list-btn,.fig-btn,.lang-btn{color:var(--ui-primary);border-color:var(--ui-border)}
+#dieCard{padding:5px 9px}#dieCard .die-header-bar{gap:8px}
+#dieCard .hb-label{color:var(--ui-text);font-size:11px}
+#dieCard .hb-value,#dieCard .work-length .hb-value{font-size:13px;color:var(--ui-primary)}
+#dieCard :is(#hbDieSize,#hbUnitWeight,.work-length .hb-value){min-height:24px;padding:2px 5px;background:var(--ui-surface);border-color:var(--ui-border)}
+#dieCard :is(input,select){height:25px;border-color:var(--ui-border)}
+#historyCard{padding:2px 8px}#historyCard .history-scroll{height:90px}
+#historyCard th{background:var(--ui-surface);color:var(--ui-text)}
+#historyCard th,#historyCard td{padding:3px 6px;font-size:12px;line-height:15px}
+#formCard{padding:6px 9px}#formCard .fi-label,#formCard .form-item :is(input,select,textarea){font-family:Arial,sans-serif}
+#formCard .form-item :is(input,select,textarea){border-color:var(--ui-border)}
+#speedKpi{background:var(--ui-surface);border-color:var(--ui-border);gap:6px 16px;padding:4px 7px;color:var(--ui-text)}
+#speedKpi strong{color:var(--ui-primary);font-size:13px}
+#speedKpi[data-state="up"] span:last-child strong{color:#166534}
+#speedKpi[data-state="review"] span:last-child strong{color:#a15c00}
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
@@ -1314,28 +1338,37 @@ renderSpeedKpi();
 			}
 
 			// Theoretical mass flow during ram motion, not actual production ton/h.
-function speedMetrics(ram,size) {
- const d=({9:237,12:312,14:366})[Number(size)], v=Number(ram);
- return d && Number.isFinite(v) && v>0 && v<50 ? Math.PI*d*d/4*v*3600*2.7e-9 : null;
+let actualRows = [], actualDieId = null, actualStatus = '', actualToken = 0;
+async function loadActualProductivity(die) {
+ const token=++actualToken;
+ actualRows=[];actualDieId=die.id;actualStatus='loading';renderSpeedKpi();
+ try {
+  const res=await fetch('./php/quality_summary/get_summary.php?die_number='+encodeURIComponent(die.die_number));
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const rows=await res.json();
+  if(!Array.isArray(rows))throw Error('Invalid response');
+  if(token!==actualToken)return;
+  actualRows=rows.filter(r=>r.die_number===die.die_number);actualStatus='ready';
+ } catch(e) {if(token!==actualToken)return;actualStatus='error';}
+ renderSpeedKpi();
 }
 function renderSpeedKpi(){
- const el=document.getElementById('speedKpi'), vi=currentLang()==='vi';
+ const el=document.getElementById('speedKpi'),vi=currentLang()==='vi';
  const val=id=>document.getElementById(id).value;
- const rate=speedMetrics(val('fRamSpeed'),val('fBilletSize'));
- el.textContent=''; el.dataset.state='';
- if(!selectedDie||!selectedVariant||rate===null)return;
- const compatible=r=>String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&speedMetrics(r.ram_speed,r.billet_size)!==null;
- const base=historyRows.find(r=>compatible(r)&&String(r.id)===String(editingId)&&val('fPlanDate')!==originalPlanDate&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate'))||historyRows.find(r=>compatible(r)&&String(r.id)!==String(editingId)&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate'));
- const title=document.createElement('strong');title.textContent=rate.toFixed(2)+' ton/h';el.append(title,document.createTextNode(vi?' · lý thuyết':' · 理論値'));
- const detail=document.createElement('div');
- if(!base){detail.textContent=vi?'Chưa có lịch sử tương đương':'比較可能な履歴なし';}
- else{
- const old=speedMetrics(base.ram_speed,base.billet_size), delta=(rate/old-1)*100;
- detail.textContent=(vi?'Trước: ':'前回: ')+old.toFixed(2)+' ton/h · '+Number(base.ram_speed)+' mm/s · '+(delta>0?'+':'')+delta.toFixed(1)+'%';
- const status=document.createElement('div');status.textContent=delta>0?(vi?'Tăng tốc — xác nhận chất lượng':'速度向上・品質確認'):(vi?'Chưa tăng tốc — xem xét nếu chất lượng cho phép':'速度未向上・品質条件確認');
- el.dataset.state=delta>0?'up':'review';detail.append(status);
- }
- el.append(detail);el.title=vi?'Năng suất lý thuyết khi ram chạy, không phải ton/h thực tế. Không tự tăng tốc.':'ラム作動中の理論能力。実績ではなく、自動増速しません。';
+ el.textContent='';el.dataset.state='';el.title='';
+ if(!selectedDie||!selectedVariant)return;
+ const add=(label,value)=>{const x=document.createElement('span');x.textContent=label+' ';const b=document.createElement('strong');b.textContent=value;x.append(b);el.append(x);};
+ const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType'));
+ const date=val('fPlanDate').slice(2);
+ const rows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.production_number)===String(selectedVariant.production_number)&&String(r.press_machine_no)===val('fMachine')&&type&&String(r.pressing_type)===String(type.pressing_type)&&String(r.prs_d)<=date&&r.productivity!=null&&Number.isFinite(Number(String(r.productivity).replace(/,/g,'').replace(' ton/h','')))&&Number(String(r.productivity).replace(/,/g,'').replace(' ton/h',''))>0):[];
+ const latest=rows[0];
+ add(vi?'Ton/h thực tế:':'実績 ton/h:',latest?String(latest.productivity):'—');
+ if(latest){const d=document.createElement('span');d.textContent=latest.prs_d;el.append(d);}
+ else {const d=document.createElement('span');d.textContent=actualStatus==='loading'?(vi?'Đang tải':'読込中'):actualStatus==='error'?(vi?'Không tải được dữ liệu':'取得失敗'):(vi?'Chưa có thực tế tương đương':'比較可能な実績なし');el.append(d);}
+ const ram=Number(val('fRamSpeed'));
+ const base=historyRows.find(r=>String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate')&&Number(r.ram_speed)>0);
+ if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=(ram/old-1)*100;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+delta.toFixed(1)+'%');el.dataset.state=delta>0?'up':'review';}
+ el.title=vi?'Ton/h thực tế từ Quality Summary; thay đổi ram là so sánh chỉ thị, không phải dự báo năng suất.':'品質サマリーの実績値。ラム速度差は指示値比較で、能力予測ではありません。';
 }
 function checkAllComplete() {
  renderSpeedKpi();
@@ -1503,6 +1536,7 @@ function checkAllComplete() {
 
 				await loadHistory(die.id);
 				resetForm(false);
+                loadActualProductivity(die);
 
 				if (dieProducts.length > 1) {
 					document.getElementById('productSelect').focus();
