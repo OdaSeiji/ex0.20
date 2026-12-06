@@ -26,8 +26,8 @@ function ppCycle($p,$time,$historical=false){
  return ['billets'=>$n,'gross_seconds'=>$b-$a,'stop_seconds'=>$stop,'net_seconds'=>$net,'cycle_minutes'=>$net/$n/60];
 }
 function ppReference($pdo,$p,$id=0){
- $q=$pdo->prepare('SELECT id,press_date_at,press_start_at,press_finish_at,actual_billet_quantities FROM t_press WHERE dies_id=:die AND press_machine_no=:machine AND billet_size=:size AND billet_length=:length AND pressing_type_id=:kind AND id<>:id AND (press_date_at<:d1 OR (press_date_at=:d2 AND press_finish_at<=:start)) ORDER BY press_date_at DESC,press_start_at DESC,id DESC');
- $q->execute(['die'=>$p['dies_id'],'machine'=>$p['press_machine_no'],'size'=>$p['billet_size'],'length'=>$p['billet_length'],'kind'=>$p['pressing_type_id'],'id'=>$id,'d1'=>$p['press_date_at'],'d2'=>$p['press_date_at'],'start'=>$p['press_start_at']]);
+ $q=$pdo->prepare('SELECT id,press_date_at,press_start_at,press_finish_at,actual_billet_quantities FROM t_press WHERE dies_id=:die AND press_machine_no=:machine AND billet_size=:size AND billet_length=:length AND id<>:id AND (press_date_at<:d1 OR (press_date_at=:d2 AND press_finish_at<=:start)) ORDER BY press_date_at DESC,press_start_at DESC,id DESC');
+ $q->execute(['die'=>$p['dies_id'],'machine'=>$p['press_machine_no'],'size'=>$p['billet_size'],'length'=>$p['billet_length'],'id'=>$id,'d1'=>$p['press_date_at'],'d2'=>$p['press_date_at'],'start'=>$p['press_start_at']]);
  $rows=$q->fetchAll(PDO::FETCH_ASSOC);$t=$pdo->prepare('SELECT Code AS code,time_start,time_end FROM t_time_press WHERE press_id=:id');
  foreach($rows as $r){$t->execute(['id'=>$r['id']]);try{$c=ppCycle($r,$t->fetchAll(PDO::FETCH_ASSOC),true);}catch(InvalidArgumentException $e){continue;}return array_merge($c,['id'=>(int)$r['id'],'date'=>$r['press_date_at'],'start'=>$r['press_start_at']]);}
  return null;
@@ -48,9 +48,10 @@ function ppValidate($pdo,&$p,$time,$bundle,$rack,$work,$pull,$cut,$staff,$reason
  if($qty!==$w)ppError('ラック数量不一致','Tổng Rack không bằng Work Qty');
  foreach(array_merge($pull,$cut) as $r){$lo=ppInt($r['no1']??null,1,$n);$hi=ppInt($r['no2']??null,1,$n);$day=(string)($r['date']??'');$d=DateTimeImmutable::createFromFormat('!Y-m-d',$day);if(!$d||$d->format('Y-m-d')!==$day||$hi<$lo||$day<$p['press_date_at']||pressValidationSeconds($r['start']??'')>=pressValidationSeconds($r['end']??''))ppError('矯正・切断記録が不正です','Ngày, số Billet hoặc thời gian kéo/cắt không hợp lệ');}
  $seen=[ppInt($p['staff_id']??null,1,PHP_INT_MAX)=>true];foreach($staff as $s){$s=ppInt($s,1,PHP_INT_MAX);if(isset($seen[$s]))ppError('担当者重複','Trùng người phụ trách');$seen[$s]=true;}
- $ref=ppReference($pdo,$p,$id);$slow=$ref&&$c['net_seconds']*$ref['billets']>$ref['net_seconds']*$c['billets'];
+ $ref=ppReference($pdo,$p,$id); // Compare unrounded cycle times, allowing +5% inclusively.
+ $slow=$ref&&100*$c['net_seconds']*$ref['billets']>105*$ref['net_seconds']*$c['billets'];
  $note=(string)($p['special_note']??'');$note=preg_replace('/(?:\r?\n)?\[PP_CYCLE\][^\r\n]*$/u','',$note);
- if($slow){$reason=trim(preg_replace('/\s+/u',' ',(string)$reason));if($reason==='')ppError('停止時間を確認し、サイクル増加理由を入力してください','Kiểm tra thời gian dừng còn thiếu hoặc nhập lý do chu kỳ tăng');if(strlen($reason)>600)ppError('理由が長すぎます','Lý do quá dài');$note=rtrim($note).($note!==''?"\n":'').sprintf('[PP_CYCLE] ID %d: %.4f -> %.4f min/B; %s',$ref['id'],$ref['cycle_minutes'],$c['cycle_minutes'],$reason);}
+ if($slow){$reason=trim(preg_replace('/\s+/u',' ',(string)$reason));if($reason==='')ppError('停止時間を確認し、サイクル増加理由を入力してください','Thời gian đùn 1 Billet tăng trên 5%. Kiểm tra thời gian dừng hoặc nhập lý do đùn lâu hơn');if(strlen($reason)>600)ppError('理由が長すぎます','Lý do quá dài');$note=rtrim($note).($note!==''?"\n":'').sprintf('[PP_CYCLE] ID %d: %.4f -> %.4f min/B; %s',$ref['id'],$ref['cycle_minutes'],$c['cycle_minutes'],$reason);}
  $q=$pdo->query("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='t_press' AND COLUMN_NAME='special_note'");$max=$q->fetchColumn();if($max&&function_exists('mb_strlen')&&mb_strlen($note,'UTF-8')>(int)$max)ppError('特記事項が長すぎます','Ghi chú vượt dung lượng hiện tại');
  $p['special_note']=$note;
 }

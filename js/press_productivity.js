@@ -4,7 +4,7 @@ const ppTr=(ja,vi)=>currentLang==='vi'?vi:ja;
 function ppSeconds(t){let s=String(t??'').trim();if(/^\d{4}$/.test(s))s=s.slice(0,2)+':'+s.slice(2);const m=/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(s);return m?+m[1]*3600+ +m[2]*60+ +(m[3]||0):NaN;}
 function ppReset(){ppKey='';ppRef=null;ppState='idle';ppSerial++;ppDirectiveSerial++;ppDirectivePending=false;document.getElementById('pp-reason').value='';document.querySelector('.layout').inert=false;}
 function ppSetReference(p){
- const key=JSON.stringify([p.dies_id,p.press_directive_id,p.press_machine_no,p.billet_size,p.billet_length,p.pressing_type_id,p.press_date_at,p.press_start_at,editingPressId]);
+ const key=JSON.stringify([p.dies_id,p.press_directive_id,p.press_machine_no,p.billet_size,p.billet_length,p.press_date_at,p.press_start_at,editingPressId]);
  if(key===ppKey)return;ppKey=key;ppRef=null;ppState='loading';const serial=++ppSerial;
  fetch('./php/press_daily_report/get_cycle_reference.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({press:p,id:editingPressId||0})})
  .then(async r=>{const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'reference');return d.reference;})
@@ -35,10 +35,10 @@ function ppRender(){
  if(ppState==='loading'){msg.textContent=ppTr('前回実績を取得中…','Đang lấy lịch sử…');return false;}
  if(ppState==='error'){msg.textContent=ppTr('前回実績の取得に失敗しました','Không lấy được lịch sử. Thử lại.');retry.hidden=false;box.dataset.state='bad';return false;}
  if(!ppRef){msg.textContent=ppTr('比較できる前回実績なし','Không có lịch sử tương đương')+qtyNote;return true;}
- const old=Number(ppRef.cycle_minutes),diff=(cycle/old-1)*100,slow=net*Number(ppRef.billets)>Number(ppRef.net_seconds)*n;
+ const old=Number(ppRef.cycle_minutes),diff=(cycle/old-1)*100,slow=100*net*Number(ppRef.billets)>105*Number(ppRef.net_seconds)*n;
  set('pp-prev',old.toFixed(2));set('pp-diff',(diff>0?'+':'')+diff.toFixed(2)+'%');
  box.dataset.state=slow?'bad':'ok';wrap.hidden=!slow;
- msg.textContent=(slow?ppTr('停止時間の漏れを確認し、必要なら理由を入力してください。','Kiểm tra thời gian dừng còn thiếu. Nếu đã đủ, nhập lý do.'):(diff< -20?ppTr('サイクルが大幅に短縮。時刻・数量を確認してください。','Thời gian đùn 1 Billet giảm trên 20%. Kiểm tra thời gian và số Billet.'):ppTr('前回以下のサイクル','Thời gian đùn 1 Billet không tăng')))+qtyNote;
+ msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(diff< -20?ppTr('サイクルが大幅に短縮。時刻・数量を確認してください。','Thời gian đùn 1 Billet giảm trên 20%. Kiểm tra thời gian và số Billet.'):ppTr('前回比+5%以内','Trong giới hạn +5%')))+qtyNote;
  return !slow||!!reason.value.trim();
 }
 function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);document.getElementById('pp-reason').value=m?m[1]:'';if(m)el.value=el.value.slice(0,m.index);}
