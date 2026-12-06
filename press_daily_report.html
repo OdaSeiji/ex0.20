@@ -460,7 +460,42 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 @media(min-width:1200px) and (max-width:1449px){#report-entry-layout .bundle-entry{grid-template-columns:repeat(3,minmax(0,1fr))}#report-entry-layout #note_billet{grid-column:auto;grid-row:auto}#report-entry-layout #add_bundle__button{grid-column:3;grid-row:3;align-self:center}#report-entry-layout .entry-staff-files>div{grid-template-columns:repeat(2,minmax(0,1fr))}#report-entry-layout .entry-staff-files>div>.form-group:last-child{grid-column:1/-1}}
 @media(max-width:800px){#report-entry-layout .entry-condition>div,#report-entry-layout .entry-staff-files>div{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}#report-entry-layout .entry-staff-files>div>.form-group:last-child{grid-column:1/-1}#report-entry-layout .bundle-entry{grid-template-columns:repeat(3,minmax(0,1fr))}#report-entry-layout #note_billet{grid-column:auto;grid-row:auto}#report-entry-layout #add_bundle__button{grid-column:3;grid-row:3;align-self:center}.history-expanded .history-card .summary-wrap{height:65vh}}
 </style>
-<script src="./js/press_productivity.js?v=20261206-05"></script>
+<style>
+/* Stable workstation geometry when switching between reports. */
+#report-entry-layout .entry-staff-files>div{align-items:start}
+#report-entry-layout .sub-staff-entry{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;min-width:0}
+#report-entry-layout .required-mark{color:#b42318}
+#report-entry-layout .entry-staff-files>div>.form-group:first-child{min-width:0}
+#pp-cycle .pp-numbers{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.45fr)}
+#pp-cycle .pp-numbers b{white-space:nowrap;font-size:17px}
+#pp-cycle #pp-diff{font-size:clamp(12px,1.02vw,17px);line-height:21px;color:#40566b}
+#pp-cycle[data-trend="faster"] #pp-diff{color:#24734a}
+#pp-cycle[data-trend="slower"] #pp-diff{color:#96651c}
+#pp-cycle[data-state="bad"][data-trend="slower"] #pp-diff{color:#b42318}
+#pp-cycle[data-trend="faster"] #pp-now{color:#24734a}
+#pp-cycle #pp-ref{display:block;min-height:15px;line-height:15px;margin-top:5px}
+#pp-cycle .pp-status{height:29px;min-height:29px;overflow:auto;align-items:flex-start;line-height:13px}
+#pp-cycle #pp-reason-wrap{height:69px;min-height:69px;margin-top:4px;padding-top:4px;box-sizing:border-box}
+#pp-cycle #pp-reason-wrap[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+#pp-cycle #pp-reason{display:block;height:40px;min-height:40px;max-height:40px;resize:none;box-sizing:border-box}
+#pp-cycle #pp-reason-label{line-height:14px;margin-bottom:3px}
+.toolbar{justify-content:flex-start;align-items:flex-end;gap:8px}
+.toolbar .report-actions,.toolbar .history-filters{gap:5px}
+.toolbar .history-filters{margin:0;justify-content:flex-start}
+#save-status__label.pp-save-status{display:block;box-sizing:border-box;height:24px;min-height:24px;max-height:24px;overflow:auto;white-space:nowrap;line-height:18px;padding:2px 6px;margin:0}
+#save-status__label.pp-save-status:empty{display:block}
+#report-entry-layout .rack-lock-note{display:block;box-sizing:border-box;height:28px;min-height:28px;margin:0 0 3px;overflow:auto;font-size:10px;line-height:13px;visibility:hidden}
+#report-entry-layout .rack-locked .rack-lock-note{visibility:visible}
+@media(min-width:1200px){
+ #report-entry-layout .billet-card .table-wrap{height:112px;max-height:112px}
+ #report-entry-layout .staff-card .table-wrap{height:76px;max-height:76px}
+ #report-entry-layout .rack-wrap,#report-entry-layout .worklength-wrap{height:100px;max-height:100px}
+ #report-entry-layout .time-card .table-wrap{height:78px;max-height:78px}
+ .toolbar #edit-mode__badge{min-width:174px;justify-content:space-between}
+ .toolbar #edit-mode__badge[style*="none"]{display:inline-flex!important;visibility:hidden;pointer-events:none}
+}
+</style>
+<script src="./js/press_productivity.js?v=20261206-06"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -609,6 +644,10 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
               <div class="form-group" style="width:185px; flex-shrink:0;">
                 <label data-key="lbl_name">担当者</label>
                 <select id="name__select"><option value="0">-</option></select>
+                <div class="sub-staff-entry">
+                  <label><span data-key="lbl_sub_staff">副担当者</span> (<span id="sub-staff-count__value">0</span>) <span class="required-mark" aria-hidden="true">*</span></label>
+                  <select id="sub-staff__select" onchange="addSubStaff(this)" aria-required="true"><option value="0" data-key="opt_add_sub_staff">＋ 追加</option></select>
+                </div>
               </div>
               <div class="form-group" style="flex:1;">
                 <label data-key="lbl_special_note">特記事項</label>
@@ -720,7 +759,6 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         <span class="header-total"><span data-key="lbl_sub_staff_total">人数</span>: <span id="sub-staff-total__value" class="mono">0</span></span>
       </div>
       <div class="card-body">
-        <div class="sub-staff-entry"><span id="sub-staff-count__value" hidden>0</span><select id="sub-staff__select" onchange="addSubStaff(this)"><option value="0" data-key="opt_add_sub_staff">＋ 追加</option></select></div>
         <div class="table-wrap" style="margin-bottom:0;">
           <table id="sub-staff__table">
             <thead><tr><th style="width:38px;">No.</th><th data-key="col_staff_name">名前</th><th style="width:22px;"></th></tr></thead>
@@ -1166,7 +1204,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         btn_save: "Thêm",
         card_rack: "Bảng kê rack", lbl_rack_total: "Tổng số lượng", lbl_rack_day_total: "Số rack đã dùng trong ngày", col_order: "Thứ tự", col_rack: "Rack",
         empty_rack: "Chưa có dữ liệu", ph_rack: "Số rack",
-        rack_lock_note: "🔒 Đã có dữ liệu NG / đóng gói / đ nên không thể thay đổi rack",
+        rack_lock_note: "🔒 Đã có dữ liệu NG / đóng gói / hóa già. Không thể sửa rack.",
         card_worklength: "Bảng chiều dài sau đùn", col_len: "Chiều dài", btn_copy: "Sao chép",
         lbl_worklength_total: "Tổng", unit_pieces: "thanh",
         empty_worklength: "Chưa có dữ liệu", ph_len: "Chiều dài",
@@ -1300,6 +1338,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         if (isMain && last !== sel.value && !typing) input.value = sel.value === "0" || !sel.value ? "" : (sel.selectedOptions[0]?.textContent || "");
         last = sel.value;
         if (isMain) for (const cls of ["field-empty","field-invalid"]) input.classList.toggle(cls,sel.classList.contains(cls));
+        else { input.classList.toggle("field-empty", subStaff.length === 0); input.setAttribute("aria-required","true"); input.setAttribute("aria-invalid",String(subStaff.length === 0)); }
       };
       const matches = () => [...sel.options].filter(o => o.value !== "0" && !o.disabled && norm(input.value).split(/\s+/).every(token => norm(o.textContent).includes(token)));
       const close = () => {results.hidden=true;};
@@ -1373,6 +1412,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       const body = document.querySelector("#sub-staff__table tbody");
       if (subStaff.length === 0) {
         body.innerHTML = `<tr><td colspan="3" class="empty-note">${dict[currentLang].empty_sub_staff}</td></tr>`;
+        checkAllRequiredFields();
         return;
       }
       body.innerHTML = subStaff.map((s, i) => `
@@ -1381,6 +1421,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
           <td class="left">${s.name}</td>
           <td><button type="button" class="row-del-btn" onclick="removeSubStaff('${s.id}')">✕</button></td>
         </tr>`).join("");
+      checkAllRequiredFields();
     }
 
     async function setDefaultDate() {
@@ -2982,7 +3023,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       refreshStaffSearch();
       const cardBody = document.querySelector(".basic-card .card-body");
       const cycleOk = ppRender();
-      const valid = !ppBusy && cycleOk && !cardBody.querySelector(".field-empty, .field-invalid");
+      const valid = !ppBusy && cycleOk && subStaff.length > 0 && !cardBody.querySelector(".field-empty, .field-invalid");
       if (editingPressId) {
         document.getElementById("save__button").disabled = true;
         document.getElementById("update__button").disabled = !valid;
@@ -3270,6 +3311,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
     }
 
     function validateBeforeSave() {
+      if (subStaff.length === 0) throw new Error(ppTr("副担当者を1名以上選択してください", "Bắt buộc chọn ít nhất một người phụ trách phụ"));
       if (!ppRender()) throw new Error(ppTr("指示書・サイクル・停止時間を確認してください", "Kiểm tra phiếu đùn, chu kỳ và thời gian dừng"));
       if (!checkMachineBillet() || !["1","2","3"].includes(v("machine-number__select"))) throw new Error(currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
       const overlap = stopOverlap(collectTimeRows());
@@ -3315,7 +3357,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
     function showSaveStatus(msg, isError) {
       const el = document.getElementById("save-status__label");
       el.textContent = msg;
-      el.className = "save-status " + (isError ? "err" : "ok");
+      el.className = "save-status pp-save-status " + (isError ? "err" : "ok");
+      el.title = msg;
     }
 
     function clearSubTables() {
@@ -3469,7 +3512,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         const lk = data.locks || { quality: 0, packing: 0, aging: 0 };
         setRackLocked(lk.quality + lk.packing + lk.aging > 0);
         showSaveStatus(rackLocked
-          ? `🔒 品質記録(NG) ${lk.quality}件・梱包 ${lk.packing}件・時効 ${lk.aging}件 の記録があるため、ラックは変更できません（ラック以外は更新できます）`
+          ? ppTr(`🔒 品質記録(NG) ${lk.quality}件・梱包 ${lk.packing}件・時効 ${lk.aging}件：ラック変更不可（他の項目は更新可）`, `🔒 NG: ${lk.quality} · Đóng gói: ${lk.packing} · Hóa già: ${lk.aging} — Khóa sửa rack; vẫn cập nhật được mục khác.`)
           : "", rackLocked);
         checkAllRequiredFields();
       } catch (err) {
