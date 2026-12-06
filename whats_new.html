@@ -91,7 +91,7 @@
         <div class="entry-top"><span class="entry-badge badge-update" data-key="badge_update">改善</span><span class="entry-date">2026-12-06</span></div>
         <div class="entry-title" data-key="pp_cycle_title">押出日報：サイクル管理とポカヨケ</div>
         <div class="entry-purpose"><span class="label" data-key="lbl_purpose">目的:</span><span data-key="pp_cycle_purpose">停止時間の記入漏れとサイクル悪化を見つける。</span></div>
-        <div class="entry-purpose"><span class="label" data-key="lbl_content">内容:</span><span data-key="pp_cycle_content">同一金型・設備・ビレットサイズ・長さの前回実績と比較する（押出種別は問わない）。1本当たりの正味押出時間が前回比-20%～+5%の範囲内なら許容し、範囲外の場合は時刻・停止時間・ビレット数の確認と理由の入力を必須とする。入力欄を各一覧の上部に配置し、画面を省スペース化した。</span></div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_content">内容:</span><span data-key="pp_cycle_content">同一金型・設備・ビレットサイズ・長さの前回実績と比較する（押出種別は問わない）。1本当たりの正味押出時間が前回比-20%～+5%の範囲内なら許容し、範囲外の場合は時刻・停止時間・ビレット数の確認と理由の入力を必須とする。入力欄を各一覧の上部に配置し、画面を省スペース化した。 矯正・切断の本数重複と工程順序を確認し、未記録は警告表示する。停止時間・正味時間・生産性と保存前チェックを追加。</span></div>
       </div>
       <div class="entry">
         <div class="entry-top"><span class="entry-badge badge-update" data-key="badge_update">改善</span><span class="entry-date">2026-12-06</span></div>
@@ -2382,7 +2382,7 @@
           pp_quality_content: "号機別生産性、固定列、上部集計行、未完了の色表示、ページ分割を追加。",
           pp_cycle_title: "押出日報：サイクル管理とポカヨケ",
           pp_cycle_purpose: "停止時間の記入漏れとサイクル悪化を見つける。",
-          pp_cycle_content: "同一金型・設備・ビレットサイズ・長さの前回実績と比較する（押出種別は問わない）。1本当たりの正味押出時間が前回比-20%～+5%の範囲内なら許容し、範囲外の場合は時刻・停止時間・ビレット数の確認と理由の入力を必須とする。入力欄を各一覧の上部に配置し、画面を省スペース化した。",
+          pp_cycle_content: "同一金型・設備・ビレットサイズ・長さの前回実績と比較する（押出種別は問わない）。1本当たりの正味押出時間が前回比-20%～+5%の範囲内なら許容し、範囲外の場合は時刻・停止時間・ビレット数の確認と理由の入力を必須とする。入力欄を各一覧の上部に配置し、画面を省スペース化した。 矯正・切断の本数重複と工程順序を確認し、未記録は警告表示する。停止時間・正味時間・生産性と保存前チェックを追加。",
           ih_title: "押出指示書の印刷：ビレット温度に「flat」と公差 ±10°C",
           ih_purpose: "テーパー加熱が 0 のとき「0°C/m」と出ていて分かりにくかった。ビレット温度の公差も紙に書いておきたい。",
           ih_content: "テーパー加熱が 0 のときは「flat」と出す（例：501°C-flat）。ビレット温度の最後に、いつも公差 ±10°C を付ける（例：482°C-103°C/m ±10°C）。枠に収まるように、このマスだけ文字を少し小さくした。",
@@ -2752,7 +2752,7 @@
           pp_quality_content: "Bổ sung năng suất theo máy, cột cố định, tổng hợp phía trên, màu chưa hoàn thành và phân trang.",
           pp_cycle_title: "Báo cáo đùn: Chu kỳ và Poka-Yoke",
           pp_cycle_purpose: "Phát hiện thiếu thời gian dừng và chu kỳ tăng.",
-          pp_cycle_content: "So sánh lần gần nhất cùng khuôn, máy, Billet Size và Length, không phân biệt kiểu đùn. Thời gian đùn liên tục mỗi Billet được phép thay đổi từ -20% đến +5%; ngoài khoảng này phải kiểm tra Start/End, thời gian dừng, số Billet và ghi lý do nếu số liệu đúng. Đưa các ô nhập lên trên bảng và thu gọn giao diện.",
+          pp_cycle_content: "So sánh lần gần nhất cùng khuôn, máy, Billet Size và Length, không phân biệt kiểu đùn. Thời gian đùn liên tục mỗi Billet được phép thay đổi từ -20% đến +5%; ngoài khoảng này phải kiểm tra Start/End, thời gian dừng, số Billet và ghi lý do nếu số liệu đúng. Đưa các ô nhập lên trên bảng và thu gọn giao diện. Kiểm tra trùng cây và trình tự kéo/cắt, cảnh báo cây thiếu; hiển thị tổn thất thời gian, năng suất và lý do chưa thể lưu.",
           ih_title: "In phiếu chỉ thị đùn: Nhiệt độ billet hiển thị 「flat」 và dung sai ±10°C",
           ih_purpose: "Khi gia nhiệt taper là 0 thì hiện 「0°C/m」, khó hiểu. Muốn ghi cả dung sai nhiệt độ billet lên phiếu.",
           ih_content: "Khi gia nhiệt taper là 0 thì hiện 「flat」 (ví dụ: 501°C-flat). Luôn thêm dung sai ±10°C vào cuối nhiệt độ billet (ví dụ: 482°C-103°C/m ±10°C). Chữ ở ô này nhỏ hơn một chút để vừa khung.",

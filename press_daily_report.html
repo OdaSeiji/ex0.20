@@ -608,7 +608,22 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 <style>
 #report-entry-layout #pull_no1,#report-entry-layout #cut_no1{background:#eaf0f7;color:#34516c;font-weight:600;text-align:center}
 </style>
-<script src="./js/press_productivity.js?v=20261206-10"></script>
+<style>
+#pp-cycle .pp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px;margin:4px 0;font-size:11px}
+#pp-cycle .pp-metrics>div:not(.pp-share-track){min-width:0;display:flex;flex-direction:column;text-align:center;background:#f5f8fb;padding:3px}
+#pp-cycle .pp-metrics small{font-size:10px;color:#607486;line-height:13px}
+#pp-cycle .pp-metrics b{font-size:12px;line-height:16px;color:#294861}
+#pp-cycle .pp-share-track{grid-column:1/-1;position:relative;overflow:hidden;height:15px;background:#f2d6a5;border-radius:3px;text-align:center}
+#pp-cycle #pp-share-fill{display:block;position:absolute;left:0;top:0;bottom:0;background:#a4d6b2}
+#pp-cycle #pp-share{position:relative;font-size:10px;line-height:15px}
+#pp-cycle .pp-metric-impact{grid-column:span 2}
+#report-entry-layout .range-feedback{height:27px;min-height:27px;overflow:auto;font-size:11px;line-height:13px;color:#a16207}
+#report-entry-layout .range-feedback[data-level=error]{color:#b42318}
+.input-validation{height:24px;box-sizing:border-box;line-height:18px;white-space:nowrap;overflow:auto;padding:2px 6px;font-size:12px;color:#24734a;background:#f4f7f9}
+.input-validation[data-level=error]{color:#b42318}
+.input-validation[data-level=warn]{color:#a16207}
+</style>
+<script src="./js/press_productivity.js?v=20261206-11"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -884,6 +899,11 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
           <div><small id="pp-diff-label">差</small><b id="pp-diff">—</b></div>
         </div>
         <small id="pp-ref"></small>
+        <div class="pp-metrics">
+          <div><small id="pp-gross-label"></small><b id="pp-gross">—</b></div><div><small id="pp-stop-label"></small><b id="pp-stop">—</b></div><div><small id="pp-net-label"></small><b id="pp-net">—</b></div>
+          <div class="pp-share-track"><span id="pp-share-fill"></span><b id="pp-share">—</b></div>
+          <div class="pp-metric-wide"><small id="pp-rate-label"></small><b id="pp-rate">—</b></div><div class="pp-metric-impact"><small id="pp-impact-label"></small><b id="pp-impact">—</b></div>
+        </div>
         <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
         <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
       </div>
@@ -967,6 +987,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
             <tbody><tr><td colspan="6" class="empty-note" data-key="empty_pull">登録データなし</td></tr></tbody>
           </table>
         </div>
+        <div class="range-feedback" id="pull-feedback" role="status"></div>
 
         <div class="sub-title" data-key="sub_time_cut">切断時間</div>
         <div class="time-add-form">
@@ -992,6 +1013,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
             <tbody><tr><td colspan="6" class="empty-note" data-key="empty_cut">登録データなし</td></tr></tbody>
           </table>
         </div>
+        <div class="range-feedback" id="cut-feedback" role="status"></div>
       </div>
     </div>
   </div>
@@ -1043,6 +1065,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
     </div>
   </div>
 
+  <div id="input-validation" class="input-validation" role="status"></div>
   <div id="save-status__label" class="save-status pp-save-status" role="status"></div>
   <!-- 実績一覧 -->
   <div class="card history-card">
@@ -1550,13 +1573,14 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 
     // ストレッチ時間／切断時間の日付は、押出日をデフォルトとして入れておく
     // （まだ未入力の場合のみ。ユーザーが個別に変えた値は上書きしない）
-    function syncSubDatesToPressDate() {
+    function syncSubDatesToPressDate(force = false) {
       const pressDate = document.getElementById("date__input").value;
       refreshRackDayTotal();
       if (!pressDate) return;
       ["pull_date", "cut_date"].forEach(id => {
         const el = document.getElementById(id);
-        if (!el.value) {
+        el.min = pressDate;
+        if (force === true || !el.value || el.value < pressDate) {
           el.value = pressDate;
           el.dispatchEvent(new Event("change"));
         }
@@ -1576,7 +1600,9 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       const yyyy = base.getFullYear();
       const mm   = String(base.getMonth() + 1).padStart(2, "0");
       const dd   = String(base.getDate()).padStart(2, "0");
-      input.value = `${yyyy}-${mm}-${dd}`;
+      const next = `${yyyy}-${mm}-${dd}`;
+      if(inputId!=="date__input"&&input.min&&next<input.min)return;
+      input.value = next;
       input.dispatchEvent(new Event("change"));
     }
 
@@ -2542,7 +2568,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       dateEl.addEventListener("change", syncDateText);
 
       function check() {
-        const dateOk = dateEl.value !== "";
+        const pressDate=document.getElementById("date__input").value;
+        const dateOk = dateEl.value !== "" && (!pressDate||dateEl.value>=pressDate);
         const no1Val = no1El.value.trim();
         const no2Val = no2El.value.trim();
         const {next,limit}=nextRange();
@@ -2551,7 +2578,21 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         const startVal = startEl.value.trim();
         const endVal   = endEl.value.trim();
         const timeOk = TIME_RE_LOG.test(startVal) && TIME_RE_LOG.test(endVal) && endVal > startVal;
-        addBtn.disabled = !(dateOk && noOk && timeOk);
+        let candidateError="";
+        if(dateOk&&noOk&&timeOk){
+          const candidate={date:dateEl.value,no1:no1Val,no2:no2Val,start:startVal,end:endVal};
+          // Check the new row against existing related rows, without blocking unrelated legacy warnings.
+          const own=collect();
+          const other=prefix==="pull"?readRangeRows("cut__table"):readRangeRows("pull__table");
+          const p={press_date_at:pressDate,press_start_at:document.getElementById("press-start__input").value};
+          const before=ppRangeReport(p,prefix==="pull"?own:other,prefix==="cut"?own:other);
+          const after=ppRangeReport(p,prefix==="pull"?[...own,candidate]:other,prefix==="cut"?[...own,candidate]:other);
+          candidateError=after.errors.find(e=>!before.errors.includes(e))||"";
+        }
+        const feedback=document.getElementById(prefix+"-feedback");
+        feedback.dataset.candidate=candidateError||(!dateOk&&dateEl.value?ppTr("押出日より前です","Ngày trước ngày đùn"):"");
+        addBtn.disabled = !(dateOk && noOk && timeOk&&!candidateError);
+        if(feedback.dataset.candidate){feedback.textContent=feedback.dataset.candidate;feedback.dataset.level="error";}
       }
       [dateEl, no1El, no2El, startEl, endEl].forEach(el => {
         el.addEventListener("input", check);
@@ -2626,7 +2667,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       }
 
       syncNext();
-      return { collect, appendRow, resetInputs };
+      return { collect, appendRow, resetInputs, check };
     }
 
     const pullHandlers = makeRangeTimeTableHandlers("pull", "pull__table", "empty_pull");
@@ -3151,6 +3192,36 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       }
     }
 
+
+    function readRangeRows(tableId){
+      return Array.from(document.querySelectorAll("#"+tableId+" tbody tr")).filter(tr=>!tr.querySelector(".empty-note")).map(tr=>{
+        const t=tr.children;return {date:t[0].dataset.fullDate,no1:t[1].textContent,no2:t[2].textContent,start:t[3].textContent,end:t[4].textContent};
+      });
+    }
+    function renderRangeFeedback(report){
+      for(const [prefix,word] of [["pull",ppTr("矯正","Kéo")],["cut",ppTr("切断","Cắt")]]){
+        const el=document.getElementById(prefix+"-feedback");
+        const messages=report.errors.filter(t=>t.includes(word)||t.includes(ppTr("矯正完了前","Cắt trước")));
+        const warnings=report.warnings.filter(t=>t.includes(word)||t.includes(ppTr("矯正記録未確認","Chưa có bản ghi kéo")));
+        const content=[...new Set([el.dataset.candidate||"",...messages,...warnings].filter(Boolean))];
+        el.textContent=content.join(" · ");el.title=el.textContent;el.dataset.level=el.dataset.candidate||messages.length?"error":warnings.length?"warn":"";
+      }
+    }
+    function getSaveIssues(cycleOk,cardBody,range){
+      const issues=[];
+      const add=t=>{if(t&&!issues.includes(t))issues.push(t);};
+      if(!cycleOk)add(document.getElementById("pp-cycle-msg").textContent.split("\n")[0]||ppTr("押出条件を確認","Kiểm tra điều kiện đùn"));
+      if(subStaff.length===0)add(ppTr("副担当者を選択","Chọn phụ trách phụ"));
+      const invalid=Array.from(cardBody.querySelectorAll(".field-empty,.field-invalid")).filter(el=>el.type!=="hidden"&&el.style.display!=="none");
+      const names=invalid.map(el=>el.closest(".form-group")?.querySelector("label")?.textContent.trim()||((el.id||"").startsWith("no")?ppTr("ラム測定値","Thông số máy"):el.id)).filter(Boolean);
+      if(names.length)add(ppTr("入力確認：","Kiểm tra: ")+[...new Set(names)].join(", "));
+      for(const check of [validateBilletBundle,validateRackWorkLength,validateRequiredTimeCode300]){
+        try{check();}catch(e){add(e.message);}
+      }
+      for(const error of range.errors)add(error);
+      return issues;
+    }
+
     function checkAllRequiredFields() {
       REQUIRED_FIELD_IDS.forEach(checkRequiredField);
       validateAllFields();
@@ -3158,7 +3229,15 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       refreshStaffSearch();
       const cardBody = document.querySelector(".basic-card .card-body");
       const cycleOk = ppRender();
-      const valid = !ppBusy && cycleOk && subStaff.length > 0 && !cardBody.querySelector(".field-empty, .field-invalid");
+      pullHandlers.check();cutHandlers.check();
+      const range=ppRangeReport(collectPressData(null),pullHandlers.collect(),cutHandlers.collect());
+      renderRangeFeedback(range);
+      const issues=getSaveIssues(cycleOk,cardBody,range);
+      const notice=document.getElementById("input-validation");
+      notice.dataset.level=issues.length?"error":range.warnings.length?"warn":"ok";
+      notice.textContent=issues.length?ppTr("保存不可：","Chưa thể lưu: ")+issues.join(" · "):ppTr("入力チェックOK","Đạt kiểm tra đầu vào")+(range.warnings.length?" · "+range.warnings.join(" · "):"");
+      notice.title=notice.textContent;
+      const valid=!ppBusy&&cycleOk&&subStaff.length>0&&!cardBody.querySelector(".field-empty,.field-invalid")&&issues.length===0;
       if (editingPressId) {
         document.getElementById("save__button").disabled = true;
         document.getElementById("update__button").disabled = !valid;
@@ -3247,6 +3326,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         cardBody.addEventListener(evt, checkAllRequiredFields);
       });
       cardBody.addEventListener("blur", checkAllRequiredFields, true);
+      const observer=new MutationObserver(()=>checkAllRequiredFields());
+      for(const id of ["bundle__table","rack__table","work-length__table","pull__table","cut__table"]){const tbody=document.querySelector("#"+id+" tbody");observer.observe(tbody,{childList:true,subtree:true});tbody.addEventListener("input",checkAllRequiredFields);tbody.addEventListener("change",checkAllRequiredFields);}
       checkAllRequiredFields();
     }
 
@@ -3446,6 +3527,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
     }
 
     function validateBeforeSave() {
+      const range=ppRangeReport(collectPressData(null),pullHandlers.collect(),cutHandlers.collect());
+      if(range.errors.length)throw new Error(range.errors.join(" · "));
       if (subStaff.length === 0) throw new Error(ppTr("副担当者を1名以上選択してください", "Bắt buộc chọn ít nhất một người phụ trách phụ"));
       if (!ppRender()) throw new Error(ppTr("指示書・サイクル・停止時間を確認してください", "Kiểm tra phiếu đùn, chu kỳ và thời gian dừng"));
       if (!checkMachineBillet() || !["1","2","3"].includes(v("machine-number__select"))) throw new Error(currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
@@ -3575,7 +3658,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 
         // 基本情報
         document.getElementById("date__input").value = p.press_date_at;
-        syncSubDatesToPressDate();
+        syncSubDatesToPressDate(true);
         document.getElementById("die__input").value = p.die_number ?? "";
         document.getElementById("die__select").innerHTML =
           `<option value="${p.dies_id}">${p.die_number ?? ""}</option>`;

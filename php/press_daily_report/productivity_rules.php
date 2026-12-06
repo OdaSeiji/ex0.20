@@ -37,6 +37,33 @@ function ppDirective($pdo,$p){
  $q=$pdo->prepare('SELECT id FROM t_press_directive WHERE id=:id AND dies_id=:die AND plan_date_at=:day');$q->execute(['id'=>$id,'die'=>$p['dies_id'],'day'=>$p['press_date_at']]);
  if(!$q->fetchColumn())ppError('指示書なし・日付または金型が不一致','Không có phiếu đùn đúng ngày và mã khuôn');
 }
+
+function ppWorkRanges($rows,$pressDate,$pressStart,$ja,$vi){
+ $result=[];
+ foreach($rows as $r){
+  $lo=ppInt($r['no1']??null,1,2147483647);$hi=ppInt($r['no2']??null,1,2147483647);
+  $day=(string)($r['date']??'');$d=DateTimeImmutable::createFromFormat('!Y-m-d',$day);
+  $a=pressValidationSeconds($r['start']??'');$b=pressValidationSeconds($r['end']??'');
+  if(!$d||$d->format('Y-m-d')!==$day||$hi<$lo||$day<$pressDate||($day===$pressDate&&$a<$pressStart)||$a>=$b)ppError($ja.'：本数・日時が不正',$vi.': số thứ tự cây hoặc thời gian không hợp lệ');
+  $result[]=['lo'=>$lo,'hi'=>$hi,'day'=>$day,'a'=>$a,'b'=>$b];
+ }
+ usort($result,fn($x,$y)=>($x['lo']<=>$y['lo'])?:($x['hi']<=>$y['hi']));
+ $last=0;foreach($result as $r){if($r['lo']<=$last)ppError($ja.'：本数重複',$vi.': trùng số thứ tự cây');$last=$r['hi'];}
+ return $result;
+}
+function ppValidateWorkOrder($p,$pull,$cut){
+ $day=$p['press_date_at'];$start=pressValidationSeconds($p['press_start_at']);
+ $pr=ppWorkRanges($pull,$day,$start,'矯正','Kéo');$cr=ppWorkRanges($cut,$day,$start,'切断','Cắt');
+ foreach($cr as $c)foreach($pr as $r){
+  if($r['hi']<$c['lo']||$r['lo']>$c['hi'])continue;
+  if($c['day']<$r['day']||($c['day']===$r['day']&&$c['a']<$r['b'])){
+   $lo=max($c['lo'],$r['lo']);$hi=min($c['hi'],$r['hi']);
+   ppError('矯正完了前の切断：'.$lo.'–'.$hi,'Cắt trước khi kéo xong cây '.$lo.'–'.$hi);
+  }
+ }
+ // Unrecorded bars are warnings in the UI; partial operation records may be saved.
+}
+
 function ppValidate($pdo,&$p,$time,$bundle,$rack,$work,$pull,$cut,$staff,$reason,$id=0,$rackLocked=false){
  ppDirective($pdo,$p);$c=ppCycle($p,$time);$n=$c['billets'];
  ppInt($p['plan_billet_quantities']??null,0,50);
@@ -46,7 +73,7 @@ function ppValidate($pdo,&$p,$time,$bundle,$rack,$work,$pull,$cut,$staff,$reason
  if($rackLocked){$q=$pdo->prepare('SELECT rack_number,work_quantity FROM t_using_aging_rack WHERE t_press_id=:id');$q->execute(['id'=>$id]);$rack=$q->fetchAll(PDO::FETCH_ASSOC);}
  $qty=0;$seen=[];foreach($rack as $r){$rn=ppInt($r['rack_number']??null,1,PHP_INT_MAX);if(isset($seen[$rn]))ppError('ラック番号重複','Trùng Rack');$seen[$rn]=true;$qty+=ppInt($r['work_quantity']??null,0,PHP_INT_MAX);}
  if($qty!==$w)ppError('ラック数量不一致','Tổng Rack không bằng Work Qty');
- foreach(array_merge($pull,$cut) as $r){$lo=ppInt($r['no1']??null,1,2147483647);$hi=ppInt($r['no2']??null,1,2147483647);$day=(string)($r['date']??'');$d=DateTimeImmutable::createFromFormat('!Y-m-d',$day);if(!$d||$d->format('Y-m-d')!==$day||$hi<$lo||$day<$p['press_date_at']||pressValidationSeconds($r['start']??'')>=pressValidationSeconds($r['end']??''))ppError('矯正・切断記録が不正です','Ngày, số thứ tự cây hoặc thời gian kéo/cắt không hợp lệ');}
+ ppValidateWorkOrder($p,$pull,$cut);
  if(!is_array($staff)||count($staff)<1)ppError('副担当者を1名以上選択してください','Bắt buộc chọn ít nhất một người phụ trách phụ');
  $seen=[ppInt($p['staff_id']??null,1,PHP_INT_MAX)=>true];foreach($staff as $s){$s=ppInt($s,1,PHP_INT_MAX);if(isset($seen[$s]))ppError('担当者重複','Trùng người phụ trách');$seen[$s]=true;}
  $ref=ppReference($pdo,$p,$id); // Compare unrounded cycle times, allowing -20% to +5% inclusively.
