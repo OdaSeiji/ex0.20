@@ -1410,9 +1410,9 @@ function renderQueue(){
 }
 function applyPlan(p){if(!p)return;const v=dieProducts.find(x=>String(x.production_number_id)===String(p.production_number_id));pickProduct(v||null);for(const [id,value] of Object.entries({fPlanDate:p.plan_date,fMachine:p.press_machine,fPressingType:p.pressing_type_id,fBilletQty:p.quantity})){document.getElementById(id).value=String(value??'');}if(Number(p.billet_length)>0)document.getElementById('fBilletLength').value=p.billet_length;checkAllComplete();recalcWorkLength();}
 function planKeyMatches(){return activePlan&&selectedDie&&String(activePlan.dies_id)===String(selectedDie.id)&&String(activePlan.plan_date)===document.getElementById('fPlanDate').value&&String(activePlan.press_machine)===document.getElementById('fMachine').value&&String(activePlan.pressing_type_id)===document.getElementById('fPressingType').value;}
-function setPlanLocks(){for(const id of ['fPlanDate','fMachine','fPressingType','fBilletQty','productSelect'])document.getElementById(id).disabled=!!activePlan;}
+function setPlanLocks(){for(const id of ['fPlanDate','fMachine','fPressingType','fBilletQty','productSelect'])document.getElementById(id).disabled=!!activePlan||(currentExisting&&id!=='fBilletQty');}
 async function choosePlan(p){if(queueBusy||saving)return;queueBusy=true;try{
- await selectDie({id:p.dies_id,die_number:p.die_number,hole:p.hole,die_diamater:p.die_diamater});
+ await selectDie({id:p.dies_id,die_number:p.die_number,hole:p.hole,die_diamater:p.die_diamater},p.directive_id);
  activePlan=p;currentExisting=false;const existing=historyRows.find(x=>String(x.id)===String(p.directive_id));
  if(existing){currentExisting=true;selectedHistoryId=existing.id;loadIntoForm(existing);document.getElementById('fPlanDate').value=p.plan_date;renderHistory();}
  else if(p.directive_id){showToast(queueText('Phiếu đã có; dùng nút In bên phải','作成済み。右の印刷ボタンを使用'),false);applyPlan(p);}
@@ -1593,7 +1593,8 @@ function checkAllComplete() {
 				}
 			});
 
-			async function selectDie(die) {
+			async function selectDie(die,includeId=0) {
+                if(saving)return;
                 activePlan=null;currentExisting=false;setPlanLocks();renderQueue();
 				selectedDie = die;
 				clearTimeout(dieSearchTimer); // 予約中の候補検索で、選んだあとに一覧が開き直さないように
@@ -1615,7 +1616,7 @@ function checkAllComplete() {
 				dieProducts = await res.json();
 				renderProductPick();
 
-				await loadHistory(die.id);
+				await loadHistory(die.id,includeId);
 				resetForm(false);
                 await loadActualProductivity(die);
 
@@ -1746,18 +1747,19 @@ checkAllComplete();
 
 			/* ── Step 2: 過去の指示履歴 ── */
 			let historyRows = [];
-			async function loadHistory(diesId) {
+			async function loadHistory(diesId,includeId=0) {
 				const res = await fetch(
-					`./php/press_directive/get_directive_history.php?dies_id=${diesId}`,
+					`./php/press_directive/get_directive_history.php?dies_id=${diesId}&include_id=${Number(includeId)||0}`,
 				);
 				historyRows = await res.json();
+                if(!res.ok||!Array.isArray(historyRows))throw Error('History request failed');historyRows.sort((a,b)=>String(b.plan_date_at).localeCompare(String(a.plan_date_at))||Number(b.id)-Number(a.id));
 				renderHistory();
 renderSpeedKpi();
 			}
 
 			function renderHistory() {
  const tbody=document.getElementById('historyTbody'),vi=currentLang()==='vi';
- document.getElementById('histRamHead').textContent=vi?'Ram TT':'実速度';
+ document.getElementById('histRamHead').textContent=vi?'Ram CT/TT':'指示/実速度';
  document.getElementById('histCycleHead').textContent='s/pcs';
  document.getElementById('histDefectHead').textContent=vi?'Mã lỗi: SL':'不良コード:数';
  document.getElementById('histNoteHead').textContent=vi?'Note chất lượng':'品質メモ';
@@ -1780,9 +1782,9 @@ renderSpeedKpi();
   const ram=speeds.length?speeds.join(' / '):'—';
   const cycles=unique.map(x=>Number.parseFloat(x.actual_cycletime)).filter(x=>Number.isFinite(x)&&x>0);
   const cycle=cycles.length===1?String(cycles[0]):cycles.length?Math.min(...cycles)+'–'+Math.max(...cycles):'—';
-  const vals=[r.plan_date_at??'—',ptMap[r.pressing_type_id]??'—',r.variant_production_number??'—',r.press_machine??'—',ram,r.billet_input_quantity??'—',sec>0?(weight/1000/(sec/3600)).toFixed(2):'—',complete&&work>0?(good/work*100).toFixed(0)+'%':'—',cycle,defects||(complete?'0':'—'),notes||'—'];
+  const vals=[r.plan_date_at??'—',ptMap[r.pressing_type_id]??'—',r.variant_production_number??'—',r.press_machine??'—',String(r.ram_speed??'—')+' / '+ram,r.billet_input_quantity??'—',sec>0?(weight/1000/(sec/3600)).toFixed(2):'—',complete&&work>0?(good/work*100).toFixed(0)+'%':'—',cycle,defects||(complete?'0':'—'),notes||'—'];
   const tr=tbody.insertRow();tr.className='selectable'+(String(r.id)===String(selectedHistoryId)?' selected':'');tr.tabIndex=0;tr.dataset.id=r.id;tr.onclick=()=>onHistoryRowClick(Number(r.id));
-  vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;td.title=String(v);if(i>=3&&i<=8)td.classList.add('num');if(i===9&&defects)td.classList.add('history-defects');if(i===4)td.title=(vi?'Ram chỉ thị: ':'指示速度: ')+(r.ram_speed??'—')+' | '+v;});
+  vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;td.title=String(v);if(i>=3&&i<=8)td.classList.add('num');if(i===9&&defects)td.classList.add('history-defects');if(i===4){const match=String(r.previous_press_note??'').match(/\[RAM-(0[123])\]/);td.title=(vi?'Ram chỉ thị / thực tế: ':'指示/実速度: ')+v+(match?' | '+ramLabels[match[1]][vi?0:1]:'');if(match)td.textContent=v+' · '+match[1];}});
  }
 }
 
@@ -1986,6 +1988,7 @@ function confirmDeleteDirective() {
 			}
 
 			function resetForm(focusDate = true) {
+                if(saving)return;
                 currentExisting=false;ramBaseKey='';document.getElementById('ramReason').value='';
 				editingId = null;
 				originalPlanDate = null;
@@ -2013,7 +2016,7 @@ function confirmDeleteDirective() {
 
 				checkAllComplete();
 				recalcWorkLength();
-				if(activePlan){applyPlan(activePlan);setPlanLocks();}if (focusDate) document.getElementById('fPlanDate').focus();
+				if(activePlan){applyPlan(activePlan);}setPlanLocks();if (focusDate) document.getElementById('fPlanDate').focus();
 			}
 
 			function collectPayload() {
@@ -2053,43 +2056,23 @@ function confirmDeleteDirective() {
  if(saving||queueBusy||!planKeyMatches()||activePlan.directive_id||!checkAllComplete())return;
  const plan=activePlan;const payload=collectPayload();saving=true;checkAllComplete();
  try{const res=await fetch('./php/press_directive/save_directive.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await res.json();
- if(result.status==='duplicate'){showToast(queueText('Phiếu đã tồn tại','作成済み'),false);await loadQueue();return;}
+ if(result.status==='duplicate'){showToast(queueText('Phiếu đã tồn tại','作成済み'),false);const ok=await loadQueue();saving=false;const existing=ok&&queueData.find(x=>String(x.id)===String(plan.id));if(existing)await choosePlan(existing);else{activePlan={...plan,directive_id:result.id};checkAllComplete();}return;}
  if(result.status!=='ok')throw Error(result.message||dict[currentLang()].msg_save_failed);
  if(print)printDirective(result.id);
  showToast(dict[currentLang()].msg_saved);
- const ok=await loadQueue();const next=ok&&queueData.find(x=>String(x.press_machine)===String(plan.press_machine)&&!x.directive_id&&!x.same_day_directive_id);
+ const ok=await loadQueue();const next=ok&&queueData.find(x=>String(x.plan_date)===String(plan.plan_date)&&String(x.press_machine)===String(plan.press_machine)&&!x.directive_id&&!x.same_day_directive_id);
  saving=false;if(next){await choosePlan(next);}else{const saved=queueData.find(x=>String(x.id)===String(plan.id));if(saved&&ok)await choosePlan(saved);else{activePlan={...plan,directive_id:result.id};currentExisting=true;editingId=result.id;originalPlanDate=plan.plan_date;checkAllComplete();}}
  }catch(e){showToast(e.message||dict[currentLang()].msg_save_failed,false);}finally{saving=false;checkAllComplete();}
 }
 
-async function updateDirective() {
-				if (!editingId || !currentExisting || saving || (activePlan&&!planKeyMatches())) return;
-				if (!checkAllComplete()) {
-					showToast(dict[currentLang()].msg_incomplete, false);
-					return;
-				}
+async function updateDirective(){
+ if(!editingId||!currentExisting||saving||queueBusy||(activePlan&&!planKeyMatches())||!checkAllComplete())return;
+ const id=editingId,plan=activePlan,payload=collectPayload();saving=true;checkAllComplete();
+ try{const res=await fetch('./php/press_directive/update_directive.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await res.json();if(result.status!=='ok')throw Error(result.message||dict[currentLang()].msg_update_failed);showToast(dict[currentLang()].msg_updated);await loadHistory(selectedDie.id,id);await loadQueue();const row=historyRows.find(r=>String(r.id)===String(id));if(row){currentExisting=true;loadIntoForm(row);document.getElementById('fPlanDate').value=String(row.plan_date_at).slice(0,10);selectedHistoryId=id;renderHistory();}if(plan)activePlan=queueData.find(p=>String(p.id)===String(plan.id))||plan;
+ }catch(e){showToast(e.message||dict[currentLang()].msg_update_failed,false);}finally{saving=false;setPlanLocks();checkAllComplete();renderQueue();}
+}
 
-				const res = await fetch('./php/press_directive/update_directive.php', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(collectPayload()),
-				});
-				const result = await res.json();
-				if (result.status !== 'ok') {
-					showToast(
-						result.message || dict[currentLang()].msg_update_failed,
-						false,
-					);
-					return;
-				}
-
-				showToast(dict[currentLang()].msg_updated);
-				await loadHistory(selectedDie.id);
-                loadQueue();
-				resetForm();
-			}
-
-			/* ── 初期化 ── */
+/* ── 初期化 ── */
 			document.getElementById('queueDate').value=localDay();
             document.getElementById('queueDate').addEventListener('change',loadQueue);
             document.getElementById('queueMachine').addEventListener('change',renderQueue);
