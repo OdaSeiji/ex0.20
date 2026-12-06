@@ -666,6 +666,23 @@ body{background:var(--ui-bg);color:var(--ui-text);font:13px Arial,sans-serif;pad
 #speedKpi strong{color:var(--ui-primary);font-size:13px}
 #speedKpi[data-state="up"] span:last-child strong{color:#166534}
 #speedKpi[data-state="review"] span:last-child strong{color:#a15c00}
+
+/* Approved flat blue/white extrusion palette. */
+:root{--ui-primary:#005BAC;--ui-bg:#F3F5F7;--ui-surface:#FFFFFF;--ui-border:#D5DCE3;--ui-text:#263238;--ui-selected:#EAF2FA;--ui-required:#FFF4D6;--ui-error:#C62828}
+body,.page-header button,.btn-row button,.fig-btn,#formCard .fi-label,#formCard .form-item :is(input,select,textarea){font-family:"Segoe UI",Arial,sans-serif}
+.page-header,.card{background:var(--ui-surface);border-color:var(--ui-border)}
+.die-header-item .hb-label,#dieCard .hb-label{color:var(--ui-primary)}
+#dieCard .hb-value,#dieCard .work-length .hb-value{color:var(--ui-text)}
+#dieCard :is(input,select),#formCard .form-item :is(input,select,textarea){color:var(--ui-text);background:var(--ui-surface);border-color:var(--ui-border);box-shadow:none;border-radius:3px}
+#formCard .form-item:not(.complete) :is(input,select,textarea):is(:placeholder-shown,[type="date"]:invalid){background:var(--ui-required)}
+#formCard .form-item:not(.complete) select:has(option[value=""]:checked){background:var(--ui-required)}
+#formCard .form-item :is(input,select,textarea):focus{outline:1px solid var(--ui-primary);border-color:var(--ui-primary)}
+tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
+#historyCard th{background:#F3F5F7}
+#speedKpi{background:#F3F5F7}
+#speedKpi strong{color:var(--ui-text)}
+#formCard .fi-prev{color:var(--ui-primary)}
+
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
