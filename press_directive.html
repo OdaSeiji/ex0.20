@@ -701,7 +701,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 #speedKpi[data-state="up"] span:last-child strong{color:#166534}
 @media(max-width:700px){#speedKpi{gap:3px 10px}#speedKpi span{white-space:normal}}
 
-</style>
+#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1025px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -773,19 +773,19 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 				<div class="card-body">
 					<div class="history-scroll" tabindex="-1">
 						<!-- 高さ固定：履歴の行数でレイアウトが動かないように -->
-						<table>
+						<table><colgroup><col style="width:92px"><col style="width:65px"><col style="width:130px"><col style="width:42px"><col style="width:65px"><col style="width:70px"><col style="width:65px"><col style="width:58px"><col style="width:60px"><col style="width:150px"><col style="width:230px"></colgroup>
 							<thead>
 								<tr>
 									<th data-key="col_plan_date">計画日</th>
 									<th data-key="col_pressing_type">プレス種別</th>
 									<th data-key="col_variant">品番</th>
-									<th class="num" data-key="col_billet_qty">投入本数</th>
+									<th data-key="col_machine">機械番号</th><th id="histRamHead">Ram</th><th class="num" data-key="col_billet_qty">投入本数</th><th>ton/h</th><th>OK%</th><th id="histCycleHead">s/pcs</th><th id="histDefectHead">不良</th><th id="histNoteHead">品質メモ</th>
 								</tr>
 							</thead>
 							<tbody id="historyTbody">
 								<tr>
 									<td
-										colspan="4"
+										colspan="11"
 										class="empty-note"
 										data-key="select_die_first">
 										先に金型を選択してください
@@ -1383,7 +1383,7 @@ async function loadActualProductivity(die) {
   if(token!==actualToken)return;
   actualRows=rows.filter(r=>r.die_number===die.die_number);actualStatus='ready';
  } catch(e) {if(token!==actualToken)return;actualStatus='error';}
- renderSpeedKpi();
+ renderSpeedKpi();renderHistory();
 }
 function queueText(vi,ja){return currentLang()==='vi'?vi:ja;}
 function localDay(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
@@ -1735,32 +1735,35 @@ renderSpeedKpi();
 			}
 
 			function renderHistory() {
-				const tbody = document.getElementById('historyTbody');
-				if (!historyRows.length) {
-					tbody.innerHTML = `<tr><td colspan="4" class="empty-note">${dict[currentLang()].empty_history}</td></tr>`;
-					return;
-				}
-				const ptMap = {};
-				masters.pressingTypes.forEach((t) => {
-					ptMap[t.id] =
-						dict[currentLang()]['pt_' + t.id] ??
-						t.remarks_jp ??
-						t.pressing_type;
-				});
-
-				tbody.innerHTML = historyRows
-					.map(
-						(r) => `
-          <tr class="selectable ${String(r.id) === String(selectedHistoryId) ? 'selected' : ''}" tabindex="0" data-id="${r.id}" onclick="onHistoryRowClick(${r.id})">
-            <td>${r.plan_date_at ?? '-'}</td>
-            <td>${ptMap[r.pressing_type_id] ?? '-'}</td>
-            <td>${r.variant_production_number ?? '-'}</td>
-            <td class="num">${r.billet_input_quantity ?? '-'}</td>
-          </tr>
-        `,
-					)
-					.join('');
-			}
+ const tbody=document.getElementById('historyTbody'),vi=currentLang()==='vi';
+ document.getElementById('histRamHead').textContent=vi?'Ram TT':'実速度';
+ document.getElementById('histCycleHead').textContent='s/pcs';
+ document.getElementById('histDefectHead').textContent=vi?'Mã lỗi: SL':'不良コード:数';
+ document.getElementById('histNoteHead').textContent=vi?'Note chất lượng':'品質メモ';
+ tbody.replaceChildren();
+ if(!historyRows.length){const tr=tbody.insertRow(),td=tr.insertCell();td.colSpan=11;td.className='empty-note';td.textContent=dict[currentLang()].empty_history;return;}
+ const ptMap={};masters.pressingTypes.forEach(t=>ptMap[t.id]=dict[currentLang()]['pt_'+t.id]??t.remarks_jp??t.pressing_type);
+ const codes=[...Array.from({length:24},(_,i)=>301+i),351,401];
+ const num=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v))?Number(v):null;
+ for(const r of historyRows){
+  const linked=String(actualDieId)===String(selectedDie?.id)?actualRows.filter(x=>String(x.press_directive_id)===String(r.id)):[];
+  const unique=[...new Map(linked.map(x=>[String(x.id),x])).values()];
+  const valid=unique.filter(x=>num(x.productivity_weight_kg)>0&&num(x.productivity_net_seconds)>0);
+  const weight=valid.reduce((a,x)=>a+Number(x.productivity_weight_kg),0),sec=valid.reduce((a,x)=>a+Number(x.productivity_net_seconds),0);
+  const evaluated=unique.filter(x=>num(x.total_ng)!==null&&num(x.work_quantity)>0);
+  const work=evaluated.reduce((a,x)=>a+Number(x.work_quantity),0),good=evaluated.reduce((a,x)=>a+Number(x.work_quantity)-Number(x.total_ng)+(num(x.code_401)??0),0);
+  const complete=unique.length>0&&evaluated.length===unique.length;
+  const defects=codes.map(c=>[c,unique.reduce((a,x)=>a+(num(x['code_'+c])??0),0)]).filter(x=>x[1]>0).map(x=>x[0]+': '+x[1]).join(' / ');
+  const notes=[...new Set(unique.map(x=>String(x.quality_note??'').trim()).filter(Boolean))].join(' | ');
+  const speeds=[...new Set(unique.map(x=>num(x.actual_ram_speed)).filter(x=>x!==null&&x>0))];
+  const ram=speeds.length?speeds.join(' / '):'—';
+  const cycles=unique.map(x=>Number.parseFloat(x.actual_cycletime)).filter(x=>Number.isFinite(x)&&x>0);
+  const cycle=cycles.length===1?String(cycles[0]):cycles.length?Math.min(...cycles)+'–'+Math.max(...cycles):'—';
+  const vals=[r.plan_date_at??'—',ptMap[r.pressing_type_id]??'—',r.variant_production_number??'—',r.press_machine??'—',ram,r.billet_input_quantity??'—',sec>0?(weight/1000/(sec/3600)).toFixed(2):'—',complete&&work>0?(good/work*100).toFixed(0)+'%':'—',cycle,defects||(complete?'0':'—'),notes||'—'];
+  const tr=tbody.insertRow();tr.className='selectable'+(String(r.id)===String(selectedHistoryId)?' selected':'');tr.tabIndex=0;tr.dataset.id=r.id;tr.onclick=()=>onHistoryRowClick(Number(r.id));
+  vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;td.title=String(v);if(i>=3&&i<=8)td.classList.add('num');if(i===9&&defects)td.classList.add('history-defects');if(i===4)td.title=(vi?'Ram chỉ thị: ':'指示速度: ')+(r.ram_speed??'—')+' | '+v;});
+ }
+}
 
 			document
 				.getElementById('historyTbody')
