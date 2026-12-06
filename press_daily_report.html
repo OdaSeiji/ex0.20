@@ -605,6 +605,9 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
  #report-entry-layout #rack__card .work-copy-row{margin-top:4px}
 }
 </style>
+<style>
+#report-entry-layout #pull_no1,#report-entry-layout #cut_no1{background:#eaf0f7;color:#34516c;font-weight:600;text-align:center}
+</style>
 <script src="./js/press_productivity.js?v=20261206-10"></script>
 </head>
 <body>
@@ -951,7 +954,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
             <button type="button" class="btn-date-nav" onclick="shiftDate(1, 'pull_date')" title="翌日">▶</button>
           </div>
           <div class="add-form-row" style="gap:3px; margin-top:3px;">
-            <input type="text" id="pull_no1" placeholder="No.1" style="width:55px; min-width:0;" />
+            <input type="text" id="pull_no1" value="1" readonly placeholder="No.1" aria-label="No.1" style="width:55px; min-width:0;" />
             <input type="text" id="pull_no2" placeholder="No.2" style="width:55px; min-width:0;" />
             <input type="text" id="pull_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
             <input type="text" id="pull_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
@@ -976,7 +979,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
             <button type="button" class="btn-date-nav" onclick="shiftDate(1, 'cut_date')" title="翌日">▶</button>
           </div>
           <div class="add-form-row" style="gap:3px; margin-top:3px;">
-            <input type="text" id="cut_no1" placeholder="No.1" style="width:55px; min-width:0;" />
+            <input type="text" id="cut_no1" value="1" readonly placeholder="No.1" aria-label="No.1" style="width:55px; min-width:0;" />
             <input type="text" id="cut_no2" placeholder="No.2" style="width:55px; min-width:0;" />
             <input type="text" id="cut_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
             <input type="text" id="cut_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
@@ -2499,7 +2502,31 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       const startEl = document.getElementById(`${prefix}_start`);
       const endEl   = document.getElementById(`${prefix}_end`);
       const addBtn  = document.getElementById(`add_${prefix}__button`);
-      const isPosInt = val => /^[1-9]\d*$/.test(val);
+      const isPosInt = val => /^[1-9]\d*$/.test(val) && Number.isSafeInteger(Number(val));
+      // Inclusive ranges: find the first unrecorded bar; never restart at a new date.
+      function nextRange() {
+        const ranges=collect().map(r=>[Number(r.no1),Number(r.no2)])
+          .filter(([lo,hi])=>Number.isSafeInteger(lo)&&Number.isSafeInteger(hi)&&lo>=1&&hi>=lo)
+          .sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+        let next=1,limit=Infinity;
+        for(const [lo,hi] of ranges){
+          if(hi<next)continue;
+          if(lo>next){limit=lo-1;break;}
+          next=hi+1;
+        }
+        return {next,limit};
+      }
+      function syncNext() {
+        const {next,limit}=nextRange();
+        no1El.value=String(next);
+        no1El.title=currentLang==="vi"?"Tự động: cây tiếp theo":"次の本数を自動入力";
+        no2El.title=Number.isFinite(limit)?(currentLang==="vi"?"Tối đa "+limit+" để không trùng cây":"重複防止：最大 "+limit):"";
+        check();
+      }
+      function resetInputs(){
+        no2El.value="";startEl.value="";endEl.value="";
+        syncNext();
+      }
 
       function syncDateText() {
         if (dateEl.value) {
@@ -2518,7 +2545,9 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         const dateOk = dateEl.value !== "";
         const no1Val = no1El.value.trim();
         const no2Val = no2El.value.trim();
-        const noOk = isPosInt(no1Val) && isPosInt(no2Val) && Number(no2Val) >= Number(no1Val);
+        const {next,limit}=nextRange();
+        const noOk = isPosInt(no1Val) && isPosInt(no2Val) && Number(no1Val)===next && Number(no2Val) >= next && Number(no2Val)<=limit;
+        no2El.classList.toggle("field-invalid",no2Val!==""&&!noOk);
         const startVal = startEl.value.trim();
         const endVal   = endEl.value.trim();
         const timeOk = TIME_RE_LOG.test(startVal) && TIME_RE_LOG.test(endVal) && endVal > startVal;
@@ -2535,6 +2564,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         if (!tbody.querySelector("tr")) {
           tbody.innerHTML = `<tr><td colspan="6" class="empty-note">${dict[currentLang][emptyKey]}</td></tr>`;
         }
+        resetInputs();
       }
 
       function appendRow(dateVal, no1Val, no2Val, startVal, endVal) {
@@ -2568,16 +2598,15 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         tr.appendChild(delTd);
 
         tbody.appendChild(tr);
+        syncNext();
       }
 
       addBtn.addEventListener("click", function () {
-        appendRow(dateEl.value, no1El.value, no2El.value, startEl.value, endEl.value);
-        no1El.value = "";
-        no2El.value = "";
-        startEl.value = "";
-        endEl.value = "";
         check();
-        no1El.focus();   // 続けて次の記録を入力できるように
+        if(addBtn.disabled)return;
+        appendRow(dateEl.value, no1El.value, no2El.value, startEl.value, endEl.value);
+        resetInputs();
+        no2El.focus();
       });
 
       function collect() {
@@ -2596,13 +2625,14 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         return rows;
       }
 
-      return { collect, appendRow };
+      syncNext();
+      return { collect, appendRow, resetInputs };
     }
 
     const pullHandlers = makeRangeTimeTableHandlers("pull", "pull__table", "empty_pull");
     bindEnterNext(["time_code", "time_start", "time_end", "add_time__button"]);
-    bindEnterNext(["pull_no1", "pull_no2", "pull_start", "pull_end", "add_pull__button"]);
-    bindEnterNext(["cut_no1", "cut_no2", "cut_start", "cut_end", "add_cut__button"]);
+    bindEnterNext(["pull_no2", "pull_start", "pull_end", "add_pull__button"]);
+    bindEnterNext(["cut_no2", "cut_start", "cut_end", "add_cut__button"]);
     const cutHandlers  = makeRangeTimeTableHandlers("cut", "cut__table", "empty_cut");
 
     /* -------------------------
@@ -3473,6 +3503,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       document.querySelector("#time__table tbody").innerHTML = `<tr><td colspan="4" class="empty-note">${dict[currentLang].empty_time}</td></tr>`;
       document.querySelector("#pull__table tbody").innerHTML = `<tr><td colspan="6" class="empty-note">${dict[currentLang].empty_pull}</td></tr>`;
       document.querySelector("#cut__table tbody").innerHTML = `<tr><td colspan="6" class="empty-note">${dict[currentLang].empty_cut}</td></tr>`;
+      pullHandlers.resetInputs();
+      cutHandlers.resetInputs();
       updateBundleTotal();
       updateRackTotal();
       updateWorkLengthTotal();
