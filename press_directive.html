@@ -683,6 +683,13 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 #speedKpi strong{color:var(--ui-text)}
 #formCard .fi-prev{color:var(--ui-primary)}
 
+
+.directive-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:8px;align-items:start}.directive-main{min-width:0}
+#planQueue{padding:0;overflow:hidden;position:sticky;top:8px}.queue-title{background:#1A478F;color:white;padding:8px;font-weight:bold}.queue-tools{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #CBD4DF}.queue-tools input[type=date]{width:150px}.queue-tools select{width:80px}.queue-tools label{font-size:11px;white-space:nowrap}#queueRows{height:500px;overflow:auto}.queue-group{background:#F4F6F8;font-weight:bold;padding:5px 8px;position:sticky;top:0}.queue-line{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:4px;border-bottom:1px solid #e1e6ed;padding:3px 6px;height:46px;align-items:center}.queue-line.active{background:#e7effb}.queue-pick{border:0;background:none;text-align:left;min-width:0;cursor:pointer;color:#263547;overflow:hidden}.queue-pick span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.queue-pick small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#65758a}.queue-print{border:1px solid #CBD4DF;background:white;color:#1A478F;border-radius:3px;height:25px;cursor:pointer}.queue-done{color:#167044}.queue-ambiguous{color:#a15c00}
+#dieCard .die-header-bar{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(75px,.6fr) minmax(150px,1.5fr) minmax(85px,.7fr) minmax(85px,.7fr);gap:6px;align-items:start}#dieCard .die-header-item{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;width:100%}#dieCard .die-search-wrap,#dieCard #productSelect{width:100%}#dieCard .hb-value{overflow:hidden;text-overflow:ellipsis;min-width:0;height:26px}#dieCard .hb-label{height:14px;overflow:hidden;white-space:nowrap}#dieCard .product-pick-note{display:block;height:14px;line-height:14px;overflow:hidden;margin:2px 0 0}#dieCard .product-pick-note:empty{display:block}
+#historyCard .history-scroll{height:100px}#historyCard table{table-layout:fixed}#historyCard td,#historyCard th{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#formCard .form-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;align-items:start}#formCard .fi-label{height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#formCard .fi-prev{display:block;height:14px;min-height:14px;max-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#formCard .form-item :is(input,select){height:28px;min-height:28px}#formCard .form-item.full textarea{height:60px;min-height:60px;resize:none}#speedKpi,#speedKpi:empty{display:flex;height:32px;min-height:32px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}#speedKpi span{overflow:hidden;text-overflow:ellipsis}#formCard .form-item[data-field="fRamSpeed"] input.ram-review{background:#fff0f0;border:1px solid #c62828;color:#b42318}
+@media(max-width:1000px){.directive-layout{grid-template-columns:minmax(0,1fr) 260px}#formCard .form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#dieCard .die-header-bar{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.directive-layout{grid-template-columns:1fr}#planQueue{position:static;grid-row:1}#queueRows{height:180px}#formCard .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
@@ -708,7 +715,8 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 				</div>
 			</div>
 
-			<!-- 金型・品番選択 -->
+			<div class="directive-layout"><main class="directive-main">
+<!-- 金型・品番選択 -->
 			<div class="card" id="dieCard">
 				<div class="card-body">
 					<div class="die-header-bar">
@@ -1043,9 +1051,9 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 					</div>
 				</div>
 			</div>
-		</div>
-
-		<dialog id="deleteDialog">
+</main><aside id="planQueue" class="card"><div class="queue-title" id="queueTitle"></div><div class="queue-tools"><input type="date" id="queueDate"><select id="queueMachine"><option value="0">All</option><option value="1">No.1</option><option value="2">No.2</option><option value="3">No.3</option><option value="4">No.4</option></select></div><div class="queue-tools"><label><input type="checkbox" id="queuePending"> <span id="queuePendingLabel"></span></label><span id="queueCount"></span></div><div id="queueRows"></div></aside></div>
+</div>
+<dialog id="deleteDialog">
 			<div data-key="dlg_confirm">この指示を削除しますか？</div>
 			<div class="dlg-btn-row">
 				<button
@@ -1285,6 +1293,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 				});
 				// JS で組み立てた表示（履歴のプレス種別・編集中バッジ・「前回」）も今の言語で出し直す
 				if (historyRows.length) renderHistory();
+                renderQueue();
 renderSpeedKpi();
 				if (editingId)
 					document.getElementById('editBadge').textContent =
@@ -1355,6 +1364,7 @@ renderSpeedKpi();
 			}
 
 			// Theoretical mass flow during ram motion, not actual production ton/h.
+let activePlan=null, queueData=[], queueToken=0, queueBusy=false;
 let actualRows = [], actualDieId = null, actualStatus = '', actualToken = 0;
 async function loadActualProductivity(die) {
  const token=++actualToken;
@@ -1369,22 +1379,48 @@ async function loadActualProductivity(die) {
  } catch(e) {if(token!==actualToken)return;actualStatus='error';}
  renderSpeedKpi();
 }
+function queueText(vi,ja){return currentLang()==='vi'?vi:ja;}
+function localDay(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+async function loadQueue(){
+ const token=++queueToken; const el=document.getElementById('queueRows');
+ try {const res=await fetch('./php/press_directive/get_plan_queue.php?date='+encodeURIComponent(document.getElementById('queueDate').value));if(!res.ok)throw Error('HTTP');const rows=await res.json();if(!Array.isArray(rows))throw Error('response');if(token!==queueToken)return;queueData=rows;renderQueue();}
+ catch(e){if(token!==queueToken)return;queueData=[];renderQueue();el.textContent=queueText('Không tải được kế hoạch','計画取得失敗');}
+}
+function renderQueue(){
+ document.getElementById('queueTitle').textContent=queueText('KẾ HOẠCH ĐÙN','押出計画');
+ document.getElementById('queuePendingLabel').textContent=queueText('Chưa tạo','未作成');
+ document.querySelector('#queueMachine option').textContent=queueText('Tất cả','全号機');
+ const machine=document.getElementById('queueMachine').value, pending=document.getElementById('queuePending').checked;
+ const rows=queueData.filter(p=>machine==='0'||String(p.press_machine)===machine);
+ document.getElementById('queueCount').textContent=rows.filter(p=>p.directive_id&&Number(p.group_count)===1).length+'/'+rows.length;
+ const root=document.getElementById('queueRows');root.replaceChildren();let last='';
+ for(const p of rows){if(pending&&p.directive_id&&Number(p.group_count)===1)continue;
+ if(last!==String(p.press_machine)){last=String(p.press_machine);const g=document.createElement('div');g.className='queue-group';g.textContent='No.'+last;root.append(g);}
+ const line=document.createElement('div');line.className='queue-line'+(activePlan&&String(activePlan.id)===String(p.id)?' active':'');
+ const b=document.createElement('button');b.type='button';b.className='queue-pick';const t=document.createElement('span');t.textContent=(p.directive_id?(Number(p.group_count)>1?'△ ':'✓ '):'○ ')+(p.die_number||'—');t.className=p.directive_id?(Number(p.group_count)>1?'queue-ambiguous':'queue-done'):'';const sub=document.createElement('small');sub.textContent=(p.production_number||'—')+' · '+p.quantity+' B';b.title=t.textContent+' | '+sub.textContent;b.append(t,sub);b.onclick=()=>choosePlan(p);line.append(b);
+ if(p.directive_id){const print=document.createElement('button');print.className='queue-print';print.textContent='⎙';print.title=queueText('In phiếu','印刷');print.onclick=()=>printDirective(p.directive_id);line.append(print);}root.append(line);
+ }
+ if(!root.children.length)root.textContent=queueText('Không có kế hoạch','計画なし');
+}
+function applyPlan(p){if(!p)return;const v=dieProducts.find(x=>String(x.production_number_id)===String(p.production_number_id));pickProduct(v||null);for(const [id,value] of Object.entries({fPlanDate:p.plan_date,fMachine:p.press_machine,fPressingType:p.pressing_type_id,fBilletQty:p.quantity})){document.getElementById(id).value=String(value??'');}if(Number(p.billet_length)>0)document.getElementById('fBilletLength').value=p.billet_length;checkAllComplete();recalcWorkLength();}
+async function choosePlan(p){if(queueBusy)return;queueBusy=true;try{await selectDie({id:p.dies_id,die_number:p.die_number,hole:p.hole,die_diamater:p.die_diamater});activePlan=p;const existing=historyRows.find(x=>String(x.id)===String(p.directive_id));if(existing){selectedHistoryId=existing.id;loadIntoForm(existing);renderHistory();}else{const previous=historyRows.find(x=>String(x.press_machine)===String(p.press_machine)&&String(x.pressing_type_id)===String(p.pressing_type_id)&&dieProducts.some(v=>String(v.variant_id)===String(x.die_production_number_variant_id)&&String(v.production_number_id)===String(p.production_number_id))&&String(x.plan_date_at)<String(p.plan_date));if(previous)loadIntoForm(previous);}
+ applyPlan(p);renderQueue();}catch(e){showToast(queueText('Không tải được phiếu','取得失敗'),false);}finally{queueBusy=false;}}
 function renderSpeedKpi(){
  const el=document.getElementById('speedKpi'),vi=currentLang()==='vi';
  const val=id=>document.getElementById(id).value;
- el.textContent='';el.dataset.state='';el.title='';
+ el.textContent='';el.dataset.state='';el.title='';document.getElementById('fRamSpeed').classList.remove('ram-review');
  if(!selectedDie||!selectedVariant)return;
  const add=(label,value)=>{const x=document.createElement('span');x.textContent=label+' ';const b=document.createElement('strong');b.textContent=value;x.append(b);el.append(x);};
  const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType'));
  const date=val('fPlanDate').slice(2);
  const rows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.production_number)===String(selectedVariant.production_number)&&String(r.press_machine_no)===val('fMachine')&&type&&String(r.pressing_type)===String(type.pressing_type)&&String(r.prs_d)<=date&&r.productivity!=null&&Number.isFinite(Number(String(r.productivity).replace(/,/g,'').replace(' ton/h','')))&&Number(String(r.productivity).replace(/,/g,'').replace(' ton/h',''))>0):[];
  const latest=rows[0];
- add(vi?'Ton/h thực tế:':'実績 ton/h:',latest?String(latest.productivity):'—');
+ add(vi?'Ton/h lần trước:':'前回実績 ton/h:',latest?String(latest.productivity):'—');
  if(latest){const d=document.createElement('span');d.textContent=latest.prs_d;el.append(d);}
  else {const d=document.createElement('span');d.textContent=actualStatus==='loading'?(vi?'Đang tải':'読込中'):actualStatus==='error'?(vi?'Không tải được dữ liệu':'取得失敗'):(vi?'Chưa có thực tế tương đương':'比較可能な実績なし');el.append(d);}
  const ram=Number(val('fRamSpeed'));
  const base=historyRows.find(r=>String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate')&&Number(r.ram_speed)>0);
- if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=(ram/old-1)*100;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+delta.toFixed(1)+'%');el.dataset.state=delta>0?'up':'review';}
+ if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=(ram/old-1)*100;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+delta.toFixed(1)+'%');el.dataset.state=ram+1e-8>=old+0.1?'up':'review';if(ram+1e-8<old+0.1){document.getElementById('fRamSpeed').classList.add('ram-review');add(vi?'Mục tiêu tối thiểu:':'目標:',(old+0.1).toFixed(1)+' mm/s');}}
  el.title=vi?'Ton/h thực tế từ Quality Summary; thay đổi ram là so sánh chỉ thị, không phải dự báo năng suất.':'品質サマリーの実績値。ラム速度差は指示値比較で、能力予測ではありません。';
 }
 function checkAllComplete() {
@@ -1531,6 +1567,7 @@ function checkAllComplete() {
 			});
 
 			async function selectDie(die) {
+                activePlan=null;renderQueue();
 				selectedDie = die;
 				clearTimeout(dieSearchTimer); // 予約中の候補検索で、選んだあとに一覧が開き直さないように
 				document.getElementById('dieSearchInput').value = die.die_number;
@@ -1744,6 +1781,7 @@ renderSpeedKpi();
 				selectedHistoryId = id;
 				renderHistory();
 				loadIntoForm(historyRows.find((r) => String(r.id) === String(id)));
+                if(activePlan)applyPlan(activePlan);
 			}
 
 			function confirmDeleteDirective() {
@@ -1780,7 +1818,7 @@ renderSpeedKpi();
 				}
 				showToast(dict[currentLang()].msg_deleted);
 				resetForm();
-				await loadHistory(selectedDie.id);
+				await loadHistory(selectedDie.id);loadQueue();
 			}
 
 			function renderPreviousValue(id, prevEl, raw) {
@@ -1942,9 +1980,7 @@ renderSpeedKpi();
 				document.getElementById('fPressingType').value = '0';
 				document.getElementById('fNbn').value = '0';
 				document.getElementById('fIncharge').value = '0';
-				document.getElementById('fPlanDate').value = new Date()
-					.toISOString()
-					.slice(0, 10);
+				document.getElementById('fPlanDate').value = localDay();
 
 				checkAllComplete();
 				recalcWorkLength();
@@ -2009,6 +2045,7 @@ renderSpeedKpi();
 
 				showToast(dict[currentLang()].msg_saved);
 				await loadHistory(selectedDie.id);
+                loadQueue();
 				resetForm();
 			}
 
@@ -2035,11 +2072,16 @@ renderSpeedKpi();
 
 				showToast(dict[currentLang()].msg_updated);
 				await loadHistory(selectedDie.id);
+                loadQueue();
 				resetForm();
 			}
 
 			/* ── 初期化 ── */
-			setLang(currentLang());
+			document.getElementById('queueDate').value=localDay();
+            document.getElementById('queueDate').addEventListener('change',loadQueue);
+            document.getElementById('queueMachine').addEventListener('change',renderQueue);
+            document.getElementById('queuePending').addEventListener('change',renderQueue);
+            setLang(currentLang());loadQueue();
 			loadMasters().then(() => {
 				checkAllComplete();
 			});
