@@ -84,7 +84,7 @@ function ppRender(){
  document.querySelector('#summary__table').inert=ppBusy;document.getElementById('cancel-edit__button').disabled=ppBusy;
  const set=(id,x)=>document.getElementById(id).textContent=x;
  set('pp-cycle-label',ppTr('ビレット1本当たりの押出時間（分）','Thời gian đùn 1 Billet (phút)'));set('pp-prev-label',ppTr('前回','Lần trước'));set('pp-now-label',ppTr('今回','Lần này'));set('pp-diff-label',ppTr('差','Chênh lệch'));set('pp-reason-label',ppTr('押出時間が長くなった理由（必須）','Lý do đùn lâu hơn (bắt buộc)'));
- reason.placeholder=ppTr('停止時間の記録を確認した上で理由を入力','Kiểm tra mã dừng còn thiếu trước khi nhập lý do');
+ reason.placeholder=ppTr('減速の有無・対象ビレットNo.・理由を記入','Có giảm tốc độ đùn không? Billet số mấy? Tại sao?');
  set('pp-prev','—');set('pp-now','—');set('pp-diff','—');wrap.hidden=true;box.dataset.state='idle';box.dataset.trend='equal';box.dataset.explained='no';msg.textContent='';
  ppMetrics();
  const retry=document.getElementById('pp-retry');retry.hidden=true;retry.textContent=ppTr('再取得','Thử lại');
@@ -113,7 +113,7 @@ function ppRender(){
  box.dataset.state=needsReason?'bad':'ok';wrap.hidden=!needsReason;
  box.dataset.explained=needsReason&&reasonGiven?'yes':'no';
  if(fast){set('pp-reason-label',ppTr('押出時間が短くなった理由（必須）','Lý do đùn nhanh hơn (bắt buộc)'));reason.placeholder=ppTr('開始・終了時刻、停止時間、ビレット数を確認し、短縮理由を入力','Kiểm tra Start/End, thời gian dừng và số Billet trước khi nhập lý do');}
- msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')));
+ msg.textContent=(slow?ppTr('前回より5%超長い。停止時間の記録を確認し、減速の有無・対象ビレット・理由を記入してください。','Lâu hơn lần trước trên 5%. Kiểm tra thời gian dừng và giải thích nguyên nhân.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')));
  if(ppRef.legacy_warning)msg.textContent+=ppTr('\n前回の停止記録は旧基準です。','\nLịch sử: mã dừng theo dữ liệu cũ, cần đối chiếu.');
  if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
  return !needsReason||reasonGiven;
