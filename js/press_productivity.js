@@ -97,11 +97,10 @@ function ppRender(){
  const setupNote=setupOk?'':ppTr('\nコード300未達：暫定計算。保存前に修正してください。','\nCode 300 chưa đạt — vẫn tính theo thời gian đã ghi; cần sửa trước khi lưu.');
  box.dataset.setupWarning=setupOk?'no':'yes';
  const net=b-a-stop,cycle=net/n/60;ppMetrics(b-a,stop,net,n);set('pp-now',cycle.toFixed(2)+ppTr(' 分',' phút'));
- const qtyNote=Number(p.plan_billet_quantities)!==n?ppTr('\n計画数と実績数が異なります。','\nBillet KH và TT khác nhau. Kiểm tra lại.'):'';
  ppSetReference({...p,press_start_at:new Date(a*1000).toISOString().slice(11,19)});
  if(ppState==='loading'){msg.textContent=ppTr('前回実績を取得中…','Đang lấy lịch sử…')+setupNote;return false;}
  if(ppState==='error'){msg.textContent=ppTr('前回実績の取得に失敗しました','Không lấy được lịch sử. Thử lại.')+setupNote;retry.hidden=false;box.dataset.state='bad';return false;}
- if(!ppRef){msg.textContent=ppTr('比較できる前回実績なし','Không có lịch sử tương đương')+qtyNote+setupNote;return setupOk;}
+ if(!ppRef){msg.textContent=ppTr('比較できる前回実績なし','Không có lịch sử tương đương')+setupNote;return setupOk;}
  const old=Number(ppRef.cycle_minutes),diff=(cycle/old-1)*100,slow=100*net*Number(ppRef.billets)>105*Number(ppRef.net_seconds)*n;
  const fast=100*net*Number(ppRef.billets)<80*Number(ppRef.net_seconds)*n;
  const needsReason=slow||fast;
@@ -117,7 +116,7 @@ function ppRender(){
  box.dataset.state=needsReason?'bad':'ok';wrap.hidden=!needsReason;
  box.dataset.explained=needsReason&&reasonGiven?'yes':'no';
  if(fast){set('pp-reason-label',ppTr('押出時間が短くなった理由（必須）','Lý do đùn nhanh hơn (bắt buộc)'));reason.placeholder=ppTr('開始・終了時刻、停止時間、ビレット数を確認し、短縮理由を入力','Kiểm tra Start/End, thời gian dừng và số Billet trước khi nhập lý do');}
- msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')))+qtyNote;
+ msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')));
  if(ppRef.legacy_warning)msg.textContent+=ppTr('\n前回の停止記録は旧基準です。','\nLịch sử: mã dừng theo dữ liệu cũ, cần đối chiếu.');
  if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
  msg.textContent+=setupNote;
