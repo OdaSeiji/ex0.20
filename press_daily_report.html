@@ -586,6 +586,25 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 #pp-cycle[data-setup-warning="yes"] .pp-status{color:#a16207}
 #pp-cycle[data-state="bad"][data-setup-warning="yes"] .pp-status{color:#b42318}
 </style>
+<style>
+/* Fill the available desktop row height with rack and work-length records. */
+@media(min-width:1200px){
+ #report-entry-layout > #rack__card{
+   align-self:stretch;display:flex;flex-direction:column;min-height:0;
+ }
+ #report-entry-layout > #rack__card > .card-header{flex:0 0 auto}
+ #report-entry-layout > #rack__card > .card-body{
+   display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
+ }
+ #report-entry-layout > #rack__card > .card-body > :not(.rack-wrap):not(.worklength-wrap){flex-shrink:0}
+ #report-entry-layout #rack__card .rack-wrap,
+ #report-entry-layout #rack__card .worklength-wrap{
+   flex:1 1 100px;height:auto!important;min-height:100px;max-height:none!important;overflow:auto;
+ }
+ #report-entry-layout #rack__card .table-wrap thead th{position:sticky;top:0;z-index:2}
+ #report-entry-layout #rack__card .work-copy-row{margin-top:4px}
+}
+</style>
 <script src="./js/press_productivity.js?v=20261206-10"></script>
 </head>
 <body>
