@@ -28,7 +28,7 @@ function ppRender(){
  const rows=collectTimeRows();let stop=0,setup=0,ranges=[];
  for(const r of rows){const x=ppSeconds(r.time_start),y=ppSeconds(r.time_end),code=String(r.code);if(!STOP_CODES.some(c=>c[0]===code)||!Number.isFinite(x)||!Number.isFinite(y)||x<a||y>b||x>=y||ranges.some(([s,e])=>x<e&&y>s)||(code==='300'&&(x!==a||y-x>600))){msg.textContent=ppTr('停止時間を確認してください','Kiểm tra mã dừng, thời gian dừng, Code 300');box.dataset.state='bad';return false;}if(code==='300')setup++;ranges.push([x,y]);stop+=y-x;}
  if(setup!==1||b-a-stop<=0){msg.textContent=ppTr('コード300と正味時間を確認してください','Cần đúng một Code 300 và thời gian đùn liên tục > 0');return false;}
- const net=b-a-stop,cycle=net/n/60;set('pp-now',cycle.toFixed(2));
+ const net=b-a-stop,cycle=net/n/60;set('pp-now',cycle.toFixed(2)+ppTr(' 分',' phút'));
  set('pp-ref',ppTr('正味押出時間：','Thời gian đùn liên tục: ')+(net/3600).toFixed(2)+ppTr(' 時間',' tiếng'));
  const qtyNote=Number(p.plan_billet_quantities)!==n?ppTr('\n計画数と実績数が異なります。','\nBillet KH và TT khác nhau. Kiểm tra lại.'):'';
  ppSetReference({...p,press_start_at:new Date(a*1000).toISOString().slice(11,19)});
@@ -38,7 +38,10 @@ function ppRender(){
  const old=Number(ppRef.cycle_minutes),diff=(cycle/old-1)*100,slow=100*net*Number(ppRef.billets)>105*Number(ppRef.net_seconds)*n;
  const comparison=net*Number(ppRef.billets)-Number(ppRef.net_seconds)*n;
  const pct=Math.abs(diff).toLocaleString(currentLang==='vi'?'vi-VN':'ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1});
- set('pp-prev',old.toFixed(2));
+ const refDate=String(ppRef.date??'').slice(0,10);
+ const dateParts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(refDate);
+ if(dateParts) set('pp-prev-label',ppTr('前回 '+dateParts[1]+'/'+dateParts[2]+'/'+dateParts[3],'Lần trước '+dateParts[3]+'/'+dateParts[2]+'/'+dateParts[1]));
+ set('pp-prev',old.toFixed(2)+ppTr(' 分',' phút'));
  set('pp-diff',comparison>0?ppTr(pct+'% 長い','Lâu hơn '+pct+'%'):comparison<0?ppTr(pct+'% 短い','Nhanh hơn '+pct+'%'):ppTr('同じ 0.0%','Bằng nhau 0,0%'));
  box.dataset.trend=comparison>0?'slower':comparison<0?'faster':'equal';
  const reasonGiven=!!reason.value.trim();
