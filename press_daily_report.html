@@ -728,7 +728,7 @@ body .staff-results{border-radius:2px;box-shadow:none}
 #pp-cycle .pp-metrics>div:not(.pp-share-track):not(.pp-share-legend){background:transparent}
 #pp-cycle .pp-metrics>div.pp-share-legend{display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:transparent;padding:0}
 </style>
-<script src="./js/press_productivity.js?v=20261206-14"></script>
+<script src="./js/press_productivity.js?v=20261206-15"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -1058,7 +1058,7 @@ body .staff-results{border-radius:2px;box-shadow:none}
           <input type="text" id="time_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:60px;" />
           <input type="text" id="time_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:60px;" />
           <button class="btn btn-add" id="add_time__button" disabled data-key="btn_save">追加</button>
-          <span id="time300-warning" style="display:none;color:#d32f2f;font-size:11px;font-weight:bold;">⚠ Thời gian thiết lập quá dài</span>
+          <span id="time300-warning" style="display:none;color:#d32f2f;font-size:11px;font-weight:bold;"></span>
         </div>
         <div class="table-wrap">
           <table id="time__table">
@@ -1387,8 +1387,6 @@ body .staff-results{border-radius:2px;box-shadow:none}
         `実績ビレット数（${actual}）とバンドル数量合計（${total}）が一致しません。`,
         msg_rack_work_qty_mismatch: (workTotal, rackTotal) =>
          `製品本数合計（${workTotal}本）とラック数量合計（${rackTotal}本）が一致しません。`,
-        msg_time_code_300_required:
-        "押出時間には停止理由コード「300 - 押出段取り」が必要です。",
       },
       vi: {
         title: "🏭 Nhập báo cáo đùn hằng ngày",
@@ -1467,8 +1465,6 @@ body .staff-results{border-radius:2px;box-shadow:none}
         `Billet thực tế (${actual}) phải bằng tổng số lượng theo bảng Bundle (${total}).`,
         msg_rack_work_qty_mismatch: (workTotal, rackTotal) =>
         `Tổng số lượng thanh (${workTotal}) phải bằng tổng số lượng Rack (${rackTotal}).`,
-        msg_time_code_300_required:
-         "Phần thời gian bắt buộc phải có mã 300 - Thiết lập đùn.",
           },
         };
 
@@ -2539,14 +2535,33 @@ body .staff-results{border-radius:2px;box-shadow:none}
       STOP_CODES.forEach(([val, label]) => sel.appendChild(new Option(label, val)));
     }
     function prepare300Input() { if(document.querySelector('#time__table td[data-code="300"]')) return; document.getElementById("time_code").value="300"; sync300Input(); }  
-    function sync300Input() { const is300=document.getElementById("time_code").value==="300"; const start=document.getElementById("time_start"); if(is300) start.value=document.getElementById("press-start__input").value.trim(); start.readOnly=is300; start.style.background=is300?"#eeeeee":""; checkTimeCodeInputs(); }
+    function sync300Input() {
+      const is300=document.getElementById("time_code").value==="300";
+      const start=document.getElementById("time_start");
+      if(is300&&!start.value.trim())start.value=document.getElementById("press-start__input").value.trim();
+      start.readOnly=false;start.style.background="";
+      checkTimeCodeInputs();
+    }
     document.getElementById("time_code").addEventListener("change",sync300Input);
     document.getElementById("press-start__input").addEventListener("input",sync300Input);
     document.getElementById("press-finish__input").addEventListener("input",checkTimeCodeInputs);
     document.getElementById("press-finish__input").addEventListener("change",checkTimeCodeInputs);
     
     /* ---- 押出時間（time__table） ---- */
-    function checkTimeCodeInputs() { const code=document.getElementById("time_code").value,startVal=document.getElementById("time_start").value.trim(),endVal=document.getElementById("time_end").value.trim(),pressFinish=document.getElementById("press-finish__input").value.trim(),warn=document.getElementById("time300-warning"); let timeOk=TIME_RE_LOG.test(startVal)&&TIME_RE_LOG.test(endVal)&&endVal>startVal,msg=""; if(timeOk&&code==="300"){ const [sh,sm]=startVal.split(":").map(Number),[eh,em]=endVal.split(":").map(Number),mins=(eh*60+em)-(sh*60+sm); if(mins>10){ timeOk=false; msg="⚠ 300 tối đa 10 phút"; } else if(TIME_RE_LOG.test(pressFinish)&&endVal>pressFinish){ timeOk=false; msg="⚠ Kết thúc 300 không được vượt thời gian kết thúc đùn"; } } if(timeOk && code!=="0"){ const overlap=stopOverlap([...collectTimeRows(),{code,time_start:startVal,time_end:endVal}]); if(overlap){ timeOk=false; msg=overlap; } } warn.textContent=msg; warn.style.display=msg?"inline":"none"; document.getElementById("time_end").classList.toggle("field-invalid",!!msg); document.getElementById("add_time__button").disabled=!(code!=="0"&&timeOk); }
+    function checkTimeCodeInputs() {
+      const code=document.getElementById("time_code").value;
+      const startVal=document.getElementById("time_start").value.trim(),endVal=document.getElementById("time_end").value.trim();
+      const pressStart=document.getElementById("press-start__input").value.trim(),pressFinish=document.getElementById("press-finish__input").value.trim();
+      const warn=document.getElementById("time300-warning");
+      let timeOk=TIME_RE_LOG.test(startVal)&&TIME_RE_LOG.test(endVal)&&endVal>startVal,msg="";
+      if(timeOk&&((TIME_RE_LOG.test(pressStart)&&startVal<pressStart)||(TIME_RE_LOG.test(pressFinish)&&endVal>pressFinish))){
+        timeOk=false;msg=ppTr("停止時間は押出時間内に入力してください","Thời gian dừng phải nằm trong Start–End đùn");
+      }
+      if(timeOk&&code!=="0"){const overlap=stopOverlap([...collectTimeRows(),{code,time_start:startVal,time_end:endVal}]);if(overlap){timeOk=false;msg=overlap;}}
+      warn.textContent=msg;warn.style.display=msg?"inline":"none";
+      document.getElementById("time_end").classList.toggle("field-invalid",!!msg);
+      document.getElementById("add_time__button").disabled=!(code!=="0"&&timeOk);
+    }
     ["time_code", "time_start", "time_end"].forEach(id => {
       document.getElementById(id).addEventListener("input", checkTimeCodeInputs);
       document.getElementById(id).addEventListener("change", checkTimeCodeInputs);
@@ -3319,7 +3334,7 @@ body .staff-results{border-radius:2px;box-shadow:none}
       const invalid=Array.from(cardBody.querySelectorAll(".field-empty,.field-invalid")).filter(el=>el.type!=="hidden"&&el.style.display!=="none");
       const names=invalid.map(el=>el.closest(".form-group")?.querySelector("label")?.textContent.trim()||((el.id||"").startsWith("no")?ppTr("ラム測定値","Thông số máy"):el.id)).filter(Boolean);
       if(names.length)add(ppTr("入力確認：","Kiểm tra: ")+[...new Set(names)].join(", "));
-      for(const check of [validateBilletBundle,validateRackWorkLength,validateRequiredTimeCode300]){
+      for(const check of [validateBilletBundle,validateRackWorkLength]){
         try{check();}catch(e){add(e.message);}
       }
       for(const error of range.errors)add(error);
@@ -3586,26 +3601,6 @@ body .staff-results{border-radius:2px;box-shadow:none}
           );
         }
       }
-      function validateRequiredTimeCode300() {
-        const code300Count = collectTimeRows().filter(
-          row => String(row.code).trim() === "300"
-        ).length;
-
-        const t = dict[currentLang] ?? dict.ja;
-
-        if (code300Count === 0) {
-          throw new Error(t.msg_time_code_300_required);
-        }
-
-        if (code300Count > 1) {
-          throw new Error(
-            currentLang === "vi"
-              ? "Mã 300 - Thiết lập đùn chỉ được nhập một lần."
-              : "停止理由コード300は1回のみ登録できます。"
-          );
-        }
-      }
-
     // Billet size is the source of machine selection.
     function checkMachineBillet(autoSelect = false) {
       const size = document.getElementById("billet-size__select").value;
@@ -3652,7 +3647,6 @@ body .staff-results{border-radius:2px;box-shadow:none}
       if (overlap) throw new Error(overlap);
       validateBilletBundle();
       validateRackWorkLength();
-      validateRequiredTimeCode300();
       // validateRamData();
       // validateProductionTime();
     }

@@ -10,18 +10,16 @@ function ppCycle($p,$time,$historical=false){
  $a=pressValidationSeconds($p['press_start_at']??'');$b=pressValidationSeconds($p['press_finish_at']??'');
  if($b<=$a)ppError('押出時間が不正です','Thời gian đùn không hợp lệ');
  $codes=[100,101,102,103,104,105,106,200,300,301,399,400,401,499,500,501,502,599,600,601,602,603,604,605,606,607,608,699,701,702,703,704,705,706,707,708,709,710,711,712,713,714,715,716,717,799,800,801,802,803,899,900,901,902,903,904,905,910,999];
- $ranges=[];$stop=0;$setup=0;$legacyWarning=false;
+ $ranges=[];$stop=0;$legacyWarning=false;
  foreach($time as $r){
   $code=ppInt($r['code']??null,1,999);
   if($historical&&$code===700)continue;
   if(!in_array($code,$codes,true)){if(!$historical)ppError('停止コードが不正です','Mã dừng không hợp lệ');$legacyWarning=true;}
   $x=pressValidationSeconds($r['time_start']??'');$y=pressValidationSeconds($r['time_end']??'');
   if($x<$a||$y>$b||$x>=$y)ppError('停止時間が押出時間範囲外です','Thời gian dừng phải nằm trong Start–End');
-  if($code===300){$setup++;if($x!==$a||$y-$x>600){if(!$historical)ppError('コード300の時刻が不正です','Code 300 bắt đầu từ Start và tối đa 10 phút');$legacyWarning=true;}}
   foreach($ranges as [$s,$e])if($x<$e&&$y>$s)ppError('停止時間重複','Thời gian dừng chồng lấn');
   $ranges[]=[$x,$y];$stop+=$y-$x;
  }
- if($setup!==1){if(!$historical)ppError('コード300は1件必須です','Code 300 bắt buộc đúng một dòng');$legacyWarning=true;}
  $net=$b-$a-$stop;if($net<=0)ppError('正味押出時間が0以下です','Thời gian đùn thuần phải lớn hơn 0');
  return ['billets'=>$n,'gross_seconds'=>$b-$a,'stop_seconds'=>$stop,'net_seconds'=>$net,'cycle_minutes'=>$net/$n/60,'legacy_warning'=>$legacyWarning];
 }
