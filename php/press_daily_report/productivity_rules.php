@@ -26,8 +26,8 @@ function ppCycle($p,$time,$historical=false){
  return ['billets'=>$n,'gross_seconds'=>$b-$a,'stop_seconds'=>$stop,'net_seconds'=>$net,'cycle_minutes'=>$net/$n/60,'legacy_warning'=>$legacyWarning];
 }
 function ppReference($pdo,$p,$id=0){
- $q=$pdo->prepare('SELECT id,press_date_at,press_start_at,press_finish_at,actual_billet_quantities FROM t_press WHERE dies_id=:die AND press_machine_no=:machine AND billet_size=:size AND billet_length=:length AND id<>:id AND (press_date_at<:d1 OR (press_date_at=:d2 AND press_finish_at<=:start)) ORDER BY press_date_at DESC,press_start_at DESC,id DESC');
- $q->execute(['die'=>$p['dies_id'],'machine'=>$p['press_machine_no'],'size'=>$p['billet_size'],'length'=>$p['billet_length'],'id'=>$id,'d1'=>$p['press_date_at'],'d2'=>$p['press_date_at'],'start'=>$p['press_start_at']]);
+ $q=$pdo->prepare('SELECT id,press_date_at,press_start_at,press_finish_at,actual_billet_quantities FROM t_press WHERE dies_id=:die AND billet_size=:size AND id<>:id AND (press_date_at<:d1 OR (press_date_at=:d2 AND press_finish_at<=:start)) ORDER BY press_date_at DESC,press_start_at DESC,id DESC');
+ $q->execute(['die'=>$p['dies_id'],'size'=>$p['billet_size'],'id'=>$id,'d1'=>$p['press_date_at'],'d2'=>$p['press_date_at'],'start'=>$p['press_start_at']]);
  $rows=$q->fetchAll(PDO::FETCH_ASSOC);$t=$pdo->prepare('SELECT Code AS code,time_start,time_end FROM t_time_press WHERE press_id=:id');
  foreach($rows as $r){$t->execute(['id'=>$r['id']]);try{$c=ppCycle($r,$t->fetchAll(PDO::FETCH_ASSOC),true);}catch(InvalidArgumentException $e){continue;}return array_merge($c,['id'=>(int)$r['id'],'date'=>$r['press_date_at'],'start'=>$r['press_start_at']]);}
  return null;

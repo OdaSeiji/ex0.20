@@ -4,7 +4,7 @@ const ppTr=(ja,vi)=>currentLang==='vi'?vi:ja;
 function ppSeconds(t){let s=String(t??'').trim();if(/^\d{4}$/.test(s))s=s.slice(0,2)+':'+s.slice(2);const m=/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(s);return m?+m[1]*3600+ +m[2]*60+ +(m[3]||0):NaN;}
 function ppReset(){ppKey='';ppRef=null;ppState='idle';ppSerial++;ppDirectiveSerial++;ppDirectivePending=false;document.getElementById('pp-reason').value='';document.querySelector('.layout').inert=false;}
 function ppSetReference(p){
- const key=JSON.stringify([p.dies_id,p.press_directive_id,p.press_machine_no,p.billet_size,p.billet_length,p.press_date_at,p.press_start_at,editingPressId]);
+ const key=JSON.stringify([p.dies_id,p.press_directive_id,p.billet_size,p.press_date_at,p.press_start_at,editingPressId]);
  if(key===ppKey)return;ppKey=key;ppRef=null;ppState='loading';const serial=++ppSerial;
  fetch('./php/press_daily_report/get_cycle_reference.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({press:p,id:editingPressId||0})})
  .then(async r=>{const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'reference');return d.reference;})
