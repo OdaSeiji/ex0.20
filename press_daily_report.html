@@ -630,6 +630,59 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 #pp-cycle .pp-green{background:#a4d6b2}
 #pp-cycle .pp-yellow{background:#f2d6a5}
 </style>
+<style>
+/* Flat industrial controls: one-pixel borders, no raised/inset effects.
+   Preserve existing geometry and the validation/auto-fill status colors. */
+body :is(input[type="text"],input[type="date"],input[type="number"],select,textarea){
+  border:1px solid #b8c5d3;
+  border-radius:2px;
+  background-color:#fff;
+  background-image:none;
+  box-shadow:none;
+}
+body :is(input[type="text"],input[type="date"],input[type="number"],textarea){
+  -webkit-appearance:none;
+  appearance:none;
+}
+body :is(input[type="text"],input[type="date"],input[type="number"],select,textarea):focus{
+  border-color:#0078d4;
+  outline:1px solid #0078d4;
+  outline-offset:0;
+  box-shadow:none;
+}
+body :is(button,.btn,.file-label,.mmdd-wrap,.edit-mode-badge){
+  border-radius:2px;
+  box-shadow:none;
+  background-image:none;
+}
+body button{-webkit-appearance:none;appearance:none}
+body button:focus-visible,body .file-label:focus-visible{
+  outline:2px solid #0078d4;
+  outline-offset:1px;
+}
+body :is(input[readonly],input:disabled,select:disabled,textarea:disabled){
+  background-color:#e9edf2;
+  color:#586575;
+}
+body .auto-filled:not(.field-empty):not(.field-invalid){
+  background-color:#eaf3ff;
+  border-color:#b8cbe2;
+}
+body .field-empty{background-color:#fff3cd!important;border-color:#e5b653!important}
+body .field-invalid{background-color:#ffe0e0!important;border-color:#d64b4b!important}
+body .mmdd-wrap{border:1px solid #b8c5d3}
+body .mmdd-wrap input[type="date"]{
+  border:0;background:transparent;outline:none;box-shadow:none;
+}
+body .mmdd-wrap:focus-within{border-color:#0078d4;outline:1px solid #0078d4}
+body .staff-results{border-radius:2px;box-shadow:none}
+#report-entry-layout #special_note,#pp-cycle #pp-reason{
+  border-radius:2px;box-shadow:none;background-image:none;
+}
+#report-entry-layout #special_note{border-color:#b8c5d3}
+#report-entry-layout #special_note:focus,#pp-cycle #pp-reason:focus{outline:1px solid #0078d4;outline-offset:0}
+#report-entry-layout #pull_no1,#report-entry-layout #cut_no1{background-color:#eaf0f7}
+</style>
 <script src="./js/press_productivity.js?v=20261206-12"></script>
 </head>
 <body>
