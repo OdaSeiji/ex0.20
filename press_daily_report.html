@@ -571,7 +571,22 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 <style>
 #pp-cycle[data-state="bad"][data-trend="faster"] #pp-diff,#pp-cycle[data-state="bad"][data-trend="faster"] #pp-now{color:#b42318}
 </style>
-<script src="./js/press_productivity.js?v=20261206-09"></script>
+<style>
+#report-entry-layout .entry-staff-files>div.report-people-notes{grid-template-columns:minmax(175px,.9fr) minmax(0,1.6fr);grid-template-areas:none;grid-template-rows:auto;gap:6px!important;align-items:stretch}
+#report-entry-layout .report-people-col,#report-entry-layout .report-notes-col{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
+#report-entry-layout .entry-staff-files :is(.report-staff-field,.report-file-field,.report-note-field,.report-staff-list){width:100%!important;min-width:0;max-width:100%;box-sizing:border-box;align-self:stretch;grid-area:auto}
+#report-entry-layout .report-staff-list .table-wrap{height:65px;max-height:65px;overflow:auto}
+#report-entry-layout .report-staff-list #sub-staff__table{width:100%;table-layout:fixed}
+#report-entry-layout .report-staff-list #sub-staff__table th:first-child{width:29px!important}
+#report-entry-layout .report-staff-list #sub-staff__table th:last-child{width:24px!important}
+#report-entry-layout .report-staff-list #sub-staff__table td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+#report-entry-layout .report-notes-col .report-note-field{display:flex;flex-direction:column;flex:1;gap:2px}
+#report-entry-layout #special_note{flex:1;display:block;width:100%;min-height:82px;box-sizing:border-box;padding:5px 6px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:12px;line-height:17px;resize:none;background:#fff;color:inherit}
+@container (max-width:420px){#report-entry-layout .entry-staff-files>div.report-people-notes{grid-template-columns:minmax(0,1fr)}}
+#pp-cycle[data-setup-warning="yes"] .pp-status{color:#a16207}
+#pp-cycle[data-state="bad"][data-setup-warning="yes"] .pp-status{color:#b42318}
+</style>
+<script src="./js/press_productivity.js?v=20261206-10"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -708,7 +723,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
             </div>
           </div>
           <div class="form-group full entry-row entry-staff-files">
-            <div style="display:flex; gap:10px;">
+            <div class="report-people-notes">
+              <div class="report-people-col">
               <div class="form-group report-staff-field" style="width:185px; flex-shrink:0;">
                 <label data-key="lbl_name">担当者</label>
                 <select id="name__select"><option value="0">-</option></select>
@@ -717,7 +733,6 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <select id="sub-staff__select" onchange="addSubStaff(this)" aria-required="true"><option value="0" data-key="opt_add_sub_staff">＋ 追加</option></select>
                 </div>
               </div>
-              <!-- 副担当者：押出日報カードの「副担当者」プルダウンで追加した人の一覧 -->
               <div class="card staff-card report-staff-list">
                 <div class="card-header card-header-total">
                   <span data-key="card_sub_staff">副担当者</span>
@@ -732,10 +747,8 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   </div>
                 </div>
               </div>
-              <div class="form-group report-note-field">
-                <label data-key="lbl_special_note">特記事項</label>
-                <input type="text" id="special_note" />
               </div>
+              <div class="report-notes-col">
               <div class="form-group report-file-field" style="width:300px; flex-shrink:0;">
                 <label data-key="lbl_file">ファイル</label>
                 <input type="file" id="press-direction_file" accept="image/*,.pdf" onchange="onDrawingFileChange(this)" />
@@ -744,6 +757,11 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <span id="drawingFileName">未選択</span>
                   <button class="btn btn-add" id="preview__button" disabled onclick="openDrawingPreview()" data-key="btn_preview">Preview</button>
                 </div>
+              </div>
+              <div class="form-group report-note-field">
+                <label data-key="lbl_special_note">特記事項</label>
+                <textarea id="special_note" rows="4"></textarea>
+              </div>
               </div>
             </div>
           </div>
@@ -3445,7 +3463,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
     function resetPressForm() {
       ppReset();
       document.querySelectorAll(".auto-filled").forEach(el=>el.classList.remove("auto-filled"));
-      document.querySelectorAll(".basic-card .card-body input[type=text], .basic-card .card-body input[type=date]").forEach(el => {
+      document.querySelectorAll(".basic-card .card-body input[type=text], .basic-card .card-body input[type=date], #special_note").forEach(el => {
         el.value = "";
       });
       document.querySelectorAll(".basic-card .card-body select").forEach(el => {
