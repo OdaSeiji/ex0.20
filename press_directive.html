@@ -588,7 +588,30 @@
 			.form-item.full { width:100%; flex-basis:100%; }
 			.form-item .fi-row { min-height:25px; align-items:center; }
 			.fi-prev { height:13px; line-height:13px; margin-top:2px; }
-		.speed-kpi{font-size:12px;line-height:1.5;margin-top:4px;color:#334155}.speed-kpi strong{font-size:16px;color:#174b78}.speed-kpi[data-state="up"]{color:#166534}.speed-kpi[data-state="review"]{color:#a15c00}.form-item[data-field="fRamSpeed"]{min-width:260px}body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f6f8}.card,.page-header{border:1px solid #e0e5eb;box-shadow:none;border-radius:5px}.form-item{background:#fff;border:1px solid #dce2e8}.form-item:not(.complete):focus-within{border-color:#b78b35;background:#fffdf4}.form-item input,.form-item select{font-size:16px}</style>
+		.speed-kpi{font-size:12px;line-height:1.5;margin-top:4px;color:#334155}.speed-kpi strong{font-size:16px;color:#174b78}.speed-kpi[data-state="up"]{color:#166534}.speed-kpi[data-state="review"]{color:#a15c00}.form-item[data-field="fRamSpeed"]{min-width:260px}body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f6f8}.card,.page-header{border:1px solid #e0e5eb;box-shadow:none;border-radius:5px}.form-item{background:#fff;border:1px solid #dce2e8}.form-item:not(.complete):focus-within{border-color:#b78b35;background:#fffdf4}.form-item input,.form-item select{font-size:16px}
+/* Compact standalone inputs, aligned with press_daily_report.html */
+#formCard .form-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 12px;align-items:start}
+#formCard .form-item {display:flex;flex-direction:column;justify-content:flex-start;gap:2px;grid-column:auto;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#formCard .form-item:not(.complete):focus-within{background:transparent;border:0}
+#formCard .form-item .fi-row {display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:0}
+#formCard .fi-label {font:600 12px/16px "Segoe UI",Arial,sans-serif;color:#465261;white-space:normal}
+#formCard .form-item :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;min-height:29px;border:1px solid #c6ced7;border-radius:3px;background:#fff;padding:4px 7px;font:13px/19px "Segoe UI",Arial,sans-serif;color:#202b36;box-shadow:none}
+#formCard .form-item :is(input,select,textarea):focus{outline:1px solid #2b6ca3;outline-offset:0;border-color:#2b6ca3}
+#formCard .form-item:not(.complete) :is(input,select,textarea){background:#fff8e3}
+#formCard .fi-prev {height:auto;min-height:13px;line-height:13px;margin:0;font-size:10px;white-space:normal;overflow-wrap:anywhere}
+#formCard .form-item.full {grid-column:1/-1;width:100%}
+#formCard .form-item.full textarea {min-height:48px;flex:auto}
+#formCard .form-item.static .fi-row{align-items:flex-start}
+#formCard .fig-btn{margin:0;min-height:29px}
+#speedKpi {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:#f4f7fa;border:1px solid #dce3eb;border-radius:3px;padding:6px 9px;margin:0 0 10px;font-size:12px;line-height:17px}
+#speedKpi:empty{display:none}
+#speedKpi > div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+#speedKpi strong{font-size:15px}
+#formCard{padding:12px 16px}
+#formCard .btn-row{margin-top:12px}
+@media(max-width:1100px){#formCard .form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){#formCard .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -691,7 +714,8 @@
 			<!-- 押出条件 -->
 			<div class="card" id="formCard">
 				<div class="card-body">
-					<div class="form-grid" id="formGrid">
+					<div id="speedKpi" aria-live="polite" class="speed-kpi"></div>
+<div class="form-grid" id="formGrid">
 						<div class="form-item fw-date" data-field="fPlanDate">
 							<div class="fi-row">
 								<span class="fi-label" data-key="lbl_plan_date">計画日</span
@@ -712,7 +736,7 @@
 								<span class="fi-label" data-key="lbl_ram_speed">ラム速度</span
 								><input type="text" id="fRamSpeed" autocomplete="off" />
 							</div>
-							<span class="fi-prev" id="prevFRamSpeed"></span><div id="speedKpi" aria-live="polite" class="speed-kpi"></div>
+							<span class="fi-prev" id="prevFRamSpeed"></span>
 						</div>
 						<div class="form-item" data-field="fDiscardThickness">
 							<div class="fi-row">
