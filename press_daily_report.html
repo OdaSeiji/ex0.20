@@ -683,6 +683,51 @@ body .staff-results{border-radius:2px;box-shadow:none}
 #report-entry-layout #special_note:focus,#pp-cycle #pp-reason:focus{outline:1px solid #0078d4;outline-offset:0}
 #report-entry-layout #pull_no1,#report-entry-layout #cut_no1{background-color:#eaf0f7}
 </style>
+<style>
+/* Quiet editable tables: match pull/cut log styling rather than individual boxes. */
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody td{
+ border-left:0;border-right:0;border-top:0;border-bottom:1px solid #edf0f3;
+ background:transparent;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input[type="text"],input[type="number"],select){
+ width:100%;min-width:0;box-sizing:border-box;border:1px solid transparent;
+ border-radius:2px;background-color:transparent;box-shadow:none;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input,select):not(.field-empty):not(.field-invalid):not(.auto-filled):not(:disabled):not([readonly]):hover{
+ background-color:#f4f8fd;border-color:#d6e2f0;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input,select):focus{
+ background-color:#fff;border-color:#0078d4;outline:1px solid #0078d4;outline-offset:-1px;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .auto-filled:not(.field-empty):not(.field-invalid){
+ background-color:#eaf3ff;border-color:transparent;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input[readonly],input:disabled,select:disabled){
+ background-color:#e9edf2;color:#586575;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-empty{background-color:#fff3cd!important;border-color:#e5b653!important}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-invalid{background-color:#ffe0e0!important;border-color:#d64b4b!important}
+#report-entry-layout #ram-values__table tbody tr:nth-child(even){background:#fff}
+#report-entry-layout #ram-values__table tbody tr:hover{background:#f6f9fc}
+#report-entry-layout #ram-values__table tbody td:last-child button:not(:disabled){
+ background:transparent;color:#d45b5b;border:0;font-size:13px;
+}
+#report-entry-layout #ram-values__table tbody td:last-child button:not(:disabled):hover{background:#ffe0e0}
+#report-entry-layout #bundle__table{min-width:0;width:100%;table-layout:fixed}
+#report-entry-layout #bundle__table th:nth-child(1){width:12%!important}
+#report-entry-layout #bundle__table th:nth-child(2){width:11%!important}
+#report-entry-layout #bundle__table th:nth-child(3){width:23%!important}
+#report-entry-layout #bundle__table th:nth-child(4){width:20%!important}
+#report-entry-layout #bundle__table th:nth-child(5){width:15%!important}
+#report-entry-layout #bundle__table th:nth-child(6){width:14%!important}
+#report-entry-layout #bundle__table th:nth-child(7){width:5%!important}
+#report-entry-layout #bundle__table :is(th,td){box-sizing:border-box;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:2px}
+#report-entry-layout #bundle__table tbody :is(input,select){padding-left:2px;padding-right:2px;font-size:11px}
+#report-entry-layout #bundle__table tbody .row-del-btn{padding:0;max-width:100%}
+#pp-cycle .pp-numbers>div{border-right:0}
+#pp-cycle .pp-metrics>div:not(.pp-share-track):not(.pp-share-legend){background:transparent}
+#pp-cycle .pp-metrics>div.pp-share-legend{display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:transparent;padding:0}
+</style>
 <script src="./js/press_productivity.js?v=20261206-12"></script>
 </head>
 <body>
