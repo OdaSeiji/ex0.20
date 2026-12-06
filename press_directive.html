@@ -588,7 +588,7 @@
 			.form-item.full { width:100%; flex-basis:100%; }
 			.form-item .fi-row { min-height:25px; align-items:center; }
 			.fi-prev { height:13px; line-height:13px; margin-top:2px; }
-		</style>
+		.speed-kpi{font-size:12px;line-height:1.5;margin-top:4px;color:#334155}.speed-kpi strong{font-size:16px;color:#174b78}.speed-kpi[data-state="up"]{color:#166534}.speed-kpi[data-state="review"]{color:#a15c00}.form-item[data-field="fRamSpeed"]{min-width:260px}body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f6f8}.card,.page-header{border:1px solid #e0e5eb;box-shadow:none;border-radius:5px}.form-item{background:#fff;border:1px solid #dce2e8}.form-item:not(.complete):focus-within{border-color:#b78b35;background:#fffdf4}.form-item input,.form-item select{font-size:16px}</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -712,7 +712,7 @@
 								<span class="fi-label" data-key="lbl_ram_speed">ラム速度</span
 								><input type="text" id="fRamSpeed" autocomplete="off" />
 							</div>
-							<span class="fi-prev" id="prevFRamSpeed"></span>
+							<span class="fi-prev" id="prevFRamSpeed"></span><div id="speedKpi" aria-live="polite" class="speed-kpi"></div>
 						</div>
 						<div class="form-item" data-field="fDiscardThickness">
 							<div class="fi-row">
@@ -1194,6 +1194,7 @@
 				});
 				// JS で組み立てた表示（履歴のプレス種別・編集中バッジ・「前回」）も今の言語で出し直す
 				if (historyRows.length) renderHistory();
+renderSpeedKpi();
 				if (editingId)
 					document.getElementById('editBadge').textContent =
 						`${dict[lang].editing}: ID ${editingId}`;
@@ -1285,8 +1286,33 @@
 				return ok;
 			}
 
-			function checkAllComplete() {
-				let allOk = true;
+			// Theoretical mass flow during ram motion, not actual production ton/h.
+function speedMetrics(ram,size) {
+ const d=({9:237,12:312,14:366})[Number(size)], v=Number(ram);
+ return d && Number.isFinite(v) && v>0 && v<50 ? Math.PI*d*d/4*v*3600*2.7e-9 : null;
+}
+function renderSpeedKpi(){
+ const el=document.getElementById('speedKpi'), vi=currentLang()==='vi';
+ const val=id=>document.getElementById(id).value;
+ const rate=speedMetrics(val('fRamSpeed'),val('fBilletSize'));
+ el.textContent=''; el.dataset.state='';
+ if(!selectedDie||!selectedVariant||rate===null)return;
+ const compatible=r=>String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&speedMetrics(r.ram_speed,r.billet_size)!==null;
+ const base=historyRows.find(r=>compatible(r)&&String(r.id)===String(editingId)&&val('fPlanDate')!==originalPlanDate&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate'))||historyRows.find(r=>compatible(r)&&String(r.id)!==String(editingId)&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate'));
+ const title=document.createElement('strong');title.textContent=rate.toFixed(2)+' ton/h';el.append(title,document.createTextNode(vi?' · lý thuyết':' · 理論値'));
+ const detail=document.createElement('div');
+ if(!base){detail.textContent=vi?'Chưa có lịch sử tương đương':'比較可能な履歴なし';}
+ else{
+ const old=speedMetrics(base.ram_speed,base.billet_size), delta=(rate/old-1)*100;
+ detail.textContent=(vi?'Trước: ':'前回: ')+old.toFixed(2)+' ton/h · '+Number(base.ram_speed)+' mm/s · '+(delta>0?'+':'')+delta.toFixed(1)+'%';
+ const status=document.createElement('div');status.textContent=delta>0?(vi?'Tăng tốc — xác nhận chất lượng':'速度向上・品質確認'):(vi?'Chưa tăng tốc — xem xét nếu chất lượng cho phép':'速度未向上・品質条件確認');
+ el.dataset.state=delta>0?'up':'review';detail.append(status);
+ }
+ el.append(detail);el.title=vi?'Năng suất lý thuyết khi ram chạy, không phải ton/h thực tế. Không tự tăng tốc.':'ラム作動中の理論能力。実績ではなく、自動増速しません。';
+}
+function checkAllComplete() {
+ renderSpeedKpi();
+				let allOk = !!selectedDie && !!selectedVariant;
 				fieldOrder.forEach((id) => {
 					if (!checkFieldComplete(id)) allOk = false;
 				});
@@ -1512,6 +1538,7 @@
 					? String(p.variant_id)
 					: '';
 				if (p) document.getElementById('productPickNote').textContent = '';
+checkAllComplete();
 				updateUnitWeightDisplay();
 				recalcWorkLength();
 			}
@@ -1583,6 +1610,7 @@
 				);
 				historyRows = await res.json();
 				renderHistory();
+renderSpeedKpi();
 			}
 
 			function renderHistory() {
@@ -1637,7 +1665,7 @@
 				}
 				selectedHistoryId = id;
 				renderHistory();
-				loadIntoForm(historyRows.find((r) => r.id === id));
+				loadIntoForm(historyRows.find((r) => String(r.id) === String(id)));
 			}
 
 			function confirmDeleteDirective() {
@@ -1723,7 +1751,7 @@
 
 				if (r.die_production_number_variant_id) {
 					const p = dieProducts.find(
-						(dp) => dp.variant_id === r.die_production_number_variant_id,
+						(dp) => String(dp.variant_id) === String(r.die_production_number_variant_id),
 					);
 					if (p) pickProduct(p);
 				}
