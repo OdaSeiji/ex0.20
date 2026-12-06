@@ -289,7 +289,27 @@
 </style>
 <style>
 body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6px;margin-bottom:6px}.mid-col{gap:6px}.card-header{padding:4px 8px}.card-body{padding:6px}.form-grid{gap:3px}.form-group{gap:1px}.basic-card .form-grid>.form-group>div{gap:4px!important}.add-form-row,.time-add-form,.work-add-row{margin-top:4px}.sub-title{margin:5px 0 3px}input[type=text],input[type=date],input[type=number],select{min-height:24px;padding:2px 4px;font-size:12px}.btn{padding:4px 8px}.table-wrap{margin-bottom:4px}th,td{padding:3px 4px}.summary-wrap{max-height:60vh}.toolbar{margin-bottom:4px;gap:5px;padding:4px}.pp-save-status{min-height:24px;padding:3px 8px;margin-bottom:4px;overflow-wrap:anywhere}.summary-wrap #summary__table{min-width:1040px;table-layout:fixed}.summary-wrap #summary__table th,.summary-wrap #summary__table td{padding:3px 4px;font-size:11px;overflow:hidden;text-overflow:ellipsis}.mid-col .table-wrap,.right-card .table-wrap,.time-card .table-wrap{max-height:160px;overflow-y:auto}
-#pp-cycle{padding:5px 7px;border:1px solid #b9cce1;background:#f1f6fc;border-radius:4px;color:#24415f;font-size:11px}#pp-cycle[data-state=bad]{background:#fff0f0;border-color:#d66b6b;color:#a42020}#pp-cycle[data-state=ok]{background:#f0f8f1;border-color:#9ccca6;color:#225e37}.pp-numbers{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pp-numbers b{font-size:14px;font-variant-numeric:tabular-nums}.pp-numbers small{font-size:11px}#pp-reason{width:100%;padding:4px;border:1px solid #d66b6b;border-radius:3px;resize:vertical;font:inherit}#pp-reason-wrap[hidden],#pp-retry[hidden]{display:none!important}
+/* Compact productivity panel: use free space below the staff table. */
+#pp-cycle{color:#263b50;font-size:12px}
+#pp-cycle .pp-heading{padding:5px 8px}
+#pp-cycle .pp-body{padding:8px 10px}
+.pp-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;text-align:center;align-items:center}
+.pp-numbers>div{min-width:0;padding:2px 4px;border-right:1px solid #e2e8f0}
+.pp-numbers>div:last-child{border-right:0}
+.pp-numbers small{display:block;font-size:11px;color:#687888;margin-bottom:3px}
+.pp-numbers b{display:block;font-size:20px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;color:#263b50;overflow-wrap:anywhere}
+#pp-cycle[data-state=idle] .pp-numbers b{color:#94a3b8}
+#pp-cycle[data-state=bad] #pp-now,#pp-cycle[data-state=bad] #pp-diff{color:#b42318}
+#pp-cycle[data-state=ok] #pp-diff{color:#24734a}
+#pp-ref{display:block;margin-top:7px;font-size:10px;color:#687888}
+#pp-ref:empty{display:none}
+.pp-status{display:flex;align-items:center;gap:6px;margin-top:6px;color:#64748b;line-height:1.45}
+#pp-cycle[data-state=bad] .pp-status{color:#b42318}
+#pp-cycle[data-state=ok] .pp-status{color:#456655}
+#pp-reason-wrap{margin-top:8px;padding-top:7px;border-top:1px solid #e8d3d0}
+#pp-reason-label{display:block;color:#b42318;font-size:11px;margin-bottom:3px}
+#pp-reason{width:100%;padding:5px 7px;border:1px solid #d8aaa4;border-radius:3px;resize:vertical;font:inherit}
+#pp-reason-wrap[hidden],#pp-retry[hidden]{display:none!important}
 @media(min-width:1200px){.layout{grid-template-columns:minmax(440px,2fr) minmax(255px,1.2fr) minmax(160px,.75fr) minmax(230px,1fr)}}.summary-wrap #summary__table :is(th,td):nth-child(1){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(2){width:38px}.summary-wrap #summary__table :is(th,td):nth-child(3){width:142px}.summary-wrap #summary__table :is(th,td):nth-child(4){width:105px}.summary-wrap #summary__table :is(th,td):nth-child(5){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(6){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(7){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(8){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(9){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(10){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(11){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(12){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(13){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(14){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(15){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(16){width:140px}
 </style>
 <script src="./js/press_productivity.js"></script>
@@ -415,13 +435,6 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
                 </div>
               </div>
             </div>
-          </div>
-          <div id="pp-cycle" class="form-group full" data-state="idle">
-            <strong id="pp-cycle-label">押出サイクル（分/本）</strong>
-            <div class="pp-numbers"><span><small id="pp-prev-label">前回</small> <b id="pp-prev">—</b></span><span><small id="pp-now-label">今回</small> <b id="pp-now">—</b></span><span><small id="pp-diff-label">差</small> <b id="pp-diff">—</b></span></div>
-            <small id="pp-ref"></small><small id="pp-cycle-msg" role="status"></small>
-            <button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button>
-            <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
           </div>
           <div class="form-group full">
             <div style="display:flex; gap:10px;">
@@ -569,6 +582,19 @@ body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6p
         </div>
       </div>
     </div>
+    <section id="pp-cycle" class="card mid-card pp-panel" data-state="idle">
+      <div class="card-header pp-heading"><span id="pp-cycle-label">押出サイクル（分/本）</span></div>
+      <div class="card-body pp-body">
+        <div class="pp-numbers">
+          <div><small id="pp-prev-label">前回</small><b id="pp-prev">—</b></div>
+          <div><small id="pp-now-label">今回</small><b id="pp-now">—</b></div>
+          <div><small id="pp-diff-label">差</small><b id="pp-diff">—</b></div>
+        </div>
+        <small id="pp-ref"></small>
+        <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
+        <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
+      </div>
+    </section>
     </div>
 
     <!-- right__wrapper 相当：ラック登録 ＋ 定尺・数量登録 -->
