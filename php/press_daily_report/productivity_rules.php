@@ -49,10 +49,11 @@ function ppValidate($pdo,&$p,$time,$bundle,$rack,$work,$pull,$cut,$staff,$reason
  foreach(array_merge($pull,$cut) as $r){$lo=ppInt($r['no1']??null,1,$n);$hi=ppInt($r['no2']??null,1,$n);$day=(string)($r['date']??'');$d=DateTimeImmutable::createFromFormat('!Y-m-d',$day);if(!$d||$d->format('Y-m-d')!==$day||$hi<$lo||$day<$p['press_date_at']||pressValidationSeconds($r['start']??'')>=pressValidationSeconds($r['end']??''))ppError('矯正・切断記録が不正です','Ngày, số Billet hoặc thời gian kéo/cắt không hợp lệ');}
  if(!is_array($staff)||count($staff)<1)ppError('副担当者を1名以上選択してください','Bắt buộc chọn ít nhất một người phụ trách phụ');
  $seen=[ppInt($p['staff_id']??null,1,PHP_INT_MAX)=>true];foreach($staff as $s){$s=ppInt($s,1,PHP_INT_MAX);if(isset($seen[$s]))ppError('担当者重複','Trùng người phụ trách');$seen[$s]=true;}
- $ref=ppReference($pdo,$p,$id); // Compare unrounded cycle times, allowing +5% inclusively.
+ $ref=ppReference($pdo,$p,$id); // Compare unrounded cycle times, allowing -20% to +5% inclusively.
  $slow=$ref&&100*$c['net_seconds']*$ref['billets']>105*$ref['net_seconds']*$c['billets'];
+ $fast=$ref&&100*$c['net_seconds']*$ref['billets']<80*$ref['net_seconds']*$c['billets'];
  $note=(string)($p['special_note']??'');$note=preg_replace('/(?:\r?\n)?\[PP_CYCLE\][^\r\n]*$/u','',$note);
- if($slow){$reason=trim(preg_replace('/\s+/u',' ',(string)$reason));if($reason==='')ppError('停止時間を確認し、サイクル増加理由を入力してください','Thời gian đùn 1 Billet tăng trên 5%. Kiểm tra thời gian dừng hoặc nhập lý do đùn lâu hơn');if(strlen($reason)>600)ppError('理由が長すぎます','Lý do quá dài');$note=rtrim($note).($note!==''?"\n":'').sprintf('[PP_CYCLE] ID %d: %.4f -> %.4f min/B; %s',$ref['id'],$ref['cycle_minutes'],$c['cycle_minutes'],$reason);}
+ if($slow||$fast){$reason=trim(preg_replace('/\s+/u',' ',(string)$reason));if($reason===''){if($fast)ppError('押出時間が20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください','Thời gian đùn 1 Billet giảm trên 20%. Kiểm tra thời gian đùn, thời gian dừng, số Billet và nhập lý do đùn nhanh hơn');ppError('停止時間を確認し、サイクル増加理由を入力してください','Thời gian đùn 1 Billet tăng trên 5%. Kiểm tra thời gian dừng hoặc nhập lý do đùn lâu hơn');}if(strlen($reason)>600)ppError('理由が長すぎます','Lý do quá dài');$note=rtrim($note).($note!==''?"\n":'').sprintf('[PP_CYCLE] ID %d: %.4f -> %.4f min/B; %s',$ref['id'],$ref['cycle_minutes'],$c['cycle_minutes'],$reason);}
  $q=$pdo->query("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='t_press' AND COLUMN_NAME='special_note'");$max=$q->fetchColumn();if($max&&function_exists('mb_strlen')&&mb_strlen($note,'UTF-8')>(int)$max)ppError('特記事項が長すぎます','Ghi chú vượt dung lượng hiện tại');
  $p['special_note']=$note;
 }

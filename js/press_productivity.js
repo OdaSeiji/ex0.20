@@ -36,6 +36,8 @@ function ppRender(){
  if(ppState==='error'){msg.textContent=ppTr('前回実績の取得に失敗しました','Không lấy được lịch sử. Thử lại.');retry.hidden=false;box.dataset.state='bad';return false;}
  if(!ppRef){msg.textContent=ppTr('比較できる前回実績なし','Không có lịch sử tương đương')+qtyNote;return true;}
  const old=Number(ppRef.cycle_minutes),diff=(cycle/old-1)*100,slow=100*net*Number(ppRef.billets)>105*Number(ppRef.net_seconds)*n;
+ const fast=100*net*Number(ppRef.billets)<80*Number(ppRef.net_seconds)*n;
+ const needsReason=slow||fast;
  const comparison=net*Number(ppRef.billets)-Number(ppRef.net_seconds)*n;
  const pct=Math.abs(diff).toLocaleString(currentLang==='vi'?'vi-VN':'ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1});
  const refDate=String(ppRef.date??'').slice(0,10);
@@ -45,12 +47,13 @@ function ppRender(){
  set('pp-diff',comparison>0?ppTr(pct+'% 長い','Lâu hơn '+pct+'%'):comparison<0?ppTr(pct+'% 短い','Nhanh hơn '+pct+'%'):ppTr('同じ 0.0%','Bằng nhau 0,0%'));
  box.dataset.trend=comparison>0?'slower':comparison<0?'faster':'equal';
  const reasonGiven=!!reason.value.trim();
- box.dataset.state=slow?'bad':'ok';wrap.hidden=!slow;
- box.dataset.explained=slow&&reasonGiven?'yes':'no';
- msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(diff< -20?ppTr('サイクルが大幅に短縮。時刻・数量を確認してください。','Thời gian đùn 1 Billet giảm trên 20%. Kiểm tra thời gian và số Billet.'):ppTr('前回比+5%以内','OK — Trong giới hạn +5%')))+qtyNote;
+ box.dataset.state=needsReason?'bad':'ok';wrap.hidden=!needsReason;
+ box.dataset.explained=needsReason&&reasonGiven?'yes':'no';
+ if(fast){set('pp-reason-label',ppTr('押出時間が短くなった理由（必須）','Lý do đùn nhanh hơn (bắt buộc)'));reason.placeholder=ppTr('開始・終了時刻、停止時間、ビレット数を確認し、短縮理由を入力','Kiểm tra Start/End, thời gian dừng và số Billet trước khi nhập lý do');}
+ msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')))+qtyNote;
  if(ppRef.legacy_warning)msg.textContent+=ppTr('\n前回の停止記録は旧基準です。','\nLịch sử: mã dừng theo dữ liệu cũ, cần đối chiếu.');
- if(slow&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
- return !slow||reasonGiven;
+ if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
+ return !needsReason||reasonGiven;
 }
 function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);document.getElementById('pp-reason').value=m?m[1]:'';if(m)el.value=el.value.slice(0,m.index);}
 function ppInit(){document.getElementById('pp-retry').addEventListener('click',()=>{ppKey='';checkAllRequiredFields();});new MutationObserver(()=>checkAllRequiredFields()).observe(document.querySelector('#time__table tbody'),{childList:true,subtree:true});document.getElementById('pp-reason').addEventListener('input',checkAllRequiredFields);}
