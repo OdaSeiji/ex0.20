@@ -611,6 +611,37 @@
 #formCard .btn-row{margin-top:12px}
 @media(max-width:1100px){#formCard .form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){#formCard .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact directive header and history; preserve all input IDs and behavior. */
+.page-header{padding:8px 12px;margin-bottom:8px;gap:10px}
+.page-header h1{font-size:18px}
+.page-header .back-btn,.page-header .list-btn,.page-header .lang-btn{padding:5px 10px}
+#dieCard{padding:8px 12px;margin-bottom:8px}
+#dieCard .die-header-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:12px;padding:0}
+#dieCard .die-header-item{width:auto;min-width:0;flex:0 0 auto;border:0;margin:0;padding:0;gap:6px}
+#dieCard .hb-label{font-size:12px}
+#dieCard .hb-value{font-size:14px;overflow:visible;text-overflow:clip;white-space:nowrap}
+#dieCard .die-search-wrap{width:145px;min-width:0}
+#dieCard #productSelect{width:190px}
+#dieCard :is(input,select){font-size:13px;padding:3px 6px;height:28px;border-radius:3px}
+#dieCard :is(#hbDieSize,#hbUnitWeight,.work-length .hb-value){display:inline-flex;align-items:center;gap:4px;border:1px solid #dce2e8;border-radius:3px;background:#f8fafc;padding:3px 7px;min-height:28px;font-variant-numeric:tabular-nums}
+#dieCard .work-length .hb-value{font-size:16px;color:#e65100}
+#dieCard .product-pick-note:empty{display:none}
+#dieCard .product-pick-note{margin-top:4px}
+#historyCard{padding:5px 12px;margin-bottom:8px}
+#historyCard .history-scroll{height:105px;overflow-y:auto}
+#historyCard th,#historyCard td{padding:4px 8px;font-size:12px;line-height:16px}
+#historyCard thead th{position:sticky;top:0;background:#fff;z-index:1}
+#formCard{padding:8px 12px}
+#formCard .form-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px 8px}
+#formCard .form-item :is(input,select){min-height:26px;height:26px;padding:2px 5px;font-size:12px}
+#formCard .fi-label{font-size:11px;line-height:14px}
+#formCard .fi-prev{font-size:10px;line-height:12px;min-height:12px}
+#speedKpi{padding:4px 7px;margin-bottom:6px}
+@media(max-width:1050px){#dieCard .die-header-bar{flex-wrap:wrap;gap:8px 12px}#formCard .form-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){#formCard .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#formCard .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dieCard #productSelect{width:165px}}
+
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
@@ -637,7 +668,7 @@
 			</div>
 
 			<!-- 金型・品番選択 -->
-			<div class="card">
+			<div class="card" id="dieCard">
 				<div class="card-body">
 					<div class="die-header-bar">
 						<div class="die-header-item hb-die-number">
@@ -685,7 +716,7 @@
 			<!-- 過去の指示履歴 -->
 			<div class="card" id="historyCard">
 				<div class="card-body">
-					<div style="height: 160px; overflow-y: auto" tabindex="-1">
+					<div class="history-scroll" tabindex="-1">
 						<!-- 高さ固定：履歴の行数でレイアウトが動かないように -->
 						<table>
 							<thead>
