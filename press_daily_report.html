@@ -616,14 +616,20 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 #pp-cycle .pp-share-track{grid-column:1/-1;position:relative;overflow:hidden;height:15px;background:#f2d6a5;border-radius:3px;text-align:center}
 #pp-cycle #pp-share-fill{display:block;position:absolute;left:0;top:0;bottom:0;background:#a4d6b2}
 #pp-cycle #pp-share{position:relative;font-size:10px;line-height:15px}
-#pp-cycle .pp-metric-impact{grid-column:span 2}
 #report-entry-layout .range-feedback{height:27px;min-height:27px;overflow:auto;font-size:11px;line-height:13px;color:#a16207}
 #report-entry-layout .range-feedback[data-level=error]{color:#b42318}
 .input-validation{height:24px;box-sizing:border-box;line-height:18px;white-space:nowrap;overflow:auto;padding:2px 6px;font-size:12px;color:#24734a;background:#f4f7f9}
 .input-validation[data-level=error]{color:#b42318}
 .input-validation[data-level=warn]{color:#a16207}
 </style>
-<script src="./js/press_productivity.js?v=20261206-11"></script>
+<style>
+#pp-cycle .pp-metrics .pp-share-legend{grid-column:1/-1;display:flex;flex-direction:row;justify-content:space-between;gap:4px;background:transparent;padding:0;text-align:left;color:#607486;font-size:10px;line-height:14px}
+#pp-cycle .pp-share-legend>span{display:flex;align-items:center;gap:4px}
+#pp-cycle .pp-share-legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+#pp-cycle .pp-green{background:#a4d6b2}
+#pp-cycle .pp-yellow{background:#f2d6a5}
+</style>
+<script src="./js/press_productivity.js?v=20261206-12"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -898,11 +904,10 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
           <div><small id="pp-now-label">今回</small><b id="pp-now">—</b></div>
           <div><small id="pp-diff-label">差</small><b id="pp-diff">—</b></div>
         </div>
-        <small id="pp-ref"></small>
         <div class="pp-metrics">
           <div><small id="pp-gross-label"></small><b id="pp-gross">—</b></div><div><small id="pp-stop-label"></small><b id="pp-stop">—</b></div><div><small id="pp-net-label"></small><b id="pp-net">—</b></div>
           <div class="pp-share-track"><span id="pp-share-fill"></span><b id="pp-share">—</b></div>
-          <div class="pp-metric-wide"><small id="pp-rate-label"></small><b id="pp-rate">—</b></div><div class="pp-metric-impact"><small id="pp-impact-label"></small><b id="pp-impact">—</b></div>
+          <div class="pp-share-legend"><span><i class="pp-green"></i><span id="pp-green-label"></span></span><span><i class="pp-yellow"></i><span id="pp-yellow-label"></span></span></div>
         </div>
         <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
         <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
