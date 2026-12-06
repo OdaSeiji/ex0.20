@@ -530,6 +530,25 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
 #pp-cycle .pp-numbers small{height:29px;min-height:29px;line-height:14px;white-space:normal;overflow-wrap:normal}
 #pp-cycle #pp-prev,#pp-cycle #pp-now{font-size:clamp(12px,1.0vw,17px);white-space:nowrap}
 </style>
+<style>
+/* Keep operator fields together on the left; use remaining width for note/file. */
+#report-entry-layout .entry-staff-files>div{
+  grid-template-columns:minmax(140px,.9fr) minmax(0,1.6fr);
+  grid-template-areas:"staff file" "note note";
+  align-items:start;
+  gap:3px 5px!important;
+}
+#report-entry-layout .entry-staff-files .report-staff-field{grid-area:staff}
+#report-entry-layout .entry-staff-files .report-note-field{grid-area:note}
+#report-entry-layout .entry-staff-files .report-file-field{grid-area:file;grid-column:2}
+#report-entry-layout .entry-staff-files .report-note-field input{width:100%;box-sizing:border-box}
+#report-entry-layout .entry-staff-files .report-file-field .inline-pair{grid-template-columns:auto minmax(0,1fr) auto}
+#report-entry-layout .entry-staff-files .report-file-field #drawingFileName{max-width:none}
+@container (max-width:360px){
+ #report-entry-layout .entry-staff-files>div{grid-template-columns:minmax(0,1fr);grid-template-areas:"staff" "note" "file"}
+ #report-entry-layout .entry-staff-files .report-file-field{grid-column:1}
+}
+</style>
 <script src="./js/press_productivity.js?v=20261206-08"></script>
 </head>
 <body>
@@ -668,7 +687,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
           </div>
           <div class="form-group full entry-row entry-staff-files">
             <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:185px; flex-shrink:0;">
+              <div class="form-group report-staff-field" style="width:185px; flex-shrink:0;">
                 <label data-key="lbl_name">担当者</label>
                 <select id="name__select"><option value="0">-</option></select>
                 <div class="sub-staff-entry">
@@ -676,11 +695,11 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <select id="sub-staff__select" onchange="addSubStaff(this)" aria-required="true"><option value="0" data-key="opt_add_sub_staff">＋ 追加</option></select>
                 </div>
               </div>
-              <div class="form-group" style="flex:1;">
+              <div class="form-group report-note-field">
                 <label data-key="lbl_special_note">特記事項</label>
                 <input type="text" id="special_note" />
               </div>
-              <div class="form-group" style="width:300px; flex-shrink:0;">
+              <div class="form-group report-file-field" style="width:300px; flex-shrink:0;">
                 <label data-key="lbl_file">ファイル</label>
                 <input type="file" id="press-direction_file" accept="image/*,.pdf" onchange="onDrawingFileChange(this)" />
                 <div class="inline-pair">
@@ -779,6 +798,19 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       </div>
     </div>
 
+    <section id="pp-cycle" class="card mid-card pp-panel" data-state="idle">
+      <div class="card-header pp-heading"><span id="pp-cycle-label">押出サイクル（分/本）</span></div>
+      <div class="card-body pp-body">
+        <div class="pp-numbers">
+          <div><small id="pp-prev-label">前回</small><b id="pp-prev">—</b></div>
+          <div><small id="pp-now-label">今回</small><b id="pp-now">—</b></div>
+          <div><small id="pp-diff-label">差</small><b id="pp-diff">—</b></div>
+        </div>
+        <small id="pp-ref"></small>
+        <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
+        <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
+      </div>
+    </section>
     <!-- 副担当者：押出日報カードの「副担当者」プルダウンで追加した人の一覧 -->
     <div class="card mid-card staff-card">
       <div class="card-header card-header-total">
@@ -794,19 +826,6 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         </div>
       </div>
     </div>
-    <section id="pp-cycle" class="card mid-card pp-panel" data-state="idle">
-      <div class="card-header pp-heading"><span id="pp-cycle-label">押出サイクル（分/本）</span></div>
-      <div class="card-body pp-body">
-        <div class="pp-numbers">
-          <div><small id="pp-prev-label">前回</small><b id="pp-prev">—</b></div>
-          <div><small id="pp-now-label">今回</small><b id="pp-now">—</b></div>
-          <div><small id="pp-diff-label">差</small><b id="pp-diff">—</b></div>
-        </div>
-        <small id="pp-ref"></small>
-        <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
-        <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
-      </div>
-    </section>
     </div>
 
     <!-- right__wrapper 相当：ラック登録 ＋ 定尺・数量登録 -->
