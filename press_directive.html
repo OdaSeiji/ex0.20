@@ -701,7 +701,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 #speedKpi[data-state="up"] span:last-child strong{color:#166534}
 @media(max-width:700px){#speedKpi{gap:3px 10px}#speedKpi span{white-space:normal}}
 
-#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1025px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}</style>
+#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1025px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}#speedKpi,#speedKpi:empty{height:36px;min-height:36px;max-height:36px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;box-sizing:border-box}#speedKpi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ram-reason-row{display:flex;align-items:center;height:32px;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}.ram-reason-row select{height:26px;min-width:180px;border:1px solid #CBD4DF;border-radius:3px}.ram-reason-row label{font-weight:bold;color:#263547}.ram-reason-row span{color:#65758a}.ram-input-wrap{display:flex;min-width:0;width:100%;align-items:stretch}.ram-input-wrap input{flex:1;min-width:0;width:0!important}.ram-steppers{display:flex;flex-direction:column;width:23px;flex:none;height:28px}.ram-steppers button{padding:0;height:14px;line-height:12px;font-size:9px;border:1px solid #CBD4DF;background:#F4F6F8;color:#1A478F;cursor:pointer}.ram-steppers button:hover{background:#E7EFFB}#formCard .changed-value{background:#EAF1FC!important}#formCard #fRamSpeed.ram-hold{background:#FFF4D6!important;color:#925400;border-color:#D6B35B}#formCard #fRamSpeed.ram-review{background:#FFF0F0!important;color:#B42318;border-color:#C62828}#formCard #fRamSpeed.ram-up{background:#EAF5EC!important;color:#167044;border-color:#70A881}</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -800,7 +800,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 			<!-- 押出条件 -->
 			<div class="card" id="formCard">
 				<div class="card-body">
-					<div id="speedKpi" aria-live="polite" class="speed-kpi"></div>
+					<div id="speedKpi" aria-live="polite" class="speed-kpi"></div><div id="ramReasonRow" class="ram-reason-row" style="visibility:hidden"><label for="ramReason" id="ramReasonLabel"></label><select id="ramReason"><option value=""></option><option value="01"></option><option value="02"></option><option value="03"></option></select><span id="ramReasonHint"></span></div>
 <div class="form-grid" id="formGrid">
 <div class="form-item fw-date" data-field="fPlanDate">
 							<div class="fi-row">
@@ -839,7 +839,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 <div class="form-item" data-field="fRamSpeed">
 							<div class="fi-row">
 								<span class="fi-label" data-key="lbl_ram_speed">ラム速度</span
-								><input type="text" id="fRamSpeed" autocomplete="off" />
+								><div class="ram-input-wrap"><input type="text" inputmode="decimal" id="fRamSpeed" autocomplete="off" /><div class="ram-steppers"><button type="button" onclick="stepRam(1)" aria-label="Ram +0.1">▲</button><button type="button" onclick="stepRam(-1)" aria-label="Ram -0.1">▼</button></div></div>
 							</div>
 							<span class="fi-prev" id="prevFRamSpeed"></span>
 						</div>
@@ -1012,7 +1012,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 						</div>
 </div>
 
-					<div class="btn-row">
+					<div class="btn-row"><button type="button" class="btn-save" id="savePrintBtn" onclick="saveDirective(true)" disabled>保存・印刷</button>
 						<button
 							class="btn-cancel"
 							onclick="resetForm()"
@@ -1364,13 +1364,13 @@ renderSpeedKpi();
 
 			function checkFieldComplete(id) {
 				const el = document.getElementById(id);
-				const ok = validators[id](el.value);
+				const ok = validators[id](id==='fNote'?noteForSave():el.value);
 				fieldGroup(id).classList.toggle('complete', ok);
 				return ok;
 			}
 
 			// Theoretical mass flow during ram motion, not actual production ton/h.
-let activePlan=null, queueData=[], queueToken=0, queueBusy=false;
+let activePlan=null, queueData=[], queueToken=0, queueBusy=false, saving=false, ramNeedsReason=false, ramBaseKey="", currentExisting=false;
 let actualRows = [], actualDieId = null, actualStatus = '', actualToken = 0;
 async function loadActualProductivity(die) {
  const token=++actualToken;
@@ -1389,8 +1389,8 @@ function queueText(vi,ja){return currentLang()==='vi'?vi:ja;}
 function localDay(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 async function loadQueue(){
  const token=++queueToken; const el=document.getElementById('queueRows');
- try {const res=await fetch('./php/press_directive/get_plan_queue.php?date='+encodeURIComponent(document.getElementById('queueDate').value));if(!res.ok)throw Error('HTTP');const rows=await res.json();if(!Array.isArray(rows))throw Error('response');if(token!==queueToken)return;queueData=rows;renderQueue();}
- catch(e){if(token!==queueToken)return;queueData=[];renderQueue();el.textContent=queueText('Không tải được kế hoạch','計画取得失敗');}
+ try {const res=await fetch('./php/press_directive/get_plan_queue.php?date='+encodeURIComponent(document.getElementById('queueDate').value));if(!res.ok)throw Error('HTTP');const rows=await res.json();if(!Array.isArray(rows))throw Error('response');if(token!==queueToken)return;queueData=rows;renderQueue();return true;}
+ catch(e){if(token!==queueToken)return;queueData=[];renderQueue();el.textContent=queueText('Không tải được kế hoạch','計画取得失敗');return false;}
 }
 function renderQueue(){
  document.getElementById('queueTitle').textContent=queueText('KẾ HOẠCH ĐÙN','押出計画');
@@ -1403,46 +1403,67 @@ function renderQueue(){
  for(const p of rows){if(pending&&p.directive_id&&Number(p.group_count)===1)continue;
  if(last!==String(p.press_machine)){last=String(p.press_machine);const g=document.createElement('div');g.className='queue-group';g.textContent='No.'+last;root.append(g);}
  const line=document.createElement('div');line.className='queue-line'+(activePlan&&String(activePlan.id)===String(p.id)?' active':'');
- const b=document.createElement('button');b.type='button';b.className='queue-pick';const t=document.createElement('span');t.textContent=(p.directive_id?(Number(p.group_count)>1?'△ ':'✓ '):'○ ')+(p.die_number||'—');t.className=p.directive_id?(Number(p.group_count)>1||!p.exact_directive_id?'queue-ambiguous':'queue-done'):'';const sub=document.createElement('small');sub.textContent=(p.production_number||'—')+' · '+p.quantity+' B';if(p.directive_id&&!p.exact_directive_id){sub.textContent+=' · '+queueText('Khác mã SP','品番相違');}b.title=t.textContent+' | '+sub.textContent;b.append(t,sub);b.onclick=()=>choosePlan(p);line.append(b);
+ const b=document.createElement('button');b.type='button';b.className='queue-pick';const t=document.createElement('span');t.textContent=(p.directive_id?(Number(p.group_count)>1?'△ ':'✓ '):p.same_day_directive_id?'△ ':'○ ')+(p.die_number||'—');t.className=p.directive_id?(Number(p.group_count)>1||!p.exact_directive_id?'queue-ambiguous':'queue-done'):p.same_day_directive_id?'queue-ambiguous':'';const sub=document.createElement('small');sub.textContent=(p.production_number||'—')+' · '+p.quantity+' B';if(p.directive_id&&!p.exact_directive_id){sub.textContent+=' · '+queueText('Khác mã SP','品番相違');}else if(!p.directive_id&&p.same_day_directive_id){sub.textContent+=' · '+queueText('Khác máy/loại','号機・種別相違');}b.title=t.textContent+' | '+sub.textContent;b.append(t,sub);b.onclick=()=>choosePlan(p);line.append(b);
  if(p.directive_id){const print=document.createElement('button');print.className='queue-print';print.textContent='⎙';print.title=queueText('In phiếu','印刷');print.onclick=()=>printDirective(p.directive_id);line.append(print);}root.append(line);
  }
  if(!root.children.length)root.textContent=queueText('Không có kế hoạch','計画なし');
 }
 function applyPlan(p){if(!p)return;const v=dieProducts.find(x=>String(x.production_number_id)===String(p.production_number_id));pickProduct(v||null);for(const [id,value] of Object.entries({fPlanDate:p.plan_date,fMachine:p.press_machine,fPressingType:p.pressing_type_id,fBilletQty:p.quantity})){document.getElementById(id).value=String(value??'');}if(Number(p.billet_length)>0)document.getElementById('fBilletLength').value=p.billet_length;checkAllComplete();recalcWorkLength();}
-async function choosePlan(p){if(queueBusy)return;queueBusy=true;try{await selectDie({id:p.dies_id,die_number:p.die_number,hole:p.hole,die_diamater:p.die_diamater});activePlan=p;const existing=historyRows.find(x=>String(x.id)===String(p.directive_id));if(existing){selectedHistoryId=existing.id;loadIntoForm(existing);renderHistory();}else{const previous=historyRows.find(x=>String(x.press_machine)===String(p.press_machine)&&String(x.pressing_type_id)===String(p.pressing_type_id)&&dieProducts.some(v=>String(v.variant_id)===String(x.die_production_number_variant_id)&&String(v.production_number_id)===String(p.production_number_id))&&String(x.plan_date_at)<String(p.plan_date));if(previous)loadIntoForm(previous);}
- if(existing){document.getElementById('fPlanDate').value=p.plan_date;checkAllComplete();recalcWorkLength();}else if(p.directive_id){showToast(queueText('Phiếu đã có nhưng ngoài 10 dòng lịch sử; dùng nút In','履歴範囲外の指示書。印刷ボタンを使用'),false);}else applyPlan(p);renderQueue();}catch(e){showToast(queueText('Không tải được phiếu','取得失敗'),false);}finally{queueBusy=false;}}
+function planKeyMatches(){return activePlan&&selectedDie&&String(activePlan.dies_id)===String(selectedDie.id)&&String(activePlan.plan_date)===document.getElementById('fPlanDate').value&&String(activePlan.press_machine)===document.getElementById('fMachine').value&&String(activePlan.pressing_type_id)===document.getElementById('fPressingType').value;}
+function setPlanLocks(){for(const id of ['fPlanDate','fMachine','fPressingType','fBilletQty','productSelect'])document.getElementById(id).disabled=!!activePlan;}
+async function choosePlan(p){if(queueBusy||saving)return;queueBusy=true;try{
+ await selectDie({id:p.dies_id,die_number:p.die_number,hole:p.hole,die_diamater:p.die_diamater});
+ activePlan=p;currentExisting=false;const existing=historyRows.find(x=>String(x.id)===String(p.directive_id));
+ if(existing){currentExisting=true;selectedHistoryId=existing.id;loadIntoForm(existing);document.getElementById('fPlanDate').value=p.plan_date;renderHistory();}
+ else if(p.directive_id){showToast(queueText('Phiếu đã có; dùng nút In bên phải','作成済み。右の印刷ボタンを使用'),false);applyPlan(p);}
+ else {const candidates=historyRows.filter(x=>String(x.press_machine)===String(p.press_machine)&&String(x.pressing_type_id)===String(p.pressing_type_id)&&dieProducts.some(v=>String(v.variant_id)===String(x.die_production_number_variant_id)&&String(v.production_number_id)===String(p.production_number_id))&&String(x.plan_date_at).slice(0,10)<String(p.plan_date));
+ const previous=candidates.find(x=>actualRows.some(a=>String(a.press_directive_id)===String(x.id)&&a.total_ng!=null))||candidates[0];
+ if(previous){selectedHistoryId=previous.id;loadIntoForm(previous);editingId=null;originalPlanDate=null;document.getElementById('editBadge').style.display='none';}
+ applyPlan(p);}
+ setPlanLocks();renderQueue();checkAllComplete();recalcWorkLength();
+ }catch(e){showToast(queueText('Không tải được phiếu','取得失敗'),false);}finally{queueBusy=false;checkAllComplete();}}
+const ramLabels={'01':['Rủi ro chất lượng','品質リスク'],'02':['Giới hạn thiết bị','設備能力の限界'],'03':['Duy trì điều kiện','現行条件の維持']};
+function stripRamReason(note){return String(note??'').replace(/^\[RAM-0[123]\][^\r\n]*(?:\r?\n|$)/gm,'').trim();}
+function noteForSave(){const note=document.getElementById('fNote').value;if(currentExisting)return note;const code=document.getElementById('ramReason').value;const plain=stripRamReason(note);return ramNeedsReason&&ramLabels[code]?('[RAM-'+code+'] '+ramLabels[code][0]+(plain?'\n'+plain:'')):plain;}
+function stepRam(direction){const el=document.getElementById('fRamSpeed');const value=Number(el.value);if(!el.value.trim()||!Number.isFinite(value))return;const next=Math.round((value+direction*.1)*1000)/1000;if(next>0&&next<50){el.value=String(next);checkAllComplete();}}
+document.getElementById('fRamSpeed').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();stepRam(e.key==='ArrowUp'?1:-1);}});
+document.getElementById('ramReason').addEventListener('change',checkAllComplete);
 function renderSpeedKpi(){
- const el=document.getElementById('speedKpi'),vi=currentLang()==='vi';
+ const el=document.getElementById('speedKpi'),vi=currentLang()==='vi',ramEl=document.getElementById('fRamSpeed'),reason=document.getElementById('ramReason'),reasonRow=document.getElementById('ramReasonRow');
  const val=id=>document.getElementById(id).value;
- el.textContent='';el.dataset.state='';el.title='';document.getElementById('fRamSpeed').classList.remove('ram-review');
+ document.getElementById('ramReasonLabel').textContent=queueText('Lý do không tăng Ram','増速しない理由');
+ document.getElementById('ramReasonHint').textContent=queueText('Không bắt buộc tăng tốc','増速は必須ではありません');
+ reason.options[0].textContent=queueText('Chọn lý do','理由を選択');for(const opt of Array.from(reason.options).slice(1))opt.textContent=ramLabels[opt.value][vi?0:1];
+ document.getElementById('savePrintBtn').textContent=queueText('Lưu & In','保存・印刷');
+ el.textContent='';el.dataset.state='';el.title='';ramEl.classList.remove('ram-review','ram-hold','ram-up');ramNeedsReason=false;reasonRow.style.visibility='hidden';
  if(!selectedDie||!selectedVariant)return;
  const add=(label,value)=>{const x=document.createElement('span');x.textContent=label+' ';const b=document.createElement('strong');b.textContent=value;x.append(b);el.append(x);};
- const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType'));
- const date=val('fPlanDate').slice(2);
- const rows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.production_number)===String(selectedVariant.production_number)&&String(r.press_machine_no)===val('fMachine')&&type&&String(r.pressing_type)===String(type.pressing_type)&&String(r.prs_d)<=date&&r.productivity!=null&&Number.isFinite(Number(String(r.productivity).replace(/,/g,'').replace(' ton/h','')))&&Number(String(r.productivity).replace(/,/g,'').replace(' ton/h',''))>0):[];
- const latest=rows[0];
- add(vi?'Ton/h lần trước:':'前回実績 ton/h:',latest?String(latest.productivity):'—');
- if(latest){const d=document.createElement('span');d.textContent=latest.prs_d;el.append(d);}
- else {const d=document.createElement('span');d.textContent=actualStatus==='loading'?(vi?'Đang tải':'読込中'):actualStatus==='error'?(vi?'Không tải được dữ liệu':'取得失敗'):(vi?'Chưa có thực tế tương đương':'比較可能な実績なし');el.append(d);}
+ const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType')),date=val('fPlanDate').slice(2);
+ const rows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.production_number)===String(selectedVariant.production_number)&&String(r.press_machine_no)===val('fMachine')&&type&&String(r.pressing_type)===String(type.pressing_type)&&String(r.prs_d)<date&&r.productivity!=null&&Number.parseFloat(String(r.productivity).replace(/,/g,''))>0):[];
+ const latest=rows[0];add(vi?'Ton/h lần trước:':'前回実績 ton/h:',latest?String(latest.productivity):'—');if(latest){add(vi?'Ngày:':'日付:',latest.prs_d);add('OK:',latest.per??'—');}
  const ram=Number(val('fRamSpeed'));
- const base=historyRows.find(r=>String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&String(r.plan_date_at||'').slice(0,10)<=val('fPlanDate')&&Number(r.ram_speed)>0);
- if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=(ram/old-1)*100;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+delta.toFixed(1)+'%');el.dataset.state=ram+1e-8>=old+0.1?'up':'review';if(ram+1e-8<old+0.1){document.getElementById('fRamSpeed').classList.add('ram-review');add(vi?'Mục tiêu tối thiểu:':'目標:',(old+0.1).toFixed(1)+' mm/s');}}
- el.title=vi?'Ton/h thực tế từ Quality Summary; thay đổi ram là so sánh chỉ thị, không phải dự báo năng suất.':'品質サマリーの実績値。ラム速度差は指示値比較で、能力予測ではありません。';
+ const base=historyRows.find(r=>String(r.id)!==String(currentExisting?editingId:null)&&String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&String(r.plan_date_at||'').slice(0,10)<val('fPlanDate')&&Number(r.ram_speed)>0);
+ const key=base?String(base.id)+':'+val('fPlanDate')+':'+String(activePlan?.id??''):'';
+ if(key!==ramBaseKey){reason.value='';ramBaseKey=key;}
+ if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=ram-old;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+(delta/old*100).toFixed(1)+'%');
+ if(!currentExisting&&val('fPressingType')==='3'){if(delta>=.1-1e-8){ramEl.classList.add('ram-up');el.dataset.state='up';reason.value='';}else if(delta<=1e-8){ramNeedsReason=true;reasonRow.style.visibility='visible';ramEl.classList.add(delta< -1e-8?'ram-review':'ram-hold');el.dataset.state='review';}else{reason.value='';}}}
+ el.title=queueText('Ton/h thực tế từ Quality Summary; Ram so với chỉ thị trước, không phải dự báo.','実績 ton/h と前回指示速度の比較。');
 }
 function checkAllComplete() {
  renderSpeedKpi();
 				let allOk = !!selectedDie && !!selectedVariant;
 				fieldOrder.forEach((id) => {
 					if (!checkFieldComplete(id)) allOk = false;
+                    const prev=document.getElementById('prev'+id[0].toUpperCase()+id.slice(1));const el=document.getElementById(id);el.classList.toggle('changed-value',!!prev?.dataset.prevValue&&String(prev.dataset.prevValue)!==el.value&&!!el.value);
 				});
 				// 計画日が読込み元レコードと同じ時だけ「更新」扱い。日付を変えた場合は
 				// 「このテンプレートを元に新規保存する」とみなし「保存」を使わせる。
-				const isSameDate =
-					!!editingId &&
-					document.getElementById('fPlanDate').value === originalPlanDate;
-				document.getElementById('saveBtn').disabled = !(allOk && !isSameDate);
-				document.getElementById('updateBtn').disabled = !(allOk && isSameDate);
-				document.getElementById('printBtn').disabled = !editingId;
+				const isSameDate = !!editingId && currentExisting;
+                const canSave=allOk&&!saving&&!queueBusy&&!isSameDate&&planKeyMatches()&&!activePlan.directive_id;
+                document.getElementById('savePrintBtn').disabled=!canSave;
+				document.getElementById('saveBtn').disabled = !canSave;
+				document.getElementById('updateBtn').disabled = !(allOk && isSameDate && !saving && !queueBusy && (!activePlan||planKeyMatches()));
+				document.getElementById('printBtn').disabled = !editingId||!currentExisting;
 				return allOk;
 			}
 
@@ -1573,7 +1594,7 @@ function checkAllComplete() {
 			});
 
 			async function selectDie(die) {
-                activePlan=null;renderQueue();
+                activePlan=null;currentExisting=false;setPlanLocks();renderQueue();
 				selectedDie = die;
 				clearTimeout(dieSearchTimer); // 予約中の候補検索で、選んだあとに一覧が開き直さないように
 				document.getElementById('dieSearchInput').value = die.die_number;
@@ -1596,7 +1617,7 @@ function checkAllComplete() {
 
 				await loadHistory(die.id);
 				resetForm(false);
-                loadActualProductivity(die);
+                await loadActualProductivity(die);
 
 				if (dieProducts.length > 1) {
 					document.getElementById('productSelect').focus();
@@ -1783,17 +1804,15 @@ renderSpeedKpi();
 				});
 
 			function onHistoryRowClick(id) {
-				if (String(selectedHistoryId) === String(id)) {
-					document.getElementById('deleteDialog').showModal();
-					return;
-				}
-				selectedHistoryId = id;
-				renderHistory();
-				loadIntoForm(historyRows.find((r) => String(r.id) === String(id)));
-                if(activePlan)applyPlan(activePlan);
-			}
+ if(queueBusy||saving)return;const row=historyRows.find(r=>String(r.id)===String(id));if(!row)return;
+ if(activePlan?.directive_id&&String(activePlan.directive_id)!==String(id)){showToast(queueText('Chọn phiếu khác từ kế hoạch bên phải','右の計画から指示書を選択'),false);return;}
+ selectedHistoryId=id;currentExisting=!activePlan||String(activePlan.directive_id)===String(id);loadIntoForm(row);
+ if(currentExisting){document.getElementById('fPlanDate').value=String(row.plan_date_at).slice(0,10);}
+ else{editingId=null;originalPlanDate=null;document.getElementById('editBadge').style.display='none';applyPlan(activePlan);}
+ setPlanLocks();renderHistory();checkAllComplete();
+}
 
-			function confirmDeleteDirective() {
+function confirmDeleteDirective() {
 				document.getElementById('deleteDialog').close();
 				deleteDirective(selectedHistoryId);
 			}
@@ -1852,7 +1871,7 @@ renderSpeedKpi();
 				document.getElementById('editBadge').style.display = '';
 				document.getElementById('editBadge').textContent =
 					`${dict[currentLang()].editing}: ID ${editingId}`;
-				document.getElementById('deleteHint').style.display = '';
+				document.getElementById('deleteHint').style.display = 'none';
 
 				const vals = {
 					fPressingType: r.pressing_type_id ?? '',
@@ -1875,7 +1894,7 @@ renderSpeedKpi();
 					fMachine: r.press_machine ?? '1',
 					fInitial: r.initial ?? '',
 					fCooling: r.cooling_type ?? '1',
-					fNote: r.previous_press_note ?? '',
+					fNote: currentExisting?(r.previous_press_note??''):stripRamReason(r.previous_press_note),
 				};
 				fieldOrder.forEach((id) => {
 					if (id === 'fPlanDate') return; // 計画日は履歴の値を反映せず、デフォルト値(今日)を維持する
@@ -1967,6 +1986,7 @@ renderSpeedKpi();
 			}
 
 			function resetForm(focusDate = true) {
+                currentExisting=false;ramBaseKey='';document.getElementById('ramReason').value='';
 				editingId = null;
 				originalPlanDate = null;
 				selectedHistoryId = null;
@@ -1993,12 +2013,13 @@ renderSpeedKpi();
 
 				checkAllComplete();
 				recalcWorkLength();
-				if (focusDate) document.getElementById('fPlanDate').focus();
+				if(activePlan){applyPlan(activePlan);setPlanLocks();}if (focusDate) document.getElementById('fPlanDate').focus();
 			}
 
 			function collectPayload() {
 				return {
 					id: editingId,
+                    plan_id:activePlan?.id??null,
 					dies_id: selectedDie.id,
 					die_production_number_variant_id: selectedVariant
 						? selectedVariant.variant_id
@@ -2024,42 +2045,25 @@ renderSpeedKpi();
 					cooling_type: document.getElementById('fCooling').value,
 					sub_initial: document.getElementById('fSubInitial').value,
 					initial: document.getElementById('fInitial').value,
-					previous_press_note: document.getElementById('fNote').value,
+					previous_press_note: noteForSave(),
 				};
 			}
 
-			async function saveDirective() {
-				if (!selectedDie) {
-					showToast(dict[currentLang()].msg_select_die, false);
-					return;
-				}
-				if (!checkAllComplete()) {
-					showToast(dict[currentLang()].msg_incomplete, false);
-					return;
-				}
+			async function saveDirective(print=false) {
+ if(saving||queueBusy||!planKeyMatches()||activePlan.directive_id||!checkAllComplete())return;
+ const plan=activePlan;const payload=collectPayload();saving=true;checkAllComplete();
+ try{const res=await fetch('./php/press_directive/save_directive.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await res.json();
+ if(result.status==='duplicate'){showToast(queueText('Phiếu đã tồn tại','作成済み'),false);await loadQueue();return;}
+ if(result.status!=='ok')throw Error(result.message||dict[currentLang()].msg_save_failed);
+ if(print)printDirective(result.id);
+ showToast(dict[currentLang()].msg_saved);
+ const ok=await loadQueue();const next=ok&&queueData.find(x=>String(x.press_machine)===String(plan.press_machine)&&!x.directive_id&&!x.same_day_directive_id);
+ saving=false;if(next){await choosePlan(next);}else{const saved=queueData.find(x=>String(x.id)===String(plan.id));if(saved&&ok)await choosePlan(saved);else{activePlan={...plan,directive_id:result.id};currentExisting=true;editingId=result.id;originalPlanDate=plan.plan_date;checkAllComplete();}}
+ }catch(e){showToast(e.message||dict[currentLang()].msg_save_failed,false);}finally{saving=false;checkAllComplete();}
+}
 
-				const res = await fetch('./php/press_directive/save_directive.php', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(collectPayload()),
-				});
-				const result = await res.json();
-				if (result.status !== 'ok') {
-					showToast(
-						result.message || dict[currentLang()].msg_save_failed,
-						false,
-					);
-					return;
-				}
-
-				showToast(dict[currentLang()].msg_saved);
-				await loadHistory(selectedDie.id);
-                loadQueue();
-				resetForm();
-			}
-
-			async function updateDirective() {
-				if (!editingId) return;
+async function updateDirective() {
+				if (!editingId || !currentExisting || saving || (activePlan&&!planKeyMatches())) return;
 				if (!checkAllComplete()) {
 					showToast(dict[currentLang()].msg_incomplete, false);
 					return;
@@ -2090,13 +2094,9 @@ renderSpeedKpi();
             document.getElementById('queueDate').addEventListener('change',loadQueue);
             document.getElementById('queueMachine').addEventListener('change',renderQueue);
             document.getElementById('queuePending').addEventListener('change',renderQueue);
-            setLang(currentLang());loadQueue();
-			loadMasters().then(() => {
-				checkAllComplete();
-			});
-			document.getElementById('fPlanDate').value = new Date()
-				.toISOString()
-				.slice(0, 10);
+            setLang(currentLang());
+            loadMasters().then(()=>{checkAllComplete();loadQueue();}).catch(()=>showToast(queueText('Không tải được danh mục','マスター取得失敗'),false));
+			document.getElementById('fPlanDate').value = localDay();
 			document.getElementById('dieSearchInput').focus();
 		</script>
 	</body>
