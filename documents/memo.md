@@ -7793,3 +7793,47 @@ PS C:\Users\odaseiji\htdocs\ex0.20\documents>
 http://10.163.50.17/ex0.20/production_number.html
 このページのカテゴリ2にフィルターボックス欲しい。
 もう一つは、品番の検索でワイルドカードが正しく使えない。?は1文字のハズ。
+
+# 2026/11/30
+
+## ビレット在庫更新（billet_check.html）：号機ごとに入力したい（現場の要望）
+- 現場（ベトナム語）：「1・2・3号機ごとに入力したい。3か所に分かれているので、1人で全部数えて回るのは大変」
+- ユーザー：4号機の分も作る。今のカードの中に「まとめ・1号機・2号機・3号機・4号機」のタブ。まとめの上に「1号機：入力済み／2号機：未入力」を出す
+- 作り方（11/30 決定・作成）：t_checkbillet に press_machine_no（1〜4、昔の行は NULL）を足す。同じ日・太さ・号機は 1行（上書き）
+  - 号機のタブで、その置き場の本数を入れる。まとめのタブは見るだけ（号機の合計と、入力済み／未入力）
+  - 押出計画の在庫：いちばん新しい調査日のまとめ。号機ごとの日は「2/4」のように入力済みの数を出す（そろうまでオレンジ）
+
+## TODO（本番の作業：ビレット在庫更新の号機ごと）**この順番で**
+- [x] ① `documents/2026-11-30_checkbillet_machine_no.sql` を流す（all_rows と machine_rows 0 が出れば OK）→ 12/01 実行済み（all_rows 2021、machine_rows 0、列 OK）
+- [ ] ② git pull（① より先に pull すると、ビレット在庫更新と押出計画が開けなくなる）
+- [ ] ③ 現場に伝える：号機のタブを選んで入力。まとめのタブは見るだけ
+
+## メモ：t_checkbillet はあとで整理する
+- 列名に太さ（228）が入っているのに、太さは billet_size_id で分けている。分かりにくい（ユーザー「センス無い」）
+- 詳しくは documents/2026-10-25_session_handover.md §4 の 26
+
+
+# 2026/12/01
+実行結果。
+```
+PS C:\Users\odaseiji\htdocs\ex0.20\documents> Get-Content .\2026-11-30_checkbillet_machine_no.sql | mysql -u root -p -h 10.163.50.17 extrusion
+Enter password: ********
+all_rows        machine_rows
+2021    0
+Field   Type    Null    Key     Default Extra
+press_machine_no        tinyint(4)      YES             NULL
+PS C:\Users\odaseiji\htdocs\ex0.20\documents>
+```
+
+# 2026/12/05 ex0.11 の押出日報（DailyReportV30）を表示だけで ex0.20 へ
+
+- 現場（Hiệu さん）の話：この画面から vnsystem へ自動で入力するツールを作っていた。ex0.11 が使えなくなって困る → 見るだけでいいから使いたい。
+- ex0.11 で開けなくなった原因：11/25 に t_press の列を整理したので、SelSelData22（1件の詳細）と SelSummary14（一覧）がエラー。ほかの読み込みは動いていた。
+- やったこと：`ex011/` に画面・JS・CSS・読み込みの PHP（23本）をコピー。URL は `http://harbor.local/ex0.20/ex011/DailyReportV30.html`（トップメニューにも追加）。
+  - 画面の形・id・class・title・見出しの文字は元と同じ（現場はブラウザの拡張機能で画面を読んで、別の web 画面へ値をコピーしているらしい）。「Chỉ xem / 表示だけ」は CSS（header::after）で見せているだけで、要素は増やしていない。
+  - 長さ No.1〜5・スクラップ・停止コード（t_press の列）は、元の V30 でも画面に出していなかった（JS でコメントアウト済み）。一覧の StopCu は t_error から出るので今まで通り。
+  - SelSelData22：ラムは t_press_billet_ram から。長さ（no1〜5_work_length）・スクラップ・停止コードは列が無いので空。SelSummary14：billet_lot_number・停止コードは空（Bundle があればそちらが出る）。
+  - 保存・更新・削除・アップロードは送らない（PHP もコピーしていない）。押すと「表示だけです」と出て止まる。
+  - Download 4つ：サーバーにファイルを書かず、そのまま CSV を返すように変えた（ex0.20 のフォルダには書けないため）。入力の形チェックも足した（元は SQL に直接入っていた）。号機の絞り込みが P Type の値を見ていたのも直した。
+  - Preview（スキャンした指示書）と OrdrNo の選択ウィンドウは、元の別ページがないので開かない。
+- ex0.11（exd11）は触っていない。

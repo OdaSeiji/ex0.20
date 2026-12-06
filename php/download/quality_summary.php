@@ -12,6 +12,9 @@
 //     productivity・total_time は品質サマリー画面（php/quality_summary/get_summary.php）と同じ計算
 //     （品番バリアントの比重・製品長さ、正味押出時間が0以下なら空欄）。Excel で計算できるように単位の文字は付けない。
 //     mfg は束（t_bundle）の製造（1 Dubai／2 VN）。1回の押出に両方あるときは「Dubai/VN」。
+//   ・2026-11-30 ユーザー：ex0.11 と同じ CSV に戻す（列は上の 54列のまま）。
+//     UTF-8 の BOM 付き（Excel で開いても「●」「◎」などが文字化けしないように。ex0.11 は BOM なし）。
+//     見出しの "time code 300" などは ex0.11 と同じく fputcsv が " で囲む。
 require_once "../db.php";
 
 $codes = [301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316,
@@ -116,25 +119,15 @@ $sql = "
     ORDER BY t_press.press_date_at DESC, t_press.press_start_at
 ";
 
-$rows = $pdo->query($sql)->fetchAll(PDO::FETCH_NUM);
+$stmt = $pdo->query($sql);
 
-// 文字の列（日付・型番・品番・押出種別・mfg・オーダーシート番号）以外は数値にして返す（Excel で数として扱えるように）
-$textCols = array_keys(array_intersect($header, [
-    "press_date_at", "die_number", "production_number", "pressing_type",
-    "dimension_check_date", "etching_check_date", "aging_check_date", "packing_check_date",
-    "mfg", "ordersheet_number",
-]));
-foreach ($rows as &$r) {
-    foreach ($r as $i => $v) {
-        if ($v !== null && !in_array($i, $textCols, true) && is_numeric($v)) $r[$i] = $v + 0;
-    }
+$file = "quality-summary_" . date("Y-m-d") . ".csv";
+header("Content-Type: text/csv; charset=UTF-8");
+header("Content-Disposition: attachment; filename=\"{$file}\"");
+$out = fopen("php://output", "w");
+fwrite($out, "\xEF\xBB\xBF"); // BOM
+fputcsv($out, $header);
+while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
+    fputcsv($out, $row);
 }
-unset($r);
-
-header("Content-Type: application/json; charset=UTF-8");
-echo json_encode([
-    "sheet"  => "Quality Summary",
-    "file"   => "quality-summary_" . date("Y-m-d"),
-    "header" => $header,
-    "rows"   => $rows,
-], JSON_UNESCAPED_UNICODE);
+fclose($out);

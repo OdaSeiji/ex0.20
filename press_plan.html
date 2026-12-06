@@ -140,6 +140,7 @@
       .btn-cancel { background: #9e9e9e; color: #fff; padding: 8px 18px; border: none; border-radius: 5px; cursor: pointer; }
       .edit-badge { background: #e65100; color: #fff; padding: 3px 10px; border-radius: 4px; font-size: 12px; }
       .hint { font-size: 11px; color: #999; }
+      .hint.stock-partial { color: #e65100; font-weight: bold; }
       .empty-note { color: #999; text-align: center; padding: 14px; white-space: normal; }
       .billet-table td.size-cell { font-weight: bold; color: #1565c0; vertical-align: top; border-right: 1px solid #eee; }
       .billet-table td.order-need { color: #c62828; font-weight: bold; }
@@ -339,6 +340,7 @@
           billet_hint: "発注＝（計画 − 在庫）を 7 本単位に切り上げ。計画の太さ・長さは、その品番を最後に押したときのビレット。",
           col_size: "サイズ", col_material: "材質", col_length: "長さ", col_stock: "在庫", col_used: "実績", col_plan: "計画", col_order: "発注",
           tip_stock_at: "在庫の調査日",
+          tip_stock_machines: "在庫を入力した号機の数（ビレット在庫更新）。全部の号機がそろうまで、在庫は少なめに出ます",
           dlg_confirm: "この計画を削除しますか？", lbl_passcode: "パスコード", dlg_cancel: "キャンセル", dlg_delete: "削除する",
           dlg_edit_confirm: "この計画を修正しますか？", dlg_edit_note: "中央の入力中の内容は、この計画に置き換わります。", dlg_edit_ok: "修正する",
           msg_deleted: "削除しました", err_passcode: "パスコードが違います", tip_delete: "削除", btn_schedule: "スケジュール表", col_src: "入力元", src_new: "新", src_old: "旧", tip_src: "新＝ex0.20 の押出計画で作成、旧＝ex0.11 で作成", tip_created: "作成", tip_updated: "更新",
@@ -369,6 +371,7 @@
           billet_hint: "Đặt hàng = (Kế hoạch − Tồn) làm tròn lên bội số 7. Cỡ và chiều dài billet của kế hoạch lấy theo lần đùn cuối của mã SP đó.",
           col_size: "Cỡ", col_material: "Vật liệu", col_length: "Dài", col_stock: "Tồn HT", col_used: "Thực tế", col_plan: "Kế hoạch", col_order: "Order",
           tip_stock_at: "Ngày kiểm kê",
+          tip_stock_machines: "Số máy đã nhập tồn kho (Cập nhật tồn kho billet). Khi chưa đủ các máy, tồn kho sẽ hiện ít hơn thực tế",
           dlg_confirm: "Xóa kế hoạch này?", lbl_passcode: "Mã xác nhận", dlg_cancel: "Hủy", dlg_delete: "Xóa",
           dlg_edit_confirm: "Sửa kế hoạch này?", dlg_edit_note: "Nội dung đang nhập ở giữa sẽ được thay bằng kế hoạch này.", dlg_edit_ok: "Sửa",
           msg_deleted: "Đã xóa", err_passcode: "Sai mã xác nhận", tip_delete: "Xóa", btn_schedule: "Lịch đùn", col_src: "Nguồn", src_new: "Mới", src_old: "Cũ", tip_src: "Mới = tạo ở kế hoạch ép đùn ex0.20, Cũ = tạo ở ex0.11", tip_created: "Tạo", tip_updated: "Cập nhật",
@@ -629,7 +632,7 @@
         document.getElementById("billetBody").innerHTML = billetRows.map((r) => {
           const first = r.size !== prev; prev = r.size;
           const sizeCell = first
-            ? `<td class="size-cell" rowspan="${perSize[r.size]}" title="${t("tip_stock_at")}: ${r.stock_at ?? "-"}">${r.size}in<br><span class="hint">${r.stock_at ?? "-"}</span></td>`
+            ? `<td class="size-cell" rowspan="${perSize[r.size]}" title="${t("tip_stock_at")}: ${r.stock_at ?? "-"}">${r.size}in<br><span class="hint">${r.stock_at ?? "-"}</span>${r.stock_machines != null ? `<br><span class="hint ${r.stock_machines < r.stock_machines_all ? "stock-partial" : ""}" title="${t("tip_stock_machines")}">${r.stock_machines}/${r.stock_machines_all}</span>` : ""}</td>`
             : "";
           return `<tr class="${first ? "size-first" : ""}">${sizeCell}
             <td>${r.material}</td><td class="num">${r.length}</td>

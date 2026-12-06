@@ -89,6 +89,22 @@
       .qty.empty { background: #fff8e1; border-color: #ffb300; }
       .qty::placeholder { color: #bbb; }
       .grid-note { font-size: 12px; color: #999; margin-top: 8px; }
+      .qty[readonly] { background: #f5f5f5; border-color: #e0e0e0; color: #333; }
+
+      /* 号機のタブ（2026-11-30）：まとめ＝見るだけ、1〜4号機＝その置き場の本数を入れる */
+      .machine-tabs { display: flex; gap: 4px; border-bottom: 2px solid #1565c0; margin-bottom: 12px; flex-wrap: wrap; }
+      .machine-tab {
+        padding: 8px 20px; border: 1px solid #b0bec5; border-bottom: none; background: #eceff1; color: #455a64;
+        border-radius: 6px 6px 0 0; cursor: pointer; font-size: 15px; font-weight: bold; font-family: inherit;
+      }
+      .machine-tab.active { background: #1565c0; border-color: #1565c0; color: #fff; }
+      .machine-tab.summary.active { background: #455a64; border-color: #455a64; }
+      .machine-tab .tab-mark { font-size: 12px; margin-left: 4px; }
+      .machine-status { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+      .machine-status .st { padding: 5px 10px; border-radius: 5px; font-size: 13px; }
+      .machine-status .st.done { background: #e8f5e9; color: #2e7d32; }
+      .machine-status .st.todo { background: #fff3e0; color: #e65100; font-weight: bold; }
+      .machine-status .st.old { background: #eceff1; color: #455a64; }
 
       .btn-row { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
       .btn-save { background: #1565c0; color: #fff; padding: 9px 24px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
@@ -153,12 +169,14 @@
 
       <!-- 本数 -->
       <div class="card">
+        <div class="machine-tabs" id="machineTabs"></div>
+        <div class="machine-status" id="machineStatus" style="display:none;"></div>
         <table class="grid-table">
           <thead id="gridHead"></thead>
           <tbody id="gridBody"></tbody>
         </table>
-        <div class="grid-note" data-key="grid_note">うすい数字は前回の本数です。0 本のときも 0 を入れてください。</div>
-        <div class="btn-row">
+        <div class="grid-note" id="gridNote">うすい数字は前回の本数です。0 本のときも 0 を入れてください。</div>
+        <div class="btn-row" id="btnRow">
           <button class="btn-cancel" onclick="resetForm()" data-key="btn_clear">クリア</button>
           <button class="btn-save" id="saveBtn" onclick="save()" data-key="btn_save" disabled>保存</button>
           <button class="btn-update" id="updateBtn" onclick="save()" data-key="btn_update" style="display:none;" disabled>更新する</button>
@@ -199,6 +217,12 @@
           select_staff: "（選択）",
           msg_saved: "保存しました", msg_updated: "更新しました",
           msg_loaded: "修正用に読み込みました", msg_same_day: "この日の記録があるので、修正として開きました",
+          tab_summary: "まとめ", tab_machine: "{n}号機",
+          st_done: "✅ {n}号機 入力済み（{staff}、{time}）", st_todo: "⚠ {n}号機 未入力",
+          st_old: "号機に分けない入力（{staff}）", st_none: "この日の記録はまだありません",
+          note_summary: "まとめは見るだけです。各号機のタブで入力した本数の合計です。入力は号機のタブで行ってください。",
+          note_machine: "{n}号機の置き場の本数を入れてください。うすい数字は、{n}号機の前回の本数です。0 本のときも 0 を入れてください。",
+          col_machines: "入力", list_old: "まとめて入力",
         },
         vi: {
           btn_back_menu: "← Về menu",
@@ -214,6 +238,12 @@
           select_staff: "(Chọn)",
           msg_saved: "Đã lưu", msg_updated: "Đã cập nhật",
           msg_loaded: "Đã mở để sửa", msg_same_day: "Ngày này đã có dữ liệu, đã mở để sửa",
+          tab_summary: "Tổng hợp", tab_machine: "Máy {n}",
+          st_done: "✅ Máy {n} đã nhập ({staff}, {time})", st_todo: "⚠ Máy {n} chưa nhập",
+          st_old: "Nhập chung, không chia theo máy ({staff})", st_none: "Ngày này chưa có dữ liệu",
+          note_summary: "Tổng hợp chỉ để xem. Là tổng số đã nhập ở các tab máy. Hãy nhập ở tab của từng máy.",
+          note_machine: "Nhập số cây ở khu vực của máy {n}. Số mờ là số lần trước của máy {n}. Nếu 0 cây thì cũng nhập 0.",
+          col_machines: "Đã nhập", list_old: "Nhập chung",
         },
       };
 
@@ -229,8 +259,10 @@
           if (dict[lang][k] !== undefined) el.textContent = dict[lang][k];
         });
         renderSizeBtns();
+        renderMachineTabs();
         renderStaff();
         renderList();
+        renderSummaryView();
       }
 
       function showToast(msg, ok = true) {
@@ -252,6 +284,8 @@
       let sizeId = null;
       let listRows = [];
       let editingId = null;
+      let machine = 0;            // 0 = まとめ（見るだけ）、1〜4 = 号機
+      const MACHINES = [1, 2, 3, 4];
 
       // 表示する列：9インチはふつう＋VN、12・14インチはふつうだけ
       function visibleColumns() {
@@ -275,6 +309,53 @@
         renderGrid();
         await loadList();
         openSameDayIfExists();
+      }
+
+      /* ── 号機のタブ（最後に選んだタブを覚えておく） ── */
+      function renderMachineTabs() {
+        const tab = (m, label, cls) =>
+          `<button class="machine-tab ${cls} ${m === machine ? "active" : ""}" onclick="selectMachine(${m})">${label}</button>`;
+        document.getElementById("machineTabs").innerHTML =
+          tab(0, t("tab_summary"), "summary") +
+          MACHINES.map((m) => tab(m, t("tab_machine").replace("{n}", m), "")).join("");
+        document.getElementById("gridNote").textContent =
+          machine === 0 ? t("note_summary") : t("note_machine").replaceAll("{n}", machine);
+      }
+
+      async function selectMachine(m) {
+        if (m === machine) return;
+        const d = document.getElementById("fCheckAt").value;
+        machine = m;
+        try { localStorage.setItem("billetCheckMachine", String(m)); } catch (e) {}
+        editingId = null;
+        renderMachineTabs();
+        renderGrid();
+        await loadList();
+        resetForm(false);
+        document.getElementById("fCheckAt").value = d;
+        onKeyChange();
+      }
+
+      // まとめ：選んだ日のまとめを入力欄（見るだけ）と、号機ごとの入力の状況に出す
+      function renderSummaryView() {
+        const status = document.getElementById("machineStatus");
+        const isSummary = machine === 0;
+        status.style.display = isSummary ? "" : "none";
+        document.getElementById("btnRow").style.display = isSummary ? "none" : "";
+        if (!isSummary || sizeId === null) return;
+        const d = document.getElementById("fCheckAt").value;
+        const r = listRows.find((x) => x.check_at === d);
+        qtyInputs().forEach((el) => {
+          const v = r ? r[el.dataset.keyCol] : null;
+          el.value = v === null || v === undefined ? "" : v;
+          el.classList.remove("empty");
+        });
+        if (!r) { status.innerHTML = `<span class="st todo">${t("st_none")}</span>`; return; }
+        if (r.old) { status.innerHTML = `<span class="st old">${t("st_old").replace("{staff}", r.old.staff_name ?? "-")}</span>`; return; }
+        const ms = r.machines || {};
+        status.innerHTML = MACHINES.map((m) => ms[m]
+          ? `<span class="st done">${t("st_done").replace("{n}", m).replace("{staff}", ms[m].staff_name ?? "-").replace("{time}", String(ms[m].saved_at ?? "").slice(11, 16))}</span>`
+          : `<span class="st todo">${t("st_todo").replace("{n}", m)}</span>`).join("");
       }
 
       /* ── 担当者（前回選んだ人を覚えておく） ── */
@@ -311,12 +392,13 @@
 
         // 入力の順番：材質ごとに横へ（Tab で右、行の最後で次の材質）
         document.getElementById("gridBody").innerHTML = MATERIALS.map((m) => {
-          const cell = (c, sep) => `<td class="${sep ? "sep" : ""}"><input class="qty empty" type="number" min="0" step="1" inputmode="numeric" data-key-col="${c.key}" oninput="onQtyInput(this)" /></td>`;
+          const cell = (c, sep) => `<td class="${sep ? "sep" : ""}"><input class="qty empty" type="number" min="0" step="1" inputmode="numeric" data-key-col="${c.key}" oninput="onQtyInput(this)" ${machine === 0 ? "readonly tabindex=\"-1\"" : ""} /></td>`;
           return `<tr><th>${m}</th>` +
             nl.map((l) => cell(normal.find((c) => c.material === m && c.length === l), false)).join("") +
             vl.map((l, i) => cell(vn.find((c) => c.material === m && c.length === l), i === 0)).join("") + `</tr>`;
         }).join("");
         setPlaceholders();
+        renderSummaryView();
         checkSave();
       }
 
@@ -329,7 +411,7 @@
 
       // 前回（いちばん新しい記録）の本数を、うすい数字で出す
       function setPlaceholders() {
-        const last = listRows.find((r) => r.id !== editingId);
+        const last = machine === 0 ? null : listRows.find((r) => r.id !== editingId);
         qtyInputs().forEach((el) => {
           const v = last ? last[el.dataset.keyCol] : null;
           el.placeholder = v === null || v === undefined ? "" : v;
@@ -339,7 +421,7 @@
       function checkSave() {
         const ok = document.getElementById("fCheckAt").value !== "" &&
           document.getElementById("fStaff").value !== "0" &&
-          sizeId !== null &&
+          sizeId !== null && machine !== 0 &&
           qtyInputs().every((el) => /^\d+$/.test(el.value));
         document.getElementById("saveBtn").disabled = !ok;
         document.getElementById("updateBtn").disabled = !ok;
@@ -347,26 +429,36 @@
 
       /* ── 記録の一覧 ── */
       async function loadList() {
-        const res = await fetch(`./php/billet_check/get_list.php?size_id=${sizeId}`);
+        const res = await fetch(`./php/billet_check/get_list.php?size_id=${sizeId}&machine=${machine}`);
         listRows = await res.json();
         renderList();
         setPlaceholders();
+        renderSummaryView();
       }
 
       function renderList() {
         if (sizeId === null) return;
         const cols = visibleColumns();
-        document.getElementById("listHead").innerHTML = `<tr><th>${t("col_date")}</th><th>${t("col_staff")}</th>` +
+        const isSummary = machine === 0;
+        document.getElementById("listHead").innerHTML = `<tr><th>${t("col_date")}</th><th>${isSummary ? t("col_machines") : t("col_staff")}</th>` +
           cols.map((c) => `<th class="num ${c.vn ? "vn" : ""}">${c.material}<br>${c.length} ${c.vn ? t("col_vn") : t("col_normal")}</th>`).join("") + `</tr>`;
         const body = document.getElementById("listBody");
         if (!listRows.length) {
           body.innerHTML = `<tr><td colspan="${cols.length + 2}" class="empty-note">${t("empty_list")}</td></tr>`;
           return;
         }
+        const selDate = document.getElementById("fCheckAt").value;
+        const who = (r) => {
+          if (!isSummary) return r.staff_name ?? "-";
+          if (r.old) return `${t("list_old")}（${r.old.staff_name ?? "-"}）`;
+          const ms = Object.keys(r.machines || {});
+          return `${ms.join("・")}（${ms.length}/${MACHINES.length}）`;
+        };
         body.innerHTML = listRows.map((r) => `
-          <tr class="selectable ${r.id === editingId ? "selected" : ""}" onclick="openRecord(${r.id}, false)">
+          <tr class="selectable ${(isSummary ? r.check_at === selDate : r.id === editingId) ? "selected" : ""}"
+              onclick="${isSummary ? `openSummaryDate('${r.check_at}')` : `openRecord(${r.id}, false)`}">
             <td>${r.check_at}</td>
-            <td>${r.staff_name ?? "-"}</td>
+            <td>${who(r)}</td>
             ${cols.map((c) => `<td class="num">${r[c.key] ?? "-"}</td>`).join("")}
           </tr>`).join("");
       }
@@ -391,15 +483,23 @@
         showToast(t(sameDay ? "msg_same_day" : "msg_loaded"));
       }
 
-      // 新規入力中に、同じ日・同じ太さの記録が既にあれば修正として開く（重複を作らない）
+      // まとめ：一覧の日をクリックしたら、その日のまとめを出す
+      function openSummaryDate(d) {
+        document.getElementById("fCheckAt").value = d;
+        renderSummaryView();
+        renderList();
+      }
+
+      // 新規入力中に、同じ日・同じ太さ・同じ号機の記録が既にあれば修正として開く（重複を作らない）
       function openSameDayIfExists() {
-        if (editingId) return;
+        if (editingId || machine === 0) return;
         const d = document.getElementById("fCheckAt").value;
         const r = listRows.find((x) => x.check_at === d);
         if (r) openRecord(r.id, true);
       }
 
       function onKeyChange() {
+        if (machine === 0) { renderSummaryView(); renderList(); return; }
         if (editingId) {
           // 修正中に日付を変えたら、その日の記録に切り替える（無ければ新規入力に戻す）
           const d = document.getElementById("fCheckAt").value;
@@ -430,6 +530,7 @@
         document.getElementById("fStaff").value = init.staff.some((s) => String(s.id) === staff) ? staff : "0";
         qtyInputs().forEach((el) => { el.value = ""; el.classList.add("empty"); });
         setPlaceholders();
+        renderSummaryView();
         renderList();
         checkSave();
         if (resetDate) openSameDayIfExists();
@@ -447,6 +548,7 @@
             staff_id: document.getElementById("fStaff").value,
             check_at: document.getElementById("fCheckAt").value,
             billet_size_id: sizeId,
+            press_machine_no: machine,
             values,
           }),
         });
@@ -465,6 +567,9 @@
         let saved = null;
         try { saved = Number(localStorage.getItem("billetCheckSize")); } catch (e) {}
         sizeId = init.sizes.some((s) => s.id === saved) ? saved : init.sizes[0].id;
+        let savedM = 0;
+        try { savedM = Number(localStorage.getItem("billetCheckMachine") || 0); } catch (e) {}
+        machine = MACHINES.includes(savedM) ? savedM : 0;
         document.getElementById("fCheckAt").value = today();
         setLang(currentLang());
         renderGrid();

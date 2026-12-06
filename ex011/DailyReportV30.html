@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Extrusion Dailyreport</title>
+		<link rel="stylesheet" href="./css/main.css" />
+		<link rel="stylesheet" href="./css/DailyReportV30.css" />
+		<!-- 2026-12-05 ex0.11 の DailyReportV30 を ex0.20 にコピー。表示だけ（保存・更新・削除はできない）。
+		     現場の自動ツール（この画面から vnsystem へ入力）が読めるように、画面の形・id・title・文字は変えていない。 -->
+		<style>
+			/* 「表示だけ」は CSS で出す（title・header の文字や要素は元のまま。拡張機能が読むため） */
+			.left__section > header::after { content: " — Chỉ xem / 表示だけ"; color: #c00; font-weight: bold; }
+			#save__button, #update__button, #add_bundle__button, #add-rack__button,
+			#add_time__button, #add_pull__button, #add_cut__button,
+			#delete-dialog-delete__button, #delete-rack-delete__button {
+				opacity: 0.35; pointer-events: none;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="top__section">
+			<div class="left__section">
+				<header>Press Dailyreport Input Page V30</header>
+				<div class="main__wrapper">
+					<div class="left__wrapper">
+						<div class="input__wrapper">
+							<div class="input-block__outer">
+								<div class="input-block__outer">
+									<div class="input__title">OrdrNo</div>
+									<input id="directive__input" class="need-clear" type="text" />
+									<select
+										id="directive_input__select"
+										class="save-data need-clear"></select>
+								</div>
+							</div>
+
+							<!-- Date -->
+							<div class="input-block__outer">
+								<div class="input__title">Date</div>
+								<input
+									id="date__input"
+									class="need-clear no-input save-data"
+									type="date" />
+							</div>
+							<!-- Die Number -->
+							<div class="input-block__outer">
+								<div class="input__title">Die</div>
+								<input id="die__input" class="need-clear" type="text" />
+								<select id="die__select" class="no-input save-data need-clear">
+									<option value="0">No select</option>
+								</select>
+								<div id="number-of-die__display" class="input__title">0</div>
+							</div>
+							<!-- Did washed -->
+							<div class="input-block__outer">
+								<div class="input__title">is Washed?</div>
+								<input id="is-washed__input" class="need-clear" type="text" />
+								<select
+									id="is-washed__select"
+									class="no-input save-data need-clear">
+									<option value="0">-</option>
+									<option value="1">No</option>
+									<option value="2">Yes</option>
+								</select>
+							</div>
+							<!-- Press type -->
+							<div class="input-block__outer">
+								<div class="input__title">Press Type</div>
+								<input
+									id="pressing-type__input"
+									class="need-clear"
+									type="text" />
+								<select
+									id="pressing-type__select"
+									class="no-input save-data need-clear">
+									<option value="0">-</option>
+									<option value="1">〇</option>
+									<option value="2">◎</option>
+									<option value="3">●</option>
+								</select>
+							</div>
+							<!-- Press machine number -->
+							<div class="input-block__outer">
+								<div class="input__title">M/N</div>
+								<input
+									id="machine-number__input"
+									class="need-clear"
+									type="text" />
+								<select
+									id="machine-number__select"
+									class="no-input save-data need-clear">
+									<option value="0">-</option>
+									<option value="1">1</option>
+									<option value="2">2</option>
+									<option value="3">3</option>
+									<option value="4">4</option>
+								</select>
+							</div>
+							<!-- Billet Lot Number -->
+							<!-- <div class="input-block__outer" style="display: none;">
+            <div class="input__title">Bundle No</div>
+            <input
+              id="billet-lot-number__input"
+              class="need-clear complete-input save-data_new"
+              type="text"
+              value="1"
+            />
+          </div> -->
+							<!-- Billet Size -->
+							<div class="input-block__outer">
+								<div class="input__title">Billet S.</div>
+								<input id="billet-size__input" class="need-clear" type="text" />
+								<select
+									id="billet-size__select"
+									class="no-input save-data need-clear">
+									<option value="0">-</option>
+									<option value="9">9</option>
+									<option value="12">12</option>
+									<option value="14">14</option>
+								</select>
+							</div>
+							<!-- Billet length -->
+							<div class="input-block__outer">
+								<div class="input__title">Billet length</div>
+								<input
+									id="billet-length__input"
+									class="need-clear"
+									type="text" />
+								<!-- <select
+              id="billet-length__select"
+              class="no-input save-data need-clear"
+            >
+              <option value="0">-</option>
+              <option value="600">600</option>
+              <option value="1200">1200</option>
+            </select> -->
+
+								<input
+									type="text"
+									list="billet-length__selects"
+									id="billet-length__select"
+									class="no-input save-data need-clear" />
+								<datalist id="billet-length__selects">
+									<option value="0">-</option>
+									<option value="600">600</option>
+									<option value="1200">1200</option>
+								</datalist>
+							</div>
+							<!-- Plan Billet Qty -->
+							<div class="input-block__outer">
+								<div class="input__title">Plan B_Qty</div>
+								<input
+									id="plan-billet-qty__input"
+									class="save-data need-clear no-input"
+									type="text" />pic.
+							</div>
+							<!-- Actual Billet Qty -->
+							<div class="input-block__outer">
+								<div class="input__title">Actu.B_Qty</div>
+								<input
+									id="actual-billet-qty__input"
+									class="save-data need-clear no-input"
+									type="text" />pic.
+							</div>
+							<!-- press stop cause -->
+							<!-- <div style="display: none;" class="input-block__outer">
+            <div class="input__title">Stop cause</div>
+            <input id="stop-cause__input" class="need-clear" type="text" />
+            <select
+              id="stop-cause__select"
+              class="save-data_new need-clear complete-input"
+            >
+              <option value="0">-</option>
+              <option value="1" selected>100</option>
+            </select>
+          </div> -->
+							<!-- press work time -->
+							<div class="input-block__outer">
+								<div class="input__title">Press Tm</div>
+								<input
+									id="press-start__input"
+									class="save-data need-clear no-input"
+									type="text" />
+								-
+								<input
+									id="press-finish__input"
+									class="save-data need-clear no-input"
+									type="text" />
+							</div>
+							<!-- Actual Ram Speed -->
+							<div class="input-block__outer">
+								<div class="input__title">Ram Spd</div>
+								<input
+									id="actual-ram-speed__input"
+									class="save-data need-clear no-input"
+									type="text" />mm/s
+							</div>
+							<!-- Actual Die Temp -->
+							<div class="input-block__outer">
+								<div class="input__title">A.Die Temp.</div>
+								<input
+									id="actual-die-temp__input"
+									class="save-data need-clear no-input"
+									type="text" />&#8451;
+							</div>
+							<!-- Name -->
+							<div class="input-block__outer">
+								<div class="input__title">Name</div>
+								<input id="name__input" class="need-clear" type="text" />
+								<select id="name__select" class="save-data need-clear no-input">
+									<option value="0">-</option>
+								</select>
+							</div>
+							<!-- Press Directive -->
+							<div class="input-block__outer">
+								<div class="input__title">Directive</div>
+								<input
+									id="press-directive__input"
+									class="need-clear"
+									type="text" />
+								<select
+									id="press-directive__select"
+									class="save-data need-clear no-input">
+									<option value="0">-</option>
+								</select>
+							</div>
+							<!-- File Select -->
+							<div class="input-block__outer">
+								<div class="input__title">File</div>
+								<form id="file-upload__form">
+									<input type="file" name="file_01" id="file-upload__input" />
+									<label id="file_name" for="file-upload__input">no file</label>
+								</form>
+
+								<input
+									id="press-direction_file"
+									class="need-clear"
+									type="file" />
+								<select id="press-direction-date__select" class="need-clear">
+									<option value="0">-</option>
+								</select>
+								<button id="preview__button" disabled>Preview</button>
+							</div>
+							<!-- end -->
+							<!-- <div class="input-block__outer">
+            <div class="input__title">KL phế phẩm cắt</div>
+            <input style="width: 70px" id="scrap_weight__input" class="need-clear no-input save-data" type="text"/>
+          </div> -->
+							<div class="input-block__outer">
+								<div class="input__title">SP dài</div>
+								<input
+									style="width: 70px"
+									id="first_actual_length"
+									class="need-clear no-input save-data"
+									type="text" />
+							</div>
+							<div class="input-block__outer">
+								<div class="input__title">TL kéo</div>
+								<input
+									style="width: 70px"
+									id="stretch-ratio__input"
+									class="need-clear no-input save-data"
+									type="text" />
+							</div>
+							<div class="input-block__outer">
+								<div class="input__title">Ghi chú đặc biệt</div>
+								<input
+									style="width: 250px; text-align: left"
+									id="special_note"
+									class="need-clear save-data"
+									type="text" />
+							</div>
+						</div>
+						<div class="table__wrapper">
+							<!-- Container Temperture -->
+							<table id="container-temperature__table">
+								<thead>
+									<tr>
+										<th></th>
+										<th>StemSide</th>
+										<th>DieSide</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<th>Upside</th>
+										<td>
+											<input
+												id="container_upside_stemside"
+												class="save-data need-clear no-input"
+												type="text" />
+										</td>
+										<td>
+											<input
+												id="container_upside_dieside"
+												class="save-data need-clear no-input"
+												type="text" />
+										</td>
+									</tr>
+									<tr>
+										<th>Downside</th>
+										<td>
+											<input
+												id="container_downside_stemside"
+												class="save-data need-clear no-input"
+												type="text" />
+										</td>
+										<td>
+											<input
+												id="container_downside_dieside"
+												class="save-data need-clear no-input"
+												type="text" />
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							<!-- ラム速等テーブル -->
+							<table id="ram-values__table">
+								<thead>
+									<tr>
+										<th></th>
+										<th colspan="3">1000/400mm</th>
+										<th colspan="3">200mm</th>
+									</tr>
+									<tr>
+										<th></th>
+										<th>spd</th>
+										<th>press</th>
+										<th>temp</th>
+										<th>spd</th>
+										<th>press</th>
+										<th>temp</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<th>No.1</th>
+										<td>
+											<input
+												type="text"
+												id="no1_1000_ram_speed"
+												class="save-data need-clear no-input ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no1_1000_ram_pressure"
+												class="save-data need-clear no-input ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no1_1000_work_temperature"
+												class="save-data need-clear no-input work_temperature" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no1_0200_ram_speed"
+												class="save-data need-clear no-input ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no1_0200_ram_pressure"
+												class="save-data need-clear no-input ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no1_0200_work_temperature"
+												class="save-data need-clear no-input work_temperature" />
+										</td>
+									</tr>
+									<tr>
+										<th>No.2</th>
+										<td>
+											<input
+												type="text"
+												id="no2_1000_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no2_1000_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no2_1000_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no2_0200_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no2_0200_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no2_0200_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+									</tr>
+									<tr>
+										<th>No.3</th>
+										<td>
+											<input
+												type="text"
+												id="no3_1000_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no3_1000_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no3_1000_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no3_0200_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no3_0200_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no3_0200_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+									</tr>
+									<tr>
+										<th>No.4</th>
+										<td>
+											<input
+												type="text"
+												id="no4_1000_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no4_1000_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no4_1000_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no4_0200_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no4_0200_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no4_0200_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+									</tr>
+									<tr>
+										<th>No.5</th>
+										<td>
+											<input
+												type="text"
+												id="no5_1000_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no5_1000_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no5_1000_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no5_0200_ram_speed"
+												class="save-data need-clear ram_speed" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no5_0200_ram_pressure"
+												class="save-data need-clear ram_pressure" />
+										</td>
+										<td>
+											<input
+												type="text"
+												id="no5_0200_work_temperature"
+												class="save-data need-clear work_temperature" />
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+					<div class="mid__wrapper">
+						<table id="bundle__table">
+							<thead>
+								<tr>
+									<td></td>
+									<td colspan="6" id="ttb">Bundle No</td>
+								</tr>
+								<tr>
+									<td>id</td>
+									<!-- <td>Stt</td> -->
+									<td>Bundle</td>
+									<td>Qty</td>
+									<td>Lot</td>
+									<td>Mfg</td>
+									<td>Insp</td>
+									<td>Note</td>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+						<table id="add_bundle__table">
+							<thead>
+								<tr>
+									<td>Bundle</td>
+									<td>Qty</td>
+									<td>Lot</td>
+									<td>Mfg</td>
+									<td>Insp</td>
+									<td>Note</td>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><input id="bundle_no" class="no-input" /></td>
+									<td><input id="quantity" class="no-input" /></td>
+									<td><input id="lot_no" class="no-input" /></td>
+									<td>
+										<select id="mfg">
+											<option value="1">Dubai</option>
+											<option value="2">VN</option>
+										</select>
+									</td>
+									<td>
+										<select id="insp">
+											<option value="1">OK</option>
+											<option value="2">NG</option>
+										</select>
+									</td>
+									<td colspan="3">
+										<input id="note_billet" />
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<button id="add_bundle__button" disabled>Save</button>
+						<!-- <table id="error__table">
+          <thead>
+            <tr>
+              <td></td>
+              <td colspan="4">Error record</td>
+            </tr>
+            <tr>
+              <td>id</td>
+              <td>Code</td>
+              <td>Start</td>
+              <td>End</td>
+              <td>Note</td>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+        <table id="add_error__table">
+          <thead>
+            <tr>
+              <td>Code</td>
+              <td>Start</td>
+              <td>End</td>
+              <td>Note</td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <select id="err_code" class="no-input">
+                </select>
+              </td>
+              <td><input id="err_start" class="no-input"/></td>
+              <td><input id="err_end" class="no-input"/></td>
+              <td><input id="err_note"/></td>
+            </tr>
+          </tbody>
+        </table>
+        <button id="add_error__button" disabled>Save</button> -->
+					</div>
+					<div class="right__wrapper">
+						<table id="rack__table">
+							<thead>
+								<tr>
+									<td></td>
+									<td colspan="3" id="tt1">Rack</td>
+								</tr>
+								<tr>
+									<td>id</td>
+									<td>Order</td>
+									<td>Rack</td>
+									<td>Qty</td>
+								</tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+						<div class="input-block__outer">
+							<div class="input__title">Rack</div>
+							<input
+								id="racknumber__input"
+								class="need-clear no-input"
+								type="text" />
+							<div class="input__title">Qty</div>
+							<input
+								id="rackqty__input"
+								class="need-clear no-input"
+								type="text" />
+							<button id="add-rack__button" disabled>Save</button>
+						</div>
+						<table id="work-length__table">
+							<thead>
+								<tr>
+									<th></th>
+									<th colspan="2" id="tt2">Profile</th>
+								</tr>
+								<tr>
+									<th></th>
+									<th>len</th>
+									<th>qty</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th>No.1</th>
+									<td>
+										<input
+											type="text"
+											class="no-input save-data need-clear work-information" />
+									</td>
+									<td>
+										<input
+											type="text"
+											class="no-input save-data need-clear work-information" />
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<!-- <button id="add_row__button">Add Row</button> -->
+						<div class="input-block__outer wl">
+							<input id="length_exd" class="need-clear" type="text" />
+							<input id="quantity_cut" class="need-clear" type="text" />
+							<button id="add_row__button">Add Row</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="button__wrapper">
+					<button id="save__button" disabled>Save</button>
+					<button id="update__button" disabled>Update</button>
+					<button id="test__button">TEST</button>
+					<div class="input-block__outer">
+						<div class="input__title">Prs</div>
+						<select id="press-machine-filter">
+							<option value=""></option>
+							<option value="1">1</option>
+							<option value="2">2</option>
+							<option value="3">3</option>
+						</select>
+					</div>
+					<div class="input-block__outer">
+						<div class="input__title">P Type</div>
+						<select id="press-type-filter">
+							<option value=""></option>
+							<option value="1">〇</option>
+							<option value="2">◎</option>
+							<option value="3">●</option>
+						</select>
+					</div>
+					<div class="input-block__outer">
+						<div class="input__title">Die</div>
+						<input id="die-number-fileter" class="need-clear" type="text" />
+					</div>
+					<div class="input-block__outer">
+						<div class="input__title">Term</div>
+						<input id="start-term" class="need-clear" type="date" />-
+						<input id="end-term" class="need-clear" type="date" />
+					</div>
+					<button id="download_data">Download</button>
+				</div>
+				<div class="summary__wrapper">
+					<table id="summary__table">
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Date</th>
+								<th>Prs</th>
+								<th>Die</th>
+								<th>Die_id</th>
+								<th>O/S</th>
+								<th>Typ</th>
+								<th>Typ_id</th>
+								<th>isWshd</th>
+								<th>isWshd_id</th>
+								<th>BiletBandl</th>
+								<th>B/S</th>
+								<th>B/L</th>
+								<th>PQty</th>
+								<th>AQty</th>
+								<th>StopCu</th>
+								<th>Start</th>
+								<th>Stop</th>
+								<th>RamSpd</th>
+								<th>DieTmp</th>
+								<th>P/D/S</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</div>
+			</div>
+			<div class="right__section">
+				<header id="total_time">Processing Time</header>
+				<div class="time__wrapper">
+					<table id="time__table">
+						<thead>
+							<tr>
+								<td></td>
+								<td colspan="5" id="tg_dun">Extrusion time</td>
+							</tr>
+							<tr>
+								<td>id</td>
+								<td>Code</td>
+								<td>Start</td>
+								<td>End</td>
+								<td>Note</td>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+					<table id="add_time__table">
+						<thead>
+							<tr>
+								<td>Code</td>
+								<td>Start</td>
+								<td>End</td>
+								<td>Note</td>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+									<select id="Code" class="no-input">
+										<option value="0">NO</option>
+										<option value="700" style="display: none">700</option>
+										<option value="200">
+											200 - Đo độ nhám, dấu khuôn + vận hành tự động
+										</option>
+										<option value="300" style="display: none">
+											300 - Tháo lắp khuôn + thiết lập chạy tự động
+										</option>
+										<option value="100">100 - Tập thể dục + họp đầu giờ</option>
+										<option value="101">101 - Dọn dẹp vệ sinh</option>
+										<option value="102">102 - Bảo trì tất cả thiết bị</option>
+										<option value="103">
+											103 - Hệ thống làm mát không hoạt động (lưu lượng và áp
+											suất không đủ)
+										</option>
+										<option value="104">
+											104 - Hệ thống điện nhà máy xảy ra sự cố (cúp điện, cháy
+											nổ tủ điện,…)
+										</option>
+										<option value="105">105 - Nghỉ giữa ca làm việc</option>
+										<option value="106">106 - Không có kế hoạch đùn</option>
+										<option value="301">301 - Chờ khuôn đủ nhiệt</option>
+										<option value="399">399 - Bảo trì</option>
+										<option value="400">400 - Sai loại vật liệu</option>
+										<option value="401">401 - Kẹt billet</option>
+										<option value="499">499 - Bảo trì</option>
+										<option value="500">
+											500 - Thay mới, điều chỉnh bàn chải
+										</option>
+										<option value="501">501 - Kẹt billet ở máy chà</option>
+										<option value="502">
+											502 - Motor quá tải (không hoạt động)
+										</option>
+										<option value="599">599 - Bảo trì</option>
+										<option value="600">600 - Pusher bị lỗi</option>
+										<option value="601">
+											601 - Tiếp điểm gia nhiệt bị lỗi
+										</option>
+										<option value="602">602 - Băng tải lỗi</option>
+										<option value="603">
+											603 - Nhôm dính, không đẩy billet được
+										</option>
+										<option value="604">
+											604 - Gắp billet đã gia nhiệt (không đùn)
+										</option>
+										<option value="605">605 - Thay nước làm mát</option>
+										<option value="606">
+											606 - Mất tín hiệu nước làm mát (0 l/min)
+										</option>
+										<option value="607">607 - Thay máng</option>
+										<option value="608">608 - Lỗi tiếp điểm đo nhiệt độ</option>
+										<option value="699">699 - Bảo trì</option>
+
+										<option value="701">701 - Kẹt ram ở trong container</option>
+										<option value="702">
+											702 - Dính nhôm dummy, container
+										</option>
+										<option value="703">703 - Thay thế dummy block</option>
+										<option value="704">704 - Thay thế stem, container</option>
+										<option value="705">705 - Thay wax</option>
+										<option value="706">
+											706 - Rớt discard dưới thang máy
+										</option>
+										<option value="707">
+											707 - Discard không rơi (xử lý manual)
+										</option>
+										<option value="708">
+											708 - Billet không vào container (lệch tâm)
+										</option>
+										<option value="709">
+											709 - Lỗi vị trí cảm biến (main shear, die clamp, billet
+											loader, billet inserter)
+										</option>
+										<option value="710">
+											710 - Main-shear cắt discard bị dính
+										</option>
+										<option value="711">
+											711 - Nhầm điều kiện cắt nB1, 1Bn
+										</option>
+										<option value="712">712 - Chờ gia nhiệt dummy</option>
+										<option value="713">
+											713 - Lỗi inserter không hoạt động
+										</option>
+										<option value="714">
+											714 - Billet không vào container
+										</option>
+										<option value="715">715 - Chờ gia nhiệt container</option>
+										<option value="716">716 - Thay con lăn</option>
+										<option value="717">
+											717 - Áp suất tiến container bất thường
+										</option>
+										<option value="799">799 - Bảo trì</option>
+										<option value="800">
+											800 - Puller không kẹp được sản phẩm
+										</option>
+										<option value="801">
+											801 - Puller không về được đúng vị trí
+										</option>
+										<option value="802">
+											802 - Sản phẩm cuốn vào lưỡi cưa
+										</option>
+										<option value="803">803 - Puller va chạm nhau</option>
+										<option value="899">899 - Bảo trì</option>
+										<option value="900">
+											900 - Không khởi động được hệ thống quạt làm mát
+										</option>
+										<option value="901">
+											901 - Bàn run out bị hư hỏng (rơi con lăn, xích tải,…)
+										</option>
+										<option value="902">
+											902 - Sản phẩm bị cuốn vào băng tải
+										</option>
+										<option value="903">903 - Motor băng tải bị hư hỏng</option>
+										<option value="904">904 - Hàng nhiều, chờ cắt</option>
+										<option value="905">
+											905 - Kẹt Spacer vào tay gắp máy gắp hàng
+										</option>
+										<option value="910">910 - Thay lưỡi cưa máy cắt</option>
+										<option value="999">999 - Bảo trì</option>
+									</select>
+								</td>
+								<td>
+									<input
+										id="time_start"
+										class="time_input no-input"
+										type="text" />
+								</td>
+								<td>
+									<input
+										id="time_end"
+										class="time_input no-input"
+										type="text" />
+								</td>
+								<td>
+									<input id="time_note" type="text" />
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<button id="add_time__button" disabled>Save</button>
+				</div>
+				<div class="pull__wrapper">
+					<table id="pull__table">
+						<thead>
+							<tr>
+								<td></td>
+								<td colspan="6" id="tg_pull">Stretching time</td>
+							</tr>
+							<tr>
+								<td>id</td>
+								<td>Date</td>
+								<td>No.</td>
+								<td style="text-align: center">→</td>
+								<td>No.</td>
+								<td>Start</td>
+								<td>End</td>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+					<table id="add_pull__table">
+						<thead>
+							<tr>
+								<td>Date</td>
+								<td>No.</td>
+								<td>No.</td>
+								<td>Start</td>
+								<td>End</td>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+									<input
+										id="pull_date"
+										class="no-input date_input"
+										type="date" />
+								</td>
+								<td><input id="pull_no1" class="no-input" type="text" /></td>
+								<td><input id="pull_no2" class="no-input" type="text" /></td>
+								<td>
+									<input
+										id="pull_start"
+										class="time_input no-input"
+										type="text" />
+								</td>
+								<td>
+									<input
+										id="pull_end"
+										class="time_input no-input"
+										type="text" />
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<button id="add_pull__button" disabled>Save</button>
+				</div>
+				<div class="cut__wrapper">
+					<table id="cut__table">
+						<thead>
+							<tr>
+								<td></td>
+								<td colspan="6" id="tg_cut">Cutting time</td>
+							</tr>
+							<tr>
+								<td>id</td>
+								<td>Date</td>
+								<td>No.</td>
+								<td style="text-align: center">→</td>
+								<td>No.</td>
+								<td>Start</td>
+								<td>End</td>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+					<table id="add_cut__table">
+						<thead>
+							<tr>
+								<td>Date</td>
+								<td>No.</td>
+								<td>No.</td>
+								<td>Start</td>
+								<td>End</td>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+									<input
+										id="cut_date"
+										class="no-input date_input"
+										type="date" />
+								</td>
+								<td><input id="cut_no1" class="no-input" type="text" /></td>
+								<td><input id="cut_no2" class="no-input" type="text" /></td>
+								<td>
+									<input
+										id="cut_start"
+										class="time_input no-input"
+										type="text" />
+								</td>
+								<td>
+									<input id="cut_end" class="time_input no-input" type="text" />
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<button id="add_cut__button" disabled>Save</button>
+				</div>
+			</div>
+		</div>
+		<div>
+			<header>Summary Time</header>
+			<div class="bottom__section">
+				<div class="summary_time__wrapper">
+					<table id="summary_time__table">
+						<thead>
+							<tr>
+								<th></th>
+								<th></th>
+								<th>Start</th>
+								<th>
+									<input id="start-term-ex" class="need-clear" type="date" />
+								</th>
+							</tr>
+							<tr>
+								<th></th>
+								<th></th>
+								<th>End</th>
+								<th>
+									<input id="end-term-ex" class="need-clear" type="date" />
+								</th>
+							</tr>
+							<tr>
+								<td></td>
+								<td></td>
+								<td colspan="8">Extrusion Time Summary Table</td>
+								<td><button id="download_time__button">Download</button></td>
+							</tr>
+							<tr>
+								<th>ID</th>
+								<th>PRESS ID</th>
+								<th>Date</th>
+								<th>Die</th>
+								<th>Die_id</th>
+								<th>Product</th>
+								<th>Product_id</th>
+								<th>Typ</th>
+								<th>Typ_id</th>
+								<th>Code</th>
+								<th>Start</th>
+								<th>End</th>
+								<th>Time</th>
+								<th>Note</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+					<table id="summary_pull__table">
+						<thead>
+							<tr>
+								<th></th>
+								<th></th>
+								<th>Start</th>
+								<th>
+									<input id="start-term-pull" class="need-clear" type="date" />
+								</th>
+							</tr>
+							<tr>
+								<th></th>
+								<th></th>
+								<th>End</th>
+								<th>
+									<input id="end-term-pull" class="need-clear" type="date" />
+								</th>
+							</tr>
+							<tr>
+								<td></td>
+								<td></td>
+								<td colspan="6">Stretch Time Summary Table</td>
+								<td colspan="2">
+									<button id="download_pull__button">Download</button>
+								</td>
+							</tr>
+							<tr>
+								<th>ID</th>
+								<th>PRESS ID</th>
+								<th>Date</th>
+								<th>Die</th>
+								<th>Die_id</th>
+								<th>Product</th>
+								<th>Product_id</th>
+								<th>From</th>
+								<th>To</th>
+								<th>Start</th>
+								<th>End</th>
+								<th>Time</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+					<table id="summary_cut__table">
+						<thead>
+							<tr>
+								<th></th>
+								<th></th>
+								<th>Start</th>
+								<th>
+									<input id="start-term-cut" class="need-clear" type="date" />
+								</th>
+							</tr>
+							<tr>
+								<th></th>
+								<th></th>
+								<th>End</th>
+								<th>
+									<input id="end-term-cut" class="need-clear" type="date" />
+								</th>
+							</tr>
+							<tr>
+								<td></td>
+								<td></td>
+								<td colspan="6">Cut Time Summary Table</td>
+								<td colspan="2">
+									<button id="download_cut__button">Download</button>
+								</td>
+							</tr>
+							<tr>
+								<th>ID</th>
+								<th>PRESS ID</th>
+								<th>Date</th>
+								<th>Die</th>
+								<th>Die_id</th>
+								<th>Product</th>
+								<th>Product_id</th>
+								<th>From</th>
+								<th>To</th>
+								<th>Start</th>
+								<th>End</th>
+								<th>Time</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- 削除確認ダイアログ -->
+		<dialog class="dialog__wrapper" id="delete__dialog">
+			Do you Delete?
+			<button id="delete-dialog-cancel__button">Cancel</button>
+			<button id="delete-dialog-delete__button">Delete</button>
+		</dialog>
+		<!-- rack delete dialog -->
+		<dialog class="dialog__wrapper" id="delete-rack__dialog">
+			Do you Delete?
+			<button id="delete-rack-cancel__button">Cancel</button>
+			<button id="delete-rack-delete__button">Delete</button>
+		</dialog>
+
+		<script src="./lib/jquery.min.js"></script>
+		<script>
+			// 表示だけ：保存・更新・削除・アップロードの通信は送らない（PHP もコピーしていない）。
+			// 例外を投げて、その操作の続き（入力欄のクリアなど）も止める。
+			$.ajaxPrefilter(function (options) {
+				if (/\/(Ins|Add|Update|update|Del|FileUpload)[A-Za-z0-9]*\.php/.test(options.url || "")) {
+					alert("Màn hình này chỉ để xem. Hãy nhập ở ex0.20.\nこの画面は表示だけです。入力は ex0.20 の画面でしてください。");
+					throw new Error("view only: " + options.url);
+				}
+			});
+		</script>
+		<script src="./scr/DailyReportV30.js"></script>
+	</body>
+</html>

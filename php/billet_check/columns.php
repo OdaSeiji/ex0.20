@@ -21,3 +21,47 @@ const BILLET_COLUMNS = [
     "6N01A_6000_vn" => ["A6N01A2286000_vn", "6N01A", 6000, true],
 ];
 const SIZE_ID_9INCH = 1;
+
+// 号機ごとの置き場（2026-11-30 現場の要望。4号機の分も作っておく）
+const BILLET_MACHINES = [1, 2, 3, 4];
+
+// その日・その太さの在庫（まとめ）を返す（2026-11-30）
+//   号機の行（press_machine_no 1〜4）があれば、その合計。無ければ、号機に分けない昔の行（NULL。重なっていれば新しいほう）。
+//   戻り値：null（記録なし）または
+//     ["check_at", "values" => [key => 本数|null], "machines" => [号機 => ["staff_name", "saved_at"]], "old" => ["staff_name"]|null]
+function billetStockForDate($pdo, $sizeId, $checkAt) {
+    $st = $pdo->prepare("
+        SELECT c.*, s.staff_name
+        FROM t_checkbillet c
+        LEFT JOIN m_staff s ON s.id = c.staff_id
+        WHERE c.billet_size_id = :size_id AND c.check_at = :check_at
+        ORDER BY c.id DESC
+    ");
+    $st->execute([":size_id" => (int)$sizeId, ":check_at" => $checkAt]);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$rows) return null;
+    $machineRows = array_values(array_filter($rows, fn($r) => $r["press_machine_no"] !== null));
+    $values = [];
+    $machines = [];
+    $old = null;
+    if ($machineRows) {
+        foreach (BILLET_COLUMNS as $key => [$col]) {
+            $sum = null;
+            foreach ($machineRows as $r) {
+                if ($r[$col] !== null) $sum = ($sum ?? 0) + (int)$r[$col];
+            }
+            $values[$key] = $sum;
+        }
+        foreach ($machineRows as $r) {
+            $machines[(int)$r["press_machine_no"]] = ["staff_name" => $r["staff_name"], "saved_at" => $r["create_at"]];
+        }
+        ksort($machines);
+    } else {
+        $r = $rows[0];
+        foreach (BILLET_COLUMNS as $key => [$col]) {
+            $values[$key] = $r[$col] === null ? null : (int)$r[$col];
+        }
+        $old = ["staff_name" => $r["staff_name"]];
+    }
+    return ["check_at" => $checkAt, "values" => $values, "machines" => $machines, "old" => $old];
+}

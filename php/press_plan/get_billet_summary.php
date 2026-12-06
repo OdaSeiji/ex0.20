@@ -33,17 +33,22 @@ foreach ($sizes as $sz) {
     }
 }
 
-// 在庫：太さごとの最後の記録
-$st = $pdo->prepare("SELECT * FROM t_checkbillet WHERE billet_size_id = :id ORDER BY check_at DESC, id DESC LIMIT 1");
+// 在庫：太さごとの最後の調査日のまとめ（号機の行があれば合計。2026-11-30）
+$st = $pdo->prepare("SELECT MAX(check_at) FROM t_checkbillet WHERE billet_size_id = :id");
 foreach ($sizes as $sz) {
     $st->execute([":id" => $sz["id"]]);
-    $c = $st->fetch();
+    $d = $st->fetchColumn();
+    if (!$d) continue;
+    $c = billetStockForDate($pdo, $sz["id"], $d);
     if (!$c) continue;
-    foreach (BILLET_COLUMNS as [$col, $material, $length, $vn]) {
+    $entered = $c["machines"] ? count($c["machines"]) : null;   // 号機ごとに入れた日だけ、入力済みの号機の数
+    foreach (BILLET_COLUMNS as $key => [$col, $material, $length, $vn]) {
         $k = "{$sz['billet_size']}|{$material}|{$length}";
         if ($vn || !isset($rows[$k])) continue;
-        $rows[$k]["stock"] = $c[$col] === null ? null : (int)$c[$col];
-        $rows[$k]["stock_at"] = $c["check_at"];
+        $rows[$k]["stock"] = $c["values"][$key];
+        $rows[$k]["stock_at"] = $d;
+        $rows[$k]["stock_machines"] = $entered;
+        $rows[$k]["stock_machines_all"] = count(BILLET_MACHINES);
     }
 }
 
