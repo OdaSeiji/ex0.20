@@ -728,6 +728,60 @@ body .staff-results{border-radius:2px;box-shadow:none}
 #pp-cycle .pp-metrics>div:not(.pp-share-track):not(.pp-share-legend){background:transparent}
 #pp-cycle .pp-metrics>div.pp-share-legend{display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:transparent;padding:0}
 </style>
+<style>
+/* Web Extrusion standard palette: industrial blue, neutral surfaces, semantic status. */
+:root{
+ --ex-blue:#1565c0;--ex-header:#e5edf7;--ex-white:#ffffff;--ex-bg:#f3f5f7;
+ --ex-text:#26384a;--ex-muted:#64748b;--ex-line:#dce3eb;
+ --ex-ok:#24734a;--ex-warn:#a16207;--ex-error:#b42318;
+ --ex-required:#fff3cd;--ex-required-line:#e5b653;
+ --ex-invalid:#fff0ef;--ex-invalid-line:#d98b83;
+ --ex-auto:#eaf3ff;--ex-selected:#dce9f7;
+ --ex-run:#a4d6b2;--ex-stop:#f2d6a5;
+}
+body{background:var(--ex-bg);color:var(--ex-text)}
+h1{border-left-color:var(--ex-blue)}
+.card,.table-wrap{background:var(--ex-white);border-color:var(--ex-line);box-shadow:none}
+.card-header{background:var(--ex-header);color:var(--ex-blue);border-bottom-color:var(--ex-line)}
+.header-total,.card-header-total .header-total{color:var(--ex-blue)}
+th,.history-card #summary__table th,.history-card #summary__table th:first-child{background:var(--ex-header);color:#294861;border-bottom-color:var(--ex-line)}
+.toolbar{background:var(--ex-bg);border-color:var(--ex-line)}
+.btn-add,.lang-buttons button.active{background:var(--ex-blue);color:var(--ex-white)}
+.lang-buttons button,.file-label,.btn-date-nav{border-color:var(--ex-blue);color:var(--ex-blue)}
+.btn-date-nav{background:var(--ex-white)}
+.btn-date-nav:hover,.file-label:hover{background:var(--ex-header)}
+.lang-buttons .btn-back,.btn-back,.btn-test{background:#546575;border-color:#546575;color:var(--ex-white)}
+.btn-save,.btn-csv{background:var(--ex-ok);color:var(--ex-white)}
+.btn-update{background:var(--ex-warn);color:var(--ex-white)}
+.btn-cancel-edit{background:#64748b;color:var(--ex-white)}
+.edit-mode-badge{background:var(--ex-required);border-color:var(--ex-required-line);color:var(--ex-warn)}
+body .field-empty,#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-empty{
+ background-color:var(--ex-required)!important;border-color:var(--ex-required-line)!important
+}
+body .field-invalid,#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-invalid{
+ background-color:var(--ex-invalid)!important;border-color:var(--ex-invalid-line)!important
+}
+#press-directive__select.directive-none{background-color:var(--ex-error)!important;border-color:var(--ex-error)!important;color:var(--ex-white)}
+body .auto-filled:not(.field-empty):not(.field-invalid){background-color:var(--ex-auto)}
+body :is(input[type="text"],input[type="date"],input[type="number"],select,textarea):focus{border-color:var(--ex-blue);outline-color:var(--ex-blue)}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input,select):focus{border-color:var(--ex-blue);outline-color:var(--ex-blue)}
+.history-card #summary__table tr.selected-record,.history-card #summary__table tr.selected-record td:first-child,.history-card #summary__table tr.selected-record:hover{background:var(--ex-selected)}
+.history-card #summary__table tr.selected-record td{box-shadow:none}
+.save-status.ok,.input-validation[data-level=ok]{color:var(--ex-ok)}
+.save-status.err,.input-validation[data-level=error],#report-entry-layout .range-feedback[data-level=error]{color:var(--ex-error)}
+.input-validation[data-level=warn],#report-entry-layout .range-feedback{color:var(--ex-warn)}
+.input-validation[data-level=idle]{color:var(--ex-muted)}
+#pp-cycle{color:var(--ex-text)}
+#pp-cycle[data-state="ok"] .pp-status{color:var(--ex-ok)}
+#pp-cycle[data-state="ok"][data-trend="slower"] #pp-diff{color:var(--ex-warn)}
+#pp-cycle[data-state="ok"][data-trend="faster"] :is(#pp-diff,#pp-now){color:var(--ex-ok)}
+#pp-cycle[data-state="bad"] :is(#pp-diff,#pp-now,.pp-status,#pp-reason-label){color:var(--ex-error)}
+#pp-cycle[data-state="bad"] #pp-reason{border-color:var(--ex-invalid-line)}
+#pp-cycle[data-explained="yes"] #pp-reason{border-color:#73aa87}
+#pp-cycle .pp-share-track,#pp-cycle .pp-yellow{background:var(--ex-stop)}
+#pp-cycle #pp-share-fill,#pp-cycle .pp-green{background:var(--ex-run)}
+#pp-cycle .pp-share-legend{color:var(--ex-muted)}
+</style>
 <script src="./js/press_productivity.js?v=20261206-16"></script>
 </head>
 <body>
