@@ -2205,8 +2205,8 @@
     function applyPlcSession(row) {
       const startHm = (row.start_time ?? "").split(" ")[1] ?? "";
       const endHm   = (row.end_time ?? "").split(" ")[1] ?? "";
-      document.getElementById("press-start__input").value  = startHm;
-      document.getElementById("press-finish__input").value = endHm;
+      // document.getElementById("press-start__input").value  = startHm;
+      // document.getElementById("press-finish__input").value = endHm;
       document.getElementById("container_upside_dieside").value    = row.tempdieup ?? "";
       document.getElementById("container_downside_dieside").value  = row.tempdiedown ?? "";
       document.getElementById("container_upside_stemside").value   = row.tempstemup ?? "";
