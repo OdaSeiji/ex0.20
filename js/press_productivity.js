@@ -21,7 +21,7 @@ function ppRender(){
  const set=(id,x)=>document.getElementById(id).textContent=x;
  set('pp-cycle-label',ppTr('ビレット1本当たりの押出時間（分）','Thời gian đùn 1 Billet (phút)'));set('pp-prev-label',ppTr('前回','Lần trước'));set('pp-now-label',ppTr('今回','Lần này'));set('pp-diff-label',ppTr('差','Chênh lệch'));set('pp-reason-label',ppTr('押出時間が長くなった理由（必須）','Lý do đùn lâu hơn (bắt buộc)'));
  reason.placeholder=ppTr('停止時間の記録を確認した上で理由を入力','Kiểm tra mã dừng còn thiếu trước khi nhập lý do');
- set('pp-prev','—');set('pp-now','—');set('pp-diff','—');set('pp-ref','');wrap.hidden=true;box.dataset.state='idle';box.dataset.trend='equal';msg.textContent='';
+ set('pp-prev','—');set('pp-now','—');set('pp-diff','—');set('pp-ref','');wrap.hidden=true;box.dataset.state='idle';box.dataset.trend='equal';box.dataset.explained='no';msg.textContent='';
  const retry=document.getElementById('pp-retry');retry.hidden=true;retry.textContent=ppTr('再取得','Thử lại');
  if(!hasDirective){msg.textContent=ppTr('指示書を選択してください','Chọn phiếu đùn hợp lệ');return false;}
  if(![p.dies_id,p.press_machine_no,p.billet_size,p.billet_length,p.pressing_type_id].every(x=>Number(x)>0)||!p.press_date_at||!Number.isFinite(a)||!Number.isFinite(b)||b<=a||!Number.isInteger(n)||n<1||n>50){msg.textContent=ppTr('押出時間・ビレット数を入力してください','Nhập đủ thời gian và số Billet');return false;}
@@ -30,7 +30,7 @@ function ppRender(){
  if(setup!==1||b-a-stop<=0){msg.textContent=ppTr('コード300と正味時間を確認してください','Cần đúng một Code 300 và thời gian đùn liên tục > 0');return false;}
  const net=b-a-stop,cycle=net/n/60;set('pp-now',cycle.toFixed(2));
  set('pp-ref',ppTr('正味押出時間：','Thời gian đùn liên tục: ')+(net/3600).toFixed(2)+ppTr(' 時間',' tiếng'));
- const qtyNote=Number(p.plan_billet_quantities)!==n?ppTr(' 計画数と実績数が異なります。',' KH và TT Billet khác nhau. Kiểm tra lại.'):'';
+ const qtyNote=Number(p.plan_billet_quantities)!==n?ppTr('\n計画数と実績数が異なります。','\nBillet KH và TT khác nhau. Kiểm tra lại.'):'';
  ppSetReference({...p,press_start_at:new Date(a*1000).toISOString().slice(11,19)});
  if(ppState==='loading'){msg.textContent=ppTr('前回実績を取得中…','Đang lấy lịch sử…');return false;}
  if(ppState==='error'){msg.textContent=ppTr('前回実績の取得に失敗しました','Không lấy được lịch sử. Thử lại.');retry.hidden=false;box.dataset.state='bad';return false;}
@@ -41,9 +41,13 @@ function ppRender(){
  set('pp-prev',old.toFixed(2));
  set('pp-diff',comparison>0?ppTr(pct+'% 長い','Lâu hơn '+pct+'%'):comparison<0?ppTr(pct+'% 短い','Nhanh hơn '+pct+'%'):ppTr('同じ 0.0%','Bằng nhau 0,0%'));
  box.dataset.trend=comparison>0?'slower':comparison<0?'faster':'equal';
+ const reasonGiven=!!reason.value.trim();
  box.dataset.state=slow?'bad':'ok';wrap.hidden=!slow;
+ box.dataset.explained=slow&&reasonGiven?'yes':'no';
  msg.textContent=(slow?ppTr('前回比+5%超。停止時間の漏れを確認し、理由を入力してください。','Tăng trên 5%. Kiểm tra thời gian dừng; nếu đã đủ, nhập lý do.'):(diff< -20?ppTr('サイクルが大幅に短縮。時刻・数量を確認してください。','Thời gian đùn 1 Billet giảm trên 20%. Kiểm tra thời gian và số Billet.'):ppTr('前回比+5%以内','OK — Trong giới hạn +5%')))+qtyNote;
- return !slow||!!reason.value.trim();
+ if(ppRef.legacy_warning)msg.textContent+=ppTr('\n前回の停止記録は旧基準です。','\nLịch sử: mã dừng theo dữ liệu cũ, cần đối chiếu.');
+ if(slow&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
+ return !slow||reasonGiven;
 }
 function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);document.getElementById('pp-reason').value=m?m[1]:'';if(m)el.value=el.value.slice(0,m.index);}
 function ppInit(){document.getElementById('pp-retry').addEventListener('click',()=>{ppKey='';checkAllRequiredFields();});new MutationObserver(()=>checkAllRequiredFields()).observe(document.querySelector('#time__table tbody'),{childList:true,subtree:true});document.getElementById('pp-reason').addEventListener('input',checkAllRequiredFields);}

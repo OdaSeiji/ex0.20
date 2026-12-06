@@ -495,7 +495,38 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
  .toolbar #edit-mode__badge[style*="none"]{display:inline-flex!important;visibility:hidden;pointer-events:none}
 }
 </style>
-<script src="./js/press_productivity.js?v=20261206-06"></script>
+<style>
+/* Two-row production header on wide cards; reflow rather than clip on narrow screens. */
+#report-entry-layout .basic-card{container-type:inline-size}
+#report-entry-layout .entry-primary>div{grid-template-columns:minmax(125px,1.15fr) minmax(108px,1fr) 30px minmax(96px,1fr) minmax(44px,.45fr) minmax(100px,1.1fr);gap:3px!important}
+#report-entry-layout .entry-process>div{grid-template-columns:repeat(3,minmax(36px,.75fr)) minmax(46px,.9fr) repeat(2,minmax(44px,.85fr)) minmax(105px,2.15fr) minmax(45px,.9fr) minmax(59px,1.05fr) minmax(53px,1fr) minmax(43px,.85fr);gap:3px!important}
+#report-entry-layout :is(.entry-primary,.entry-process) label{font-size:10.5px;line-height:14px;white-space:nowrap}
+#report-entry-layout :is(.entry-primary,.entry-process) input,#report-entry-layout :is(.entry-primary,.entry-process) select{font-size:11px;height:24px;min-height:24px;padding:1px 3px}
+#report-entry-layout .compact-date .btn-date-nav{width:18px}
+#report-entry-layout .compact-plc button{padding:2px 3px!important}
+#report-entry-layout .compact-ctsx .inline-pair{gap:2px}
+#report-entry-layout .compact-ctsx .btn{padding:2px 4px}
+#report-entry-layout .compact-time .inline-pair{gap:2px}
+#report-entry-layout .compact-time .inline-pair input{min-width:0}
+#report-entry-layout .compact-time .inline-pair span{font-size:10px}
+#report-entry-layout .compact-die #die__input{font-size:11px!important}
+#pp-cycle #pp-ref{font-size:12px;line-height:17px;min-height:17px}
+#pp-cycle .pp-status{height:61px;min-height:61px;line-height:16px;overflow:auto}
+#pp-cycle #pp-cycle-msg{font-size:12px;line-height:16px;white-space:pre-line;overflow-wrap:anywhere}
+#pp-cycle #pp-reason-label{font-size:12px;line-height:16px}
+#pp-cycle #pp-reason{font-size:12px;line-height:16px}
+#pp-cycle[data-explained=yes] #pp-reason{border-color:#73aa87}
+@container (max-width:690px){
+ #report-entry-layout .entry-process>div{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #report-entry-layout .compact-time{grid-column:span 2}
+}
+@container (max-width:555px){
+ #report-entry-layout .entry-primary>div{grid-template-columns:minmax(120px,1fr) minmax(105px,1fr) 30px}
+ #report-entry-layout .compact-ctsx{grid-column:span 1}
+ #report-entry-layout .entry-process>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+<script src="./js/press_productivity.js?v=20261206-07"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -513,9 +544,9 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
       <div class="card-header" data-key="card_press_report">押出日報</div>
       <div class="card-body">
         <div class="form-grid">
-          <div class="form-group full entry-row entry-date-die">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:172px; flex-shrink:0;">
+          <div class="form-group full entry-row entry-primary">
+            <div>
+              <div class="form-group compact-date" style="width:172px; flex-shrink:0;">
                 <label data-key="lbl_date">日付</label>
                 <div style="display:flex; gap:3px;">
                   <button type="button" class="btn-date-nav" onclick="shiftDate(-1)" title="前日">◀</button>
@@ -523,7 +554,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <button type="button" class="btn-date-nav" onclick="shiftDate(1)" title="翌日">▶</button>
                 </div>
               </div>
-              <div class="form-group dropdown-anchor" id="die__group" style="width:150px; flex-shrink:0;">
+              <div class="form-group compact-die dropdown-anchor" id="die__group" style="width:150px; flex-shrink:0;">
                 <label data-key="lbl_die">金型番号</label>
                 <input type="text" id="die__input" autocomplete="off" oninput="searchDies()" onfocus="searchDies()" onkeydown="onDieKeydown(event)" style="font-family:'Roboto Mono',monospace; font-size:15px;" />
                 <select id="die__select" style="display:none;"><option value="0">-</option></select>
@@ -533,19 +564,15 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   </table>
                 </div>
               </div>
-              <div class="form-group" style="width:40px; flex-shrink:0;">
+              <div class="form-group compact-plc" style="width:40px; flex-shrink:0;">
                 <label>&nbsp;</label>
                 <button type="button" id="plcLogBtn" class="btn btn-add" title="稼働ログを表示" onclick="openPlcSessionModal()" disabled style="padding:5px 8px; width:100%;">🍓</button>
               </div>
-              <div class="form-group" id="press-directive__group" style="flex:1;">
+              <div class="form-group compact-phi" id="press-directive__group" style="flex:1;">
                 <label data-key="lbl_press_directive">押出指示書</label>
                 <select id="press-directive__select" onchange="onDirectiveChange()"><option value="0">-</option></select>
               </div>
-            </div>
-          </div>
-          <div class="form-group full entry-row entry-directive">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:75px; flex-shrink:0;">
+              <div class="form-group compact-type" style="width:75px; flex-shrink:0;">
                 <label data-key="lbl_press_type">プレス種別</label>
                 <select id="pressing-type__select">
                   <option value="0">-</option>
@@ -554,7 +581,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <option value="3">●</option>
                 </select>
               </div>
-              <div class="form-group" id="directive__group" style="flex:1;">
+              <div class="form-group compact-ctsx" id="directive__group" style="flex:1;">
                 <label data-key="lbl_directive">生産指示書</label>
                 <div class="inline-pair">
                   <input type="text" id="directive__input" readonly style="flex:1; cursor:pointer;" onclick="openDirectiveModal()" />
@@ -562,7 +589,11 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                 </div>
                 <select id="directive_input__select" style="display:none;"><option value="0">-</option></select>
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+            </div>
+          </div>
+          <div class="form-group full entry-row entry-process">
+            <div>
+              <div class="form-group compact-wash" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_washed">洗浄済み</label>
                 <select id="is-washed__select">
                   <option value="0">-</option>
@@ -570,7 +601,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <option value="2" data-key="opt_yes">Yes</option>
                 </select>
               </div>
-              <div class="form-group" style="width:80px; flex-shrink:0;">
+              <div class="form-group compact-size" style="width:80px; flex-shrink:0;">
                 <label data-key="lbl_billet_size">ビレットサイズ</label>
                 <select id="billet-size__select">
                   <option value="0">-</option>
@@ -579,7 +610,7 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <option value="14">14</option>
                 </select>
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+              <div class="form-group compact-machine" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_machine">設備番号</label>
                 <select id="machine-number__select">
                   <option value="0">-</option>
@@ -589,27 +620,23 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <option value="4">4</option>
                 </select>
               </div>
-            </div>
-          </div>
-          <div class="form-group full entry-row entry-billet-time">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:90px; flex-shrink:0;">
-                <label data-key="lbl_billet_length">ビレット長さ</label>
+              <div class="form-group compact-length" style="width:90px; flex-shrink:0;">
+                <label title="mm" data-key="lbl_billet_length">ビレット長さ</label>
                 <input type="text" list="billet-length__selects" id="billet-length__select" class="num-input" />
                 <datalist id="billet-length__selects">
                   <option value="600">600</option>
                   <option value="1200">1200</option>
                 </datalist>
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+              <div class="form-group compact-plan" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_plan_qty">計画ビレット数</label>
                 <input type="text" id="plan-billet-qty__input" class="num-input" />
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+              <div class="form-group compact-actual" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_actual_qty">実績ビレット数</label>
                 <input type="text" id="actual-billet-qty__input" class="num-input" />
               </div>
-              <div class="form-group" style="width:210px; flex-shrink:0;">
+              <div class="form-group compact-time" style="width:210px; flex-shrink:0;">
                 <label data-key="lbl_press_time">プレス時間（開始 - 終了）</label>
                 <div class="inline-pair">
                   <input type="text" id="press-start__input" maxlength="5" onblur="formatTimeField(this)" />
@@ -617,24 +644,20 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
                   <input type="text" id="press-finish__input" maxlength="5" onblur="formatTimeField(this)" />
                 </div>
               </div>
-            </div>
-          </div>
-          <div class="form-group full entry-row entry-condition">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:100px; flex-shrink:0;">
-                <label data-key="lbl_ram_speed">ラム速度 (mm/s)</label>
+              <div class="form-group compact-speed" style="width:100px; flex-shrink:0;">
+                <label title="mm/s" data-key="lbl_ram_speed">ラム速度 (mm/s)</label>
                 <input type="text" id="actual-ram-speed__input" />
               </div>
-              <div class="form-group" style="width:145px; flex-shrink:0;">
-                <label data-key="lbl_die_temp">金型実温 (℃)</label>
+              <div class="form-group compact-temp" style="width:145px; flex-shrink:0;">
+                <label title="°C" data-key="lbl_die_temp">金型実温 (℃)</label>
                 <input type="text" id="actual-die-temp__input" />
               </div>
-              <div class="form-group" style="width:100px; flex-shrink:0;">
-                <label data-key="lbl_actual_length">実測長さ (SP dài)</label>
+              <div class="form-group compact-work" style="width:100px; flex-shrink:0;">
+                <label title="mm" data-key="lbl_actual_length">実測長さ (SP dài)</label>
                 <input type="text" id="first_actual_length" class="num-input" />
               </div>
-              <div class="form-group" style="width:100px; flex-shrink:0;">
-                <label data-key="lbl_stretch_ratio">ストレッチ</label>
+              <div class="form-group compact-stretch" style="width:100px; flex-shrink:0;">
+                <label title="%" data-key="lbl_stretch_ratio">ストレッチ</label>
                 <input type="text" id="stretch-ratio__input" class="num-input" onblur="formatStretchRatio(this)" />
               </div>
             </div>
@@ -1099,15 +1122,15 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         dieOption: (dieName, machine) => `${dieName}（${machine}号機）`,
         lbl_delivery_month: "（納期基準）",
         lbl_filter_by_pn: "品番で絞り込む", lbl_no_pn: "（品番が分からないため、納期の月で表示）",
-        lbl_washed: "洗浄済み", opt_no: "No", opt_yes: "Yes",
-        lbl_press_type: "プレス種別", lbl_machine: "設備番号",
-        lbl_billet_size: "ビレットサイズ", lbl_billet_length: "ビレット長さ",
-        lbl_plan_qty: "計画ビレット数", lbl_actual_qty: "実績ビレット数",
-        lbl_press_time: "プレス時間（開始 - 終了）",
-        lbl_ram_speed: "ラム速度 (mm/s)", lbl_die_temp: "金型実温 (℃)",
+        lbl_washed: "洗浄", opt_no: "No", opt_yes: "Yes",
+        lbl_press_type: "プレス種別", lbl_machine: "設備",
+        lbl_billet_size: "B/S", lbl_billet_length: "B/L",
+        lbl_plan_qty: "計画数", lbl_actual_qty: "実績数",
+        lbl_press_time: "押出時間",
+        lbl_ram_speed: "速度", lbl_die_temp: "金型温度",
         lbl_name: "担当者", lbl_press_directive: "押出指示書", directive_none: "指示書なし",
         lbl_sub_staff: "副担当者", card_sub_staff: "副担当者", lbl_sub_staff_total: "人数", opt_add_sub_staff: "＋ 追加", col_staff_name: "名前", empty_sub_staff: "登録データなし",
-        lbl_actual_length: "実測長さ (SP dài)", lbl_stretch_ratio: "ストレッチ",
+        lbl_actual_length: "実測長", lbl_stretch_ratio: "矯正率",
         lbl_special_note: "特記事項", lbl_file: "ファイル", btn_preview: "プレビュー",
         btn_choose_file: "File", modal_preview_title: "🖼 図面プレビュー",
         preview_unsupported: "この形式はプレビューできません。「開く」から確認してください。",
@@ -1179,15 +1202,15 @@ h1{font-size:20px;line-height:30px;margin-bottom:4px}
         dieOption: (dieName, machine) => `${dieName}（Máy ${machine}）`,
         lbl_delivery_month: "（theo ngày giao）",
         lbl_filter_by_pn: "Lọc theo mã SP", lbl_no_pn: "(Không xác định được mã SP, hiển thị theo tháng giao)",
-        lbl_washed: "Đã ngâm", opt_no: "No", opt_yes: "Yes",
-        lbl_press_type: "Kiểu đùn", lbl_machine: "Số máy",
-        lbl_billet_size: "Size billet", lbl_billet_length: "Chiều dài Billet",
-        lbl_plan_qty: "Billet kế hoạch", lbl_actual_qty: "Billet thực tế",
-        lbl_press_time: "Thời gian đùn",
-        lbl_ram_speed: "Tốc độ (mm/s)", lbl_die_temp: "NĐ khuôn TT (℃)",
+        lbl_washed: "Ngâm", opt_no: "No", opt_yes: "Yes",
+        lbl_press_type: "Kiểu đùn", lbl_machine: "Máy",
+        lbl_billet_size: "B/S", lbl_billet_length: "B/L",
+        lbl_plan_qty: "KH Billet", lbl_actual_qty: "TT Billet",
+        lbl_press_time: "TG đùn",
+        lbl_ram_speed: "Tốc độ", lbl_die_temp: "NĐ khuôn",
         lbl_name: "Người phụ trách", lbl_press_directive: "Phiếu đùn", directive_none: "Không có phiếu",
         lbl_sub_staff: "Phụ trách phụ", card_sub_staff: "Phụ trách phụ", lbl_sub_staff_total: "Số người", opt_add_sub_staff: "＋ Thêm", col_staff_name: "Tên", empty_sub_staff: "Chưa có dữ liệu",
-        lbl_actual_length: "Dài thực tế", lbl_stretch_ratio: "Tỉ lệ kéo",
+        lbl_actual_length: "Dài TT", lbl_stretch_ratio: "Kéo (%)",
         lbl_special_note: "Ghi chú", lbl_file: "Tệp đính kèm", btn_preview: "Xem trước",
         btn_choose_file: "File", modal_preview_title: "🖼 Xem trước bản vẽ",
         preview_unsupported: "Không thể xem trước định dạng này. Vui lòng nhấn “Mở” để kiểm tra.",
