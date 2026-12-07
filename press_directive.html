@@ -1416,8 +1416,10 @@ async function choosePlan(p){if(queueBusy||saving)return;queueBusy=true;try{
  activePlan=p;currentExisting=false;const existing=historyRows.find(x=>String(x.id)===String(p.directive_id));
  if(existing){currentExisting=true;selectedHistoryId=existing.id;loadIntoForm(existing);document.getElementById('fPlanDate').value=p.plan_date;renderHistory();}
  else if(p.directive_id){showToast(queueText('Phiếu đã có; dùng nút In bên phải','作成済み。右の印刷ボタンを使用'),false);applyPlan(p);}
- else {const candidates=historyRows.filter(x=>String(x.press_machine)===String(p.press_machine)&&String(x.pressing_type_id)===String(p.pressing_type_id)&&dieProducts.some(v=>String(v.variant_id)===String(x.die_production_number_variant_id)&&String(v.production_number_id)===String(p.production_number_id))&&String(x.plan_date_at).slice(0,10)<String(p.plan_date));
- const previous=candidates.find(x=>actualRows.some(a=>String(a.press_directive_id)===String(x.id)&&a.total_ng!=null))||candidates[0];
+ else {const candidates=historyRows.filter(x=>dieProducts.some(v=>String(v.variant_id)===String(x.die_production_number_variant_id)&&String(v.production_number_id)===String(p.production_number_id))&&String(x.plan_date_at).slice(0,10)<String(p.plan_date));
+ // Prefer equivalent press/type; other press/type can be used as a reference template.
+ const rank=x=>(String(x.press_machine)===String(p.press_machine)?4:0)+(String(x.pressing_type_id)===String(p.pressing_type_id)?2:0)+(actualRows.some(a=>String(a.press_directive_id)===String(x.id)&&a.total_ng!=null)?1:0);
+ const previous=candidates.slice().sort((a,b)=>rank(b)-rank(a))[0];
  if(previous){selectedHistoryId=previous.id;loadIntoForm(previous);editingId=null;originalPlanDate=null;document.getElementById('editBadge').style.display='none';}
  applyPlan(p);}
  setPlanLocks();renderQueue();checkAllComplete();recalcWorkLength();
@@ -1441,12 +1443,14 @@ function renderSpeedKpi(){
  const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType')),date=val('fPlanDate').slice(2);
  const rows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.production_number)===String(selectedVariant.production_number)&&String(r.press_machine_no)===val('fMachine')&&type&&String(r.pressing_type)===String(type.pressing_type)&&String(r.prs_d)<date&&r.productivity!=null&&Number.parseFloat(String(r.productivity).replace(/,/g,''))>0):[];
  const latest=rows[0];add(vi?'Ton/h lần trước:':'前回実績 ton/h:',latest?String(latest.productivity):'—');if(latest){add(vi?'Ngày:':'日付:',latest.prs_d);add('OK:',latest.per??'—');}
+ const template=historyRows.find(r=>String(r.id)===String(selectedHistoryId));
+ if(!currentExisting&&template&&String(template.plan_date_at).slice(0,10)<val('fPlanDate')){const diff=[];if(String(template.press_machine)!==val('fMachine'))diff.push('No.'+template.press_machine+' → No.'+val('fMachine'));if(String(template.pressing_type_id)!==val('fPressingType'))diff.push(queueText('Khác loại đùn','種別相違'));if(diff.length){add(queueText('Tham khảo, kiểm tra điều kiện:','参考・条件確認:'),diff.join(' / '));el.dataset.state='reference';}}
  const ram=Number(val('fRamSpeed'));
  const base=historyRows.find(r=>String(r.id)!==String(currentExisting?editingId:null)&&String(r.die_production_number_variant_id)===String(selectedVariant.variant_id)&&String(r.press_machine)===val('fMachine')&&String(r.billet_size)===val('fBilletSize')&&String(r.pressing_type_id)===val('fPressingType')&&String(r.plan_date_at||'').slice(0,10)<val('fPlanDate')&&Number(r.ram_speed)>0);
  const key=base?String(base.id)+':'+val('fPlanDate')+':'+String(activePlan?.id??''):'';
  if(key!==ramBaseKey){reason.value='';ramBaseKey=key;}
  if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=ram-old;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+(delta/old*100).toFixed(1)+'%');
- if(!currentExisting&&val('fPressingType')==='3'){if(delta>=.1-1e-8){ramEl.classList.add('ram-up');el.dataset.state='up';reason.value='';}else if(delta<=1e-8){ramNeedsReason=true;reasonRow.style.visibility='visible';ramEl.classList.add(delta< -1e-8?'ram-review':'ram-hold');el.dataset.state='review';}else{reason.value='';}}}
+ if(!currentExisting&&val('fPressingType')==='3'&&el.dataset.state!=='reference'){if(delta>=.1-1e-8){ramEl.classList.add('ram-up');el.dataset.state='up';reason.value='';}else if(delta<=1e-8){ramNeedsReason=true;reasonRow.style.visibility='visible';ramEl.classList.add(delta< -1e-8?'ram-review':'ram-hold');el.dataset.state='review';}else{reason.value='';}}}
  el.title=queueText('Ton/h thực tế từ Quality Summary; Ram so với chỉ thị trước, không phải dự báo.','実績 ton/h と前回指示速度の比較。');
 }
 function checkAllComplete() {
