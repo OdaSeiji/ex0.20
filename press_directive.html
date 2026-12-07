@@ -1434,32 +1434,48 @@ async function choosePlan(p){if(queueBusy||saving)return;queueBusy=true;try{
  }catch(e){showToast(queueText('Không tải được phiếu','取得失敗'),false);}finally{queueBusy=false;checkAllComplete();}}
 const ramLabels={'01':['Rủi ro chất lượng','品質リスク'],'02':['Giới hạn thiết bị','設備能力の限界'],'03':['Duy trì điều kiện','現行条件の維持']};
 function stripRamReason(note){return String(note??'').replace(/^\[RAM-0[123]\][^\r\n]*(?:\r?\n|$)/gm,'').trim();}
-function noteForSave(){const note=document.getElementById('fNote').value;if(currentExisting)return note;const code=document.getElementById('ramReason').value;const plain=stripRamReason(note);return ramNeedsReason&&ramLabels[code]?('[RAM-'+code+'] '+ramLabels[code][0]+(plain?'\n'+plain:'')):plain;}
+function ramWasEdited(){if(!currentExisting)return true;const row=historyRows.find(r=>String(r.id)===String(editingId));return !!row&&Number(document.getElementById('fRamSpeed').value)!==Number(row.ram_speed);}
+function noteForSave(){const note=document.getElementById('fNote').value;if(currentExisting&&!ramWasEdited())return note;const code=document.getElementById('ramReason').value;const plain=stripRamReason(note);return ramNeedsReason&&ramLabels[code]?('[RAM-'+code+'] '+ramLabels[code][0]+(plain?'\n'+plain:'')):plain;}
 function stepRam(direction){const el=document.getElementById('fRamSpeed');const value=Number(el.value);if(!el.value.trim()||!Number.isFinite(value))return;const next=Math.round((value+direction*.1)*1000)/1000;if(next>0&&next<50){el.value=String(next);checkAllComplete();}}
 document.getElementById('fRamSpeed').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();stepRam(e.key==='ArrowUp'?1:-1);}});
 document.getElementById('ramReason').addEventListener('change',checkAllComplete);
+function normalizedPressDate(value){const m=String(value??'').trim().match(/^(\d{4}|\d{2})-(\d{1,2})-(\d{1,2})(?:$|[ T])/);if(!m)return '';return (m[1].length===2?'20'+m[1]:m[1])+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');}
+function priorProductivity(history,actual,criteria){
+ const date=normalizedPressDate(criteria.date);if(!date)return null;
+ const linked=new Map(history.map(h=>[String(h.id),h]));
+ const groups=new Map(),seen=new Set();
+ for(const row of actual){const day=normalizedPressDate(row.prs_d);if(!day||day>=date||seen.has(String(row.id)))continue;seen.add(String(row.id));
+ const h=linked.get(String(row.press_directive_id));
+ if(h&&normalizedPressDate(h.plan_date_at)>=date)continue;
+ const match=String(row.production_number)===String(criteria.product)||(h&&(String(h.die_production_number_variant_id)===String(criteria.variant)||String(h.variant_production_number)===String(criteria.product)));
+ if(!match)continue;
+ const weight=Number(row.productivity_weight_kg),sec=Number(row.productivity_net_seconds);
+ if(!(weight>0&&sec>0&&Number.isFinite(weight)&&Number.isFinite(sec)))continue;
+ const key=h?'d'+h.id:'p'+row.id;
+ let g=groups.get(key);if(!g){g={date:day,machine:String(h?.press_machine??row.press_machine_no??''),typeId:h?.pressing_type_id??null,type:row.pressing_type,weight:0,sec:0,work:0,good:0,qualityComplete:true};groups.set(key,g);}
+ if(day>g.date)g.date=day;g.weight+=weight;g.sec+=sec;
+ const q=Number(row.work_quantity),ng=Number(row.total_ng);if(row.total_ng!=null&&row.total_ng!==''&&q>0&&Number.isFinite(ng)){g.work+=q;g.good+=q-ng+(Number(row.code_401)||0);}else g.qualityComplete=false;
+ }
+ const result=[...groups.values()].map(g=>({...g,ton:g.weight/1000/(g.sec/3600),ok:g.qualityComplete&&g.work>0?(g.good/g.work*100).toFixed(0)+'%':'—',sameMachine:g.machine===String(criteria.machine),sameType:g.typeId!=null?String(g.typeId)===String(criteria.typeId):String(g.type)===String(criteria.type)}));
+ result.sort((a,b)=>b.date.localeCompare(a.date));return result.find(x=>x.sameMachine&&x.sameType)||result[0]||null;
+}
 function renderSpeedKpi(){
  const el=document.getElementById('speedKpi'),vi=currentLang()==='vi',ramEl=document.getElementById('fRamSpeed'),reason=document.getElementById('ramReason'),reasonRow=document.getElementById('ramReasonRow');
  const val=id=>document.getElementById(id).value;
  document.getElementById('ramReasonLabel').textContent=queueText('Lý do không tăng Ram','増速しない理由');
- document.getElementById('ramReasonHint').textContent=queueText('Không bắt buộc tăng tốc','増速は必須ではありません');
+ document.getElementById('ramReasonHint').textContent=queueText('Chọn lý do nếu cần; không khóa lưu','理由は任意・保存可能');
  reason.options[0].textContent=queueText('Chọn lý do','理由を選択');for(const opt of Array.from(reason.options).slice(1))opt.textContent=ramLabels[opt.value][vi?0:1];
  document.getElementById('savePrintBtn').textContent=queueText('Lưu & In','保存・印刷');
  el.textContent='';el.dataset.state='';el.title='';ramEl.classList.remove('ram-review','ram-hold','ram-up');ramNeedsReason=false;reasonRow.style.visibility='hidden';
  if(!selectedDie||!selectedVariant)return;
  const add=(label,value)=>{const x=document.createElement('span');x.textContent=label+' ';const b=document.createElement('strong');b.textContent=value;x.append(b);el.append(x);};
- const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType')),date=val('fPlanDate').slice(2);
- const priorRows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.prs_d)<date&&r.productivity!=null&&Number.parseFloat(String(r.productivity).replace(/,/g,''))>0):[];
- const sameProduct=r=>String(r.production_number)===String(selectedVariant.production_number)||historyRows.some(h=>String(h.id)===String(r.press_directive_id)&&String(h.die_production_number_variant_id)===String(selectedVariant.variant_id));
- const sameMachine=r=>String(r.press_machine_no)===val('fMachine');
- const sameType=r=>!!type&&String(r.pressing_type)===String(type.pressing_type);
- const comparable=priorRows.filter(sameProduct);
- const latest=comparable.find(r=>sameMachine(r)&&sameType(r))||comparable[0];
+ const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType'));
+ const latest=priorProductivity(historyRows,String(actualDieId)===String(selectedDie.id)?actualRows:[],{date:val('fPlanDate'),product:selectedVariant.production_number,variant:selectedVariant.variant_id,machine:val('fMachine'),typeId:val('fPressingType'),type:type?.pressing_type});
  const kpi=document.createElement('span');kpi.className='prior-productivity';
  const label=document.createElement('span');label.className='prior-productivity-label';label.textContent=queueText('TON/H LẦN TRƯỚC','前回実績 TON/H');
- const value=document.createElement('strong');value.textContent=latest?Number.parseFloat(String(latest.productivity).replace(/,/g,'')).toFixed(2):'—';
+ const value=document.createElement('strong');value.textContent=latest?latest.ton.toFixed(2):'—';
  const unit=document.createElement('small');unit.textContent='ton/h';kpi.append(label,value,unit);el.append(kpi);
- if(latest){const source=document.createElement('span');source.className='prior-productivity-source';const other=!sameMachine(latest)||!sameType(latest);source.textContent=latest.prs_d+' · No.'+(latest.press_machine_no??'—')+(other?' · '+queueText('Tham khảo','参考'):'');source.title=queueText('Ngày và máy của lần đùn thực tế','実績の押出日・号機')+' / '+(latest.pressing_type??'—');el.append(source);add('OK:',latest.per??'—');}
+ if(latest){const source=document.createElement('span');source.className='prior-productivity-source';const other=!latest.sameMachine||!latest.sameType;source.textContent=latest.date+' · No.'+(latest.machine||'—')+(other?' · '+queueText('Tham khảo','参考'):'');source.title=queueText('Ngày và máy của lần đùn thực tế','実績の押出日・号機')+' / '+(latest.type??'—');el.append(source);add('OK:',latest.ok);}
  const template=historyRows.find(r=>String(r.id)===String(selectedHistoryId));
  if(!currentExisting&&template&&String(template.plan_date_at).slice(0,10)<val('fPlanDate')){const diff=[];if(String(template.press_machine)!==val('fMachine'))diff.push('No.'+template.press_machine+' → No.'+val('fMachine'));if(String(template.pressing_type_id)!==val('fPressingType'))diff.push(queueText('Khác loại đùn','種別相違'));if(diff.length){add(queueText('Tham khảo, kiểm tra điều kiện:','参考・条件確認:'),diff.join(' / '));el.dataset.state='reference';}}
  const ram=Number(val('fRamSpeed'));
@@ -1467,7 +1483,7 @@ function renderSpeedKpi(){
  const key=base?String(base.id)+':'+val('fPlanDate')+':'+String(activePlan?.id??''):'';
  if(key!==ramBaseKey){reason.value='';ramBaseKey=key;}
  if(base&&ram>0&&ram<50){const old=Number(base.ram_speed),delta=ram-old;add('Ram:',old+' → '+ram+' mm/s');add(vi?'Thay đổi:':'変化:',(delta>0?'+':'')+(delta/old*100).toFixed(1)+'%');
- if(!currentExisting&&val('fPressingType')==='3'&&el.dataset.state!=='reference'){if(delta>=.1-1e-8){ramEl.classList.add('ram-up');el.dataset.state='up';reason.value='';}else if(delta<=1e-8){ramNeedsReason=true;reasonRow.style.visibility='visible';ramEl.classList.add(delta< -1e-8?'ram-review':'ram-hold');el.dataset.state='review';}else{reason.value='';}}}
+ if(ramWasEdited()&&val('fPressingType')==='3'&&el.dataset.state!=='reference'){if(delta>=.1-1e-8){ramEl.classList.add('ram-up');el.dataset.state='up';reason.value='';}else if(delta<=1e-8){ramNeedsReason=true;reasonRow.style.visibility='visible';ramEl.classList.add(delta< -1e-8?'ram-review':'ram-hold');el.dataset.state='review';}else{reason.value='';}}}
  el.title=queueText('Ton/h thực tế từ Quality Summary; Ram so với chỉ thị trước, không phải dự báo.','実績 ton/h と前回指示速度の比較。');
 }
 function checkAllComplete() {
