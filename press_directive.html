@@ -701,7 +701,15 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 #speedKpi[data-state="up"] span:last-child strong{color:#166534}
 @media(max-width:700px){#speedKpi{gap:3px 10px}#speedKpi span{white-space:normal}}
 
-#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1025px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}#speedKpi,#speedKpi:empty{height:36px;min-height:36px;max-height:36px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;box-sizing:border-box}#speedKpi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ram-reason-row{display:flex;align-items:center;height:32px;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}.ram-reason-row select{height:26px;min-width:180px;border:1px solid #CBD4DF;border-radius:3px}.ram-reason-row label{font-weight:bold;color:#263547}.ram-reason-row span{color:#65758a}.ram-input-wrap{display:flex;min-width:0;width:100%;align-items:stretch}.ram-input-wrap input{flex:1;min-width:0;width:0!important}.ram-steppers{display:flex;flex-direction:column;width:23px;flex:none;height:28px}.ram-steppers button{padding:0;height:14px;line-height:12px;font-size:9px;border:1px solid #CBD4DF;background:#F4F6F8;color:#1A478F;cursor:pointer}.ram-steppers button:hover{background:#E7EFFB}#formCard .changed-value{background:#EAF1FC!important}#formCard #fRamSpeed.ram-hold{background:#FFF4D6!important;color:#925400;border-color:#D6B35B}#formCard #fRamSpeed.ram-review{background:#FFF0F0!important;color:#B42318;border-color:#C62828}#formCard #fRamSpeed.ram-up{background:#EAF5EC!important;color:#167044;border-color:#70A881}</style>
+#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1025px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}#speedKpi,#speedKpi:empty{height:36px;min-height:36px;max-height:36px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;box-sizing:border-box}#speedKpi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ram-reason-row{display:flex;align-items:center;height:32px;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}.ram-reason-row select{height:26px;min-width:180px;border:1px solid #CBD4DF;border-radius:3px}.ram-reason-row label{font-weight:bold;color:#263547}.ram-reason-row span{color:#65758a}.ram-input-wrap{display:flex;min-width:0;width:100%;align-items:stretch}.ram-input-wrap input{flex:1;min-width:0;width:0!important}.ram-steppers{display:flex;flex-direction:column;width:23px;flex:none;height:28px}.ram-steppers button{padding:0;height:14px;line-height:12px;font-size:9px;border:1px solid #CBD4DF;background:#F4F6F8;color:#1A478F;cursor:pointer}.ram-steppers button:hover{background:#E7EFFB}#formCard .changed-value{background:#EAF1FC!important}#formCard #fRamSpeed.ram-hold{background:#FFF4D6!important;color:#925400;border-color:#D6B35B}#formCard #fRamSpeed.ram-review{background:#FFF0F0!important;color:#B42318;border-color:#C62828}#formCard #fRamSpeed.ram-up{background:#EAF5EC!important;color:#167044;border-color:#70A881}
+#speedKpi,#speedKpi:empty{height:44px;min-height:44px;max-height:44px;gap:10px;padding:4px 8px}
+#speedKpi .prior-productivity{display:inline-flex;flex:none;align-items:center;gap:7px;max-width:none;height:34px;padding:0 10px;background:#1A478F;color:#fff;border-radius:3px;box-sizing:border-box;white-space:nowrap;overflow:hidden}
+#speedKpi .prior-productivity-label{font-size:10px;font-weight:700;letter-spacing:.15px;color:#fff}
+#speedKpi .prior-productivity strong{color:#fff!important;font-size:23px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#speedKpi .prior-productivity small{font-size:10px;color:#fff}
+#speedKpi .prior-productivity-source{font-size:11px;color:#526378;flex:none}
+#historyCard td.history-productivity{font-weight:700;color:#1A478F;background:#EAF2FA;font-variant-numeric:tabular-nums}
+</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -1441,8 +1449,17 @@ function renderSpeedKpi(){
  if(!selectedDie||!selectedVariant)return;
  const add=(label,value)=>{const x=document.createElement('span');x.textContent=label+' ';const b=document.createElement('strong');b.textContent=value;x.append(b);el.append(x);};
  const type=masters.pressingTypes.find(t=>String(t.id)===val('fPressingType')),date=val('fPlanDate').slice(2);
- const rows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.production_number)===String(selectedVariant.production_number)&&String(r.press_machine_no)===val('fMachine')&&type&&String(r.pressing_type)===String(type.pressing_type)&&String(r.prs_d)<date&&r.productivity!=null&&Number.parseFloat(String(r.productivity).replace(/,/g,''))>0):[];
- const latest=rows[0];add(vi?'Ton/h lần trước:':'前回実績 ton/h:',latest?String(latest.productivity):'—');if(latest){add(vi?'Ngày:':'日付:',latest.prs_d);add('OK:',latest.per??'—');}
+ const priorRows=String(actualDieId)===String(selectedDie.id)?actualRows.filter(r=>String(r.prs_d)<date&&r.productivity!=null&&Number.parseFloat(String(r.productivity).replace(/,/g,''))>0):[];
+ const sameProduct=r=>String(r.production_number)===String(selectedVariant.production_number)||historyRows.some(h=>String(h.id)===String(r.press_directive_id)&&String(h.die_production_number_variant_id)===String(selectedVariant.variant_id));
+ const sameMachine=r=>String(r.press_machine_no)===val('fMachine');
+ const sameType=r=>!!type&&String(r.pressing_type)===String(type.pressing_type);
+ const comparable=priorRows.filter(sameProduct);
+ const latest=comparable.find(r=>sameMachine(r)&&sameType(r))||comparable[0];
+ const kpi=document.createElement('span');kpi.className='prior-productivity';
+ const label=document.createElement('span');label.className='prior-productivity-label';label.textContent=queueText('TON/H LẦN TRƯỚC','前回実績 TON/H');
+ const value=document.createElement('strong');value.textContent=latest?Number.parseFloat(String(latest.productivity).replace(/,/g,'')).toFixed(2):'—';
+ const unit=document.createElement('small');unit.textContent='ton/h';kpi.append(label,value,unit);el.append(kpi);
+ if(latest){const source=document.createElement('span');source.className='prior-productivity-source';const other=!sameMachine(latest)||!sameType(latest);source.textContent=latest.prs_d+' · No.'+(latest.press_machine_no??'—')+(other?' · '+queueText('Tham khảo','参考'):'');source.title=queueText('Ngày và máy của lần đùn thực tế','実績の押出日・号機')+' / '+(latest.pressing_type??'—');el.append(source);add('OK:',latest.per??'—');}
  const template=historyRows.find(r=>String(r.id)===String(selectedHistoryId));
  if(!currentExisting&&template&&String(template.plan_date_at).slice(0,10)<val('fPlanDate')){const diff=[];if(String(template.press_machine)!==val('fMachine'))diff.push('No.'+template.press_machine+' → No.'+val('fMachine'));if(String(template.pressing_type_id)!==val('fPressingType'))diff.push(queueText('Khác loại đùn','種別相違'));if(diff.length){add(queueText('Tham khảo, kiểm tra điều kiện:','参考・条件確認:'),diff.join(' / '));el.dataset.state='reference';}}
  const ram=Number(val('fRamSpeed'));
@@ -1788,7 +1805,7 @@ renderSpeedKpi();
   const cycle=cycles.length===1?String(cycles[0]):cycles.length?Math.min(...cycles)+'–'+Math.max(...cycles):'—';
   const vals=[r.plan_date_at??'—',ptMap[r.pressing_type_id]??'—',r.variant_production_number??'—',r.press_machine??'—',String(r.ram_speed??'—')+' / '+ram,r.billet_input_quantity??'—',sec>0?(weight/1000/(sec/3600)).toFixed(2):'—',complete&&work>0?(good/work*100).toFixed(0)+'%':'—',cycle,defects||(complete?'0':'—'),notes||'—'];
   const tr=tbody.insertRow();tr.className='selectable'+(String(r.id)===String(selectedHistoryId)?' selected':'');tr.tabIndex=0;tr.dataset.id=r.id;tr.onclick=()=>onHistoryRowClick(Number(r.id));
-  vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;td.title=String(v);if(i>=3&&i<=8)td.classList.add('num');if(i===9&&defects)td.classList.add('history-defects');if(i===4){const match=String(r.previous_press_note??'').match(/\[RAM-(0[123])\]/);td.title=(vi?'Ram chỉ thị / thực tế: ':'指示/実速度: ')+v+(match?' | '+ramLabels[match[1]][vi?0:1]:'');if(match)td.textContent=v+' · '+match[1];}});
+  vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;td.title=String(v);if(i>=3&&i<=8)td.classList.add('num');if(i===6&&v!=='—')td.classList.add('history-productivity');if(i===9&&defects)td.classList.add('history-defects');if(i===4){const match=String(r.previous_press_note??'').match(/\[RAM-(0[123])\]/);td.title=(vi?'Ram chỉ thị / thực tế: ':'指示/実速度: ')+v+(match?' | '+ramLabels[match[1]][vi?0:1]:'');if(match)td.textContent=v+' · '+match[1];}});
  }
 }
 
