@@ -39,6 +39,7 @@ try {
         return;
     }
 
+    validateDirectiveConditions($pdo, $body);
     $cols = directiveColumns();
     $placeholders = implode(", ", array_map(fn($c) => ":{$c}", $cols));
     $colList = implode(", ", $cols);
