@@ -15,6 +15,7 @@ $sql = "SELECT pl.id, pl.plan_date, pl.press_machine, pl.dies_id, d.die_number, 
  (SELECT MAX(t.id) FROM t_press_directive t JOIN m_die_production_number_variants v ON v.id=t.die_production_number_variant_id
  WHERE t.plan_date_at=pl.plan_date AND t.dies_id=pl.dies_id AND t.press_machine=pl.press_machine
  AND t.pressing_type_id=pl.pressing_type_id AND v.production_number_id=pl.production_number_id) AS exact_directive_id,
+ (SELECT COUNT(*) FROM t_press_directive t WHERE t.plan_date_at=pl.plan_date AND t.dies_id=pl.dies_id AND t.press_machine=pl.press_machine AND t.pressing_type_id=pl.pressing_type_id) AS directive_count,
  (SELECT MAX(t.id) FROM t_press_directive t WHERE t.plan_date_at=pl.plan_date AND t.dies_id=pl.dies_id) AS same_day_directive_id,
  (SELECT COUNT(*) FROM t_press_plan p2 WHERE p2.plan_date=pl.plan_date AND p2.dies_id=pl.dies_id
  AND p2.press_machine=pl.press_machine
