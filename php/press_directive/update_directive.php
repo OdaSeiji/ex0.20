@@ -12,7 +12,7 @@ if (!$body || empty($body["id"]) || empty($body["dies_id"])) {
 try {
     $pdo->beginTransaction();
     // Preserve the plan identity of an existing directive.
-    $existing = $pdo->prepare("SELECT dies_id, plan_date_at, press_machine, pressing_type_id FROM t_press_directive WHERE id=:id FOR UPDATE");
+    $existing = $pdo->prepare("SELECT dies_id, plan_date_at, press_machine, pressing_type_id, ram_speed FROM t_press_directive WHERE id=:id FOR UPDATE");
     $existing->execute([":id"=>(int)$body["id"]]);
     $row = $existing->fetch(PDO::FETCH_ASSOC);
     if (!$row) throw new RuntimeException("Directive not found");
@@ -25,6 +25,7 @@ try {
         if (!$plan->fetchColumn()) throw new RuntimeException("Press Plan changed. Reload.");
     }
 
+    validateDirectiveConditions($pdo, $body, $row);
     $cols = directiveColumns();
     $setList = implode(", ", array_map(fn($c) => "{$c} = :{$c}", $cols));
 
