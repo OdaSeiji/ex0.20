@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>Packing Report</title>
+  <!-- 梱包実績一覧：期間の梱包を OS（オーダーシート）ごとにまとめる（2026-12-09 ユーザーの SQL から） -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", sans-serif; background: #f5f5f5; padding: 20px; }
+
+    .lang-buttons { position: fixed; top: 10px; right: 10px; z-index: 100; }
+    .lang-buttons button {
+      padding: 6px 12px; margin-left: 5px; border: 1px solid #0078d4;
+      background: #fff; border-radius: 5px; cursor: pointer; font-size: 12px;
+    }
+    .lang-buttons button.active { background: #0078d4; color: #fff; }
+
+    h1 { font-size: 22px; margin-bottom: 6px; border-left: 6px solid #0078d4; padding-left: 10px; }
+    .subtitle { font-size: 13px; color: #777; margin-bottom: 18px; padding-left: 16px; }
+
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .btn { padding: 7px 14px; border: none; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
+    .btn-back { background: #546e7a; color: #fff; }
+    .btn-csv  { background: #217346; color: #fff; }
+    .btn-run  { background: #0078d4; color: #fff; }
+    .btn-quick { background: #fff; color: #0078d4; border: 1px solid #0078d4; font-weight: normal; }
+    .period { display: flex; align-items: center; gap: 6px; background: #fff; padding: 6px 10px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-size: 13px; }
+    .period input { padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+    .filter { padding: 6px 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; width: 180px; }
+
+    .cards { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card { background: #fff; border-radius: 8px; padding: 10px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); min-width: 140px; }
+    .card .label { font-size: 11px; color: #777; }
+    .card .value { font-size: 22px; font-weight: bold; color: #1565c0; font-family: "Roboto Mono", monospace; }
+    .card .unit { font-size: 12px; color: #777; margin-left: 3px; }
+
+    .warn { background: #fff8e1; border: 1px solid #ffcc80; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; color: #8d5a00; }
+    .warn summary { cursor: pointer; font-weight: bold; }
+    .warn table { margin-top: 8px; background: #fff; }
+    .note { font-size: 12px; color: #777; margin-bottom: 8px; padding-left: 4px; }
+
+    .table-wrap {
+      background: #fff; border-radius: 8px; overflow: auto; max-height: 70vh;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    table { border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 6px 10px; border-bottom: 1px solid #e0e0e0; white-space: nowrap; text-align: right; }
+    th { background: #e8f1ff; text-align: center; font-size: 11px; position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+    th .arrow { color: #0078d4; }
+    th.label-col, td.label-col { text-align: left; }
+    td.mono { font-family: "Roboto Mono", monospace; }
+    td.pn-col { font-family: "Roboto Mono", monospace; font-weight: bold; }
+    td.flag { color: #c62828; text-align: left; font-size: 12px; }
+    tr.sum-row td { background: #e3f2fd; font-weight: bold; color: #1565c0; position: sticky; bottom: 0; }
+    tr:hover td { background: #f0f8ff; }
+    .loading, .empty { padding: 20px; color: #0078d4; }
+  </style>
+  <link rel="stylesheet" href="./css/lang_buttons.css" />
+</head>
+<body>
+  <div class="lang-buttons">
+    <button id="btnJa" onclick="setLang('ja')">日本語</button>
+    <button id="btnVi" onclick="setLang('vi')">Tiếng Việt</button>
+  </div>
+
+  <h1 data-key="title">📦 梱包実績一覧</h1>
+  <div class="subtitle" data-key="subtitle">期間の梱包を、OS（オーダーシート）ごとにまとめる</div>
+
+  <div class="toolbar">
+    <button class="btn btn-back" onclick="location.href='index.html'" data-key="btn_back">← 戻る</button>
+    <div class="period">
+      <span data-key="period">期間</span>
+      <input type="date" id="from" />
+      <span>〜</span>
+      <input type="date" id="to" />
+      <button class="btn btn-run" onclick="loadData()" data-key="btn_run">集計</button>
+    </div>
+    <button class="btn btn-quick" onclick="quick('this')" data-key="q_this">今月</button>
+    <button class="btn btn-quick" onclick="quick('last')" data-key="q_last">先月</button>
+    <button class="btn btn-quick" onclick="quick('fy')" data-key="q_fy">今年度</button>
+    <input class="filter" id="filter" oninput="render()" data-key-ph="filter_ph" placeholder="OS・品番で絞り込み" />
+    <button class="btn btn-csv" onclick="exportCSV()" data-key="btn_csv">📥 CSV出力</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+  <div id="warn"></div>
+  <div class="note" data-key="note"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"><tr><td class="loading">Loading…</td></tr></tbody>
+    </table>
+  </div>
+
+  <script>
+    /* =====================================================
+       多言語
+    ===================================================== */
+    const dict = {
+      ja: {
+        title: "📦 梱包実績一覧",
+        subtitle: "期間の梱包を、OS（オーダーシート）ごとにまとめる",
+        btn_back: "← 戻る", btn_run: "集計", btn_csv: "📥 CSV出力",
+        period: "期間", q_this: "今月", q_last: "先月", q_fy: "今年度（4月〜）",
+        filter_ph: "OS・品番で絞り込み",
+        note: max => `※ 梱包日で期間を区切る。人・分 ＝ 梱包時間 × 作業者の人数。時間がおかしい梱包（終了が開始より前、または ${max} 分より長い）は、梱包時間・人・分に入れない（梱包数と回数には入れる）。本/人・時 は、時間が正しく作業者もいる梱包だけで計算。見出しを押すと並べ替え。`,
+        col_os: "OS", col_pn: "品番", col_ordered: "受注数", col_delivery: "納期",
+        col_packed: "梱包数", col_minutes: "梱包時間(分)", col_man: "人・分", col_rate: "本/人・時",
+        col_count: "梱包回数", col_dates: "梱包日", col_flag: "確認",
+        card_packed: "梱包数", card_count: "梱包回数", card_os: "OS の数", card_minutes: "梱包時間", card_man: "人・時", card_rate: "本/人・時",
+        u_pcs: "本", u_times: "回", u_os: "件", u_h: "時間", u_mh: "人・時",
+        sum_row: "合計",
+        flag_bad: n => `時間がおかしい ${n}`, flag_noworker: n => `作業者なし ${n}`,
+        warn_bad: n => `⚠ 時間がおかしい梱包が ${n} 件あります（梱包時間・人・分に入れていません）`,
+        warn_noworker: n => `作業者が登録されていない梱包が ${n} 回あります（人・分は 0 で数えています）`,
+        b_date: "梱包日", b_time: "開始〜終了", b_min: "分", b_qty: "梱包数", b_workers: "人数", b_os: "OS", b_pn: "品番",
+        empty: "この期間の梱包はありません",
+        err: "読み込みに失敗しました",
+        csv_name: "梱包実績一覧",
+      },
+      vi: {
+        title: "📦 Danh sách thực tế đóng gói",
+        subtitle: "Tổng hợp đóng gói trong khoảng thời gian theo từng OS (đơn hàng)",
+        btn_back: "← Quay lại", btn_run: "Tổng hợp", btn_csv: "📥 Xuất CSV",
+        period: "Thời gian", q_this: "Tháng này", q_last: "Tháng trước", q_fy: "Năm TC này (từ T4)",
+        filter_ph: "Lọc theo OS / mã SP",
+        note: max => `※ Lọc theo ngày đóng gói. Người·phút = thời gian đóng gói × số người. Lần đóng gói có thời gian sai (kết thúc trước bắt đầu, hoặc dài hơn ${max} phút) không tính vào thời gian và người·phút (vẫn tính số lượng và số lần). Thanh/người·giờ chỉ tính các lần có thời gian đúng và có người làm. Bấm tiêu đề cột để sắp xếp.`,
+        col_os: "OS", col_pn: "Mã SP", col_ordered: "SL đặt", col_delivery: "Hạn giao",
+        col_packed: "SL đóng gói", col_minutes: "TG đóng gói (phút)", col_man: "Người·phút", col_rate: "Thanh/người·giờ",
+        col_count: "Số lần", col_dates: "Ngày đóng gói", col_flag: "Kiểm tra",
+        card_packed: "SL đóng gói", card_count: "Số lần", card_os: "Số OS", card_minutes: "TG đóng gói", card_man: "Người·giờ", card_rate: "Thanh/người·giờ",
+        u_pcs: "thanh", u_times: "lần", u_os: "OS", u_h: "giờ", u_mh: "người·giờ",
+        sum_row: "Tổng",
+        flag_bad: n => `Thời gian sai ${n}`, flag_noworker: n => `Không có người ${n}`,
+        warn_bad: n => `⚠ Có ${n} lần đóng gói thời gian sai (không tính vào thời gian, người·phút)`,
+        warn_noworker: n => `Có ${n} lần đóng gói chưa nhập người làm (người·phút tính là 0)`,
+        b_date: "Ngày", b_time: "Bắt đầu〜Kết thúc", b_min: "Phút", b_qty: "SL", b_workers: "Số người", b_os: "OS", b_pn: "Mã SP",
+        empty: "Không có đóng gói trong thời gian này",
+        err: "Không tải được dữ liệu",
+        csv_name: "thuc_te_dong_goi",
+      },
+    };
+    let currentLang = "ja";
+    try { currentLang = localStorage.getItem("lang") || "ja"; } catch (e) {}
+    const t = () => dict[currentLang];
+
+    function setLang(lang) {
+      currentLang = lang;
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+      document.querySelectorAll("[data-key]").forEach(el => {
+        const v = dict[lang][el.dataset.key];
+        if (typeof v === "string") el.textContent = v;
+      });
+      document.querySelectorAll("[data-key-ph]").forEach(el => { el.placeholder = dict[lang][el.dataset.keyPh]; });
+      document.getElementById("btnJa").classList.toggle("active", lang === "ja");
+      document.getElementById("btnVi").classList.toggle("active", lang === "vi");
+      render();
+    }
+
+    /* =====================================================
+       期間
+    ===================================================== */
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    function quick(kind) {
+      const now = new Date();
+      let from, to;
+      if (kind === "this") { from = new Date(now.getFullYear(), now.getMonth(), 1); to = now; }
+      else if (kind === "last") { from = new Date(now.getFullYear(), now.getMonth() - 1, 1); to = new Date(now.getFullYear(), now.getMonth(), 0); }
+      else { const fy = now.getMonth() + 1 >= 4 ? now.getFullYear() : now.getFullYear() - 1; from = new Date(fy, 3, 1); to = now; }
+      document.getElementById("from").value = ymd(from);
+      document.getElementById("to").value = ymd(to);
+      loadData();
+    }
+
+    /* =====================================================
+       データ
+    ===================================================== */
+    let raw = null;   // { from, to, max_minutes, rows: [...], bad: [...] }
+
+    async function loadData() {
+      const from = document.getElementById("from").value, to = document.getElementById("to").value;
+      if (!from || !to) return;
+      try { localStorage.setItem("packingReportPeriod", JSON.stringify({ from, to })); } catch (e) {}
+      document.getElementById("body").innerHTML = `<tr><td class="loading">Loading…</td></tr>`;
+      try {
+        const res = await fetch(`./php/report_php/get_packing_summary.php?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+        if (!res.ok) throw new Error(res.status);
+        raw = await res.json();
+      } catch (e) {
+        raw = null;
+        document.getElementById("body").innerHTML = `<tr><td class="empty">${t().err}</td></tr>`;
+        return;
+      }
+      render();
+    }
+
+    /* =====================================================
+       表
+    ===================================================== */
+    const fmt = v => (v == null ? "" : Math.round(v).toLocaleString());
+    const fmt1 = v => (v == null || !isFinite(v) ? "" : v.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const rate = (qty, man) => (man > 0 ? qty / (man / 60) : null);   // 本/人・時
+
+    // 列（key は並べ替えに使う値）
+    const COLUMNS = [
+      { id: "os",       label: () => t().col_os,       cls: "label-col pn-col", val: r => r.ordersheet_number ?? "", text: r => esc(r.ordersheet_number ?? "-") },
+      { id: "pn",       label: () => t().col_pn,       cls: "label-col pn-col", val: r => r.production_number ?? "", text: r => esc(r.production_number ?? "-") },
+      { id: "ordered",  label: () => t().col_ordered,  cls: "mono", val: r => r.ordered_quantity ?? -1, text: r => fmt(r.ordered_quantity) },
+      { id: "delivery", label: () => t().col_delivery, cls: "label-col mono", val: r => r.delivery_date ?? "", text: r => esc(r.delivery_date ?? "") },
+      { id: "packed",   label: () => t().col_packed,   cls: "mono", val: r => r.packed_quantity, text: r => fmt(r.packed_quantity) },
+      { id: "minutes",  label: () => t().col_minutes,  cls: "mono", val: r => r.packing_minutes, text: r => fmt(r.packing_minutes) },
+      { id: "man",      label: () => t().col_man,      cls: "mono", val: r => r.man_minutes, text: r => fmt(r.man_minutes) },
+      { id: "rate",     label: () => t().col_rate,     cls: "mono", val: r => rate(r.rate_quantity, r.man_minutes) ?? -1, text: r => fmt1(rate(r.rate_quantity, r.man_minutes)) },
+      { id: "count",    label: () => t().col_count,    cls: "mono", val: r => r.packing_count, text: r => fmt(r.packing_count) },
+      { id: "dates",    label: () => t().col_dates,    cls: "label-col mono", val: r => r.first_date ?? "", text: r => esc(r.first_date === r.last_date ? r.first_date : `${r.first_date}〜${r.last_date}`) },
+      { id: "flag",     label: () => t().col_flag,     cls: "flag", val: r => r.bad_count * 1000 + r.no_worker_count, text: r => flagText(r) },
+    ];
+    let sortCol = "os", sortAsc = true;
+
+    function flagText(r) {
+      const a = [];
+      if (r.bad_count) a.push(t().flag_bad(r.bad_count));
+      if (r.no_worker_count) a.push(t().flag_noworker(r.no_worker_count));
+      return esc(a.join(" / "));
+    }
+
+    function filteredRows() {
+      const q = document.getElementById("filter").value.trim().toLowerCase();
+      let rows = raw.rows;
+      if (q) rows = rows.filter(r => `${r.ordersheet_number ?? ""} ${r.production_number ?? ""}`.toLowerCase().includes(q));
+      const col = COLUMNS.find(c => c.id === sortCol);
+      return [...rows].sort((a, b) => {
+        const x = col.val(a), y = col.val(b);
+        const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+        return sortAsc ? c : -c;
+      });
+    }
+
+    function sortBy(id) {
+      if (sortCol === id) sortAsc = !sortAsc; else { sortCol = id; sortAsc = true; }
+      render();
+    }
+
+    function totals(rows) {
+      const s = { packed: 0, rateQty: 0, minutes: 0, man: 0, count: 0, bad: 0, noWorker: 0 };
+      rows.forEach(r => {
+        s.packed += r.packed_quantity; s.rateQty += r.rate_quantity; s.minutes += r.packing_minutes; s.man += r.man_minutes;
+        s.count += r.packing_count; s.bad += r.bad_count; s.noWorker += r.no_worker_count;
+      });
+      return s;
+    }
+
+    function render() {
+      if (!raw) return;
+      document.querySelector('[data-key="note"]').textContent = t().note(raw.max_minutes);
+      const rows = filteredRows();
+      const s = totals(rows);
+
+      document.getElementById("cards").innerHTML = [
+        [t().card_packed, fmt(s.packed), t().u_pcs],
+        [t().card_count, fmt(s.count), t().u_times],
+        [t().card_os, fmt(rows.length), t().u_os],
+        [t().card_minutes, fmt1(s.minutes / 60), t().u_h],
+        [t().card_man, fmt1(s.man / 60), t().u_mh],
+        [t().card_rate, fmt1(rate(s.rateQty, s.man)), ""],
+      ].map(([l, v, u]) => `<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div></div>`).join("");
+
+      // 注意（期間全体。絞り込みには関係なく出す）
+      const all = totals(raw.rows);
+      let warn = "";
+      if (raw.bad.length) {
+        warn += `<details class="warn"><summary>${t().warn_bad(raw.bad.length)}</summary><table>
+          <tr><th>${t().b_date}</th><th>${t().b_time}</th><th>${t().b_min}</th><th>${t().b_qty}</th><th>${t().b_workers}</th><th>${t().b_os}</th><th>${t().b_pn}</th></tr>
+          ${raw.bad.map(b => `<tr><td class="mono">${esc(b.packing_date)}</td><td class="mono">${esc(b.packing_start)}〜${esc(b.packing_end)}</td><td class="mono">${fmt(b.minutes)}</td><td class="mono">${fmt(b.qty)}</td><td class="mono">${fmt(b.workers)}</td><td class="label-col pn-col">${esc(b.ordersheet_number ?? "-")}</td><td class="label-col pn-col">${esc(b.production_number ?? "-")}</td></tr>`).join("")}
+        </table></details>`;
+      }
+      if (all.noWorker) warn += `<div class="warn">${t().warn_noworker(all.noWorker)}</div>`;
+      document.getElementById("warn").innerHTML = warn;
+
+      document.getElementById("head").innerHTML = COLUMNS.map(c =>
+        `<th class="${c.cls.includes("label-col") ? "label-col" : ""}" onclick="sortBy('${c.id}')">${c.label()}${c.id === sortCol ? `<span class="arrow"> ${sortAsc ? "▲" : "▼"}</span>` : ""}</th>`).join("");
+
+      if (!rows.length) {
+        document.getElementById("body").innerHTML = `<tr><td class="empty" colspan="${COLUMNS.length}">${t().empty}</td></tr>`;
+        return;
+      }
+      document.getElementById("body").innerHTML =
+        rows.map(r => `<tr>${COLUMNS.map(c => `<td class="${c.cls}">${c.text(r)}</td>`).join("")}</tr>`).join("") +
+        `<tr class="sum-row"><td class="label-col" colspan="4">${t().sum_row}</td>` +
+        `<td class="mono">${fmt(s.packed)}</td><td class="mono">${fmt(s.minutes)}</td><td class="mono">${fmt(s.man)}</td>` +
+        `<td class="mono">${fmt1(rate(s.rateQty, s.man))}</td><td class="mono">${fmt(s.count)}</td><td></td><td></td></tr>`;
+    }
+
+    /* =====================================================
+       CSV（いま表示している行のまま）
+    ===================================================== */
+    function exportCSV() {
+      if (!raw) return;
+      const rows = filteredRows();
+      const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
+      const num = v => (v == null || !isFinite(v) ? "" : v);
+      const head = [t().col_os, t().col_pn, t().col_ordered, t().col_delivery, t().col_packed, t().col_minutes, t().col_man, t().col_rate, t().col_count, t().col_dates, t().col_flag];
+      const lines = [head.map(q).join(",")].concat(rows.map(r => [
+        r.ordersheet_number, r.production_number, num(r.ordered_quantity), r.delivery_date, r.packed_quantity, r.packing_minutes, r.man_minutes,
+        num(rate(r.rate_quantity, r.man_minutes)?.toFixed(1)), r.packing_count,
+        r.first_date === r.last_date ? r.first_date : `${r.first_date}~${r.last_date}`,
+        [r.bad_count ? t().flag_bad(r.bad_count) : "", r.no_worker_count ? t().flag_noworker(r.no_worker_count) : ""].filter(Boolean).join(" / "),
+      ].map(q).join(",")));
+      const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${t().csv_name}_${raw.from}_${raw.to}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    /* =====================================================
+       はじめ：前回の期間、無ければ今月
+    ===================================================== */
+    setLang(currentLang);
+    (function init() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("packingReportPeriod") || "null"); } catch (e) {}
+      if (saved && saved.from && saved.to) {
+        document.getElementById("from").value = saved.from;
+        document.getElementById("to").value = saved.to;
+        loadData();
+      } else {
+        quick("this");
+      }
+    })();
+  </script>
+</body>
+</html>
