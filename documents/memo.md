@@ -7824,3 +7824,76 @@ Field   Type    Null    Key     Default Extra
 press_machine_no        tinyint(4)      YES             NULL
 PS C:\Users\odaseiji\htdocs\ex0.20\documents>
 ```
+
+# 2026/12/09
+梱包数集計、基本SQL
+```
+WITH
+packing_qty AS (
+    SELECT
+        packing_id,
+        SUM(work_quantity) AS qty
+    FROM t_packing_box
+    GROUP BY packing_id
+),
+packing_worker AS (
+    SELECT
+        t_packing_id,
+        COUNT(*) AS worker_cnt
+    FROM t_packing_worker
+    GROUP BY t_packing_id
+)
+SELECT
+    o.ordersheet_number,
+    pn.production_number,
+
+    o.production_quantity AS ordered_quantity,
+
+    o.delivery_date_at AS delivery_date,
+
+    SUM(COALESCE(q.qty, 0)) AS packed_quantity,
+
+    SUM(
+        TIMESTAMPDIFF(
+            MINUTE,
+            p.packing_start,
+            p.packing_end
+        )
+    ) AS packing_minutes,
+
+    SUM(
+        TIMESTAMPDIFF(
+            MINUTE,
+            p.packing_start,
+            p.packing_end
+        ) * COALESCE(w.worker_cnt, 0)
+    ) AS man_minutes,
+
+    COUNT(*) AS packing_count
+
+FROM t_packing p
+
+LEFT JOIN m_ordersheet o
+    ON p.m_ordersheet_id = o.id
+
+LEFT JOIN m_production_numbers pn
+    ON o.production_numbers_id = pn.id
+
+LEFT JOIN packing_qty q
+    ON p.id = q.packing_id
+
+LEFT JOIN packing_worker w
+    ON p.id = w.t_packing_id
+
+WHERE p.packing_date >= '2026-11-01'
+  AND p.packing_date <  '2026-12-01'
+
+GROUP BY
+    o.ordersheet_number,
+    pn.production_number,
+    o.production_quantity,
+    o.delivery_date_at
+
+ORDER BY
+    o.ordersheet_number;
+```
