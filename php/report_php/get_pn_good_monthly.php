@@ -1,10 +1,12 @@
 <?php
-// 品番別の良品重量（kg）の月別集計（pn_good_report.html）
-//   計算は get_category_good_monthly.php（カテゴリ別 良品実績）と同じ。単位だけ kg。
+// 品番別の良品重量（kg）と良品長さ（m）の月別集計（pn_good_report.html）
+//   計算は get_category_good_monthly.php（カテゴリ別 良品実績）と同じ。重量の単位だけ kg。
 //   良品本数 ＝ 時効ラックの本数の合計 − NG の合計
 //   1本の長さ ＝ 実測の長さ first_actual_length（mm）、無ければ品番の製品長 production_length（m）× 1000
 //   良品重量（kg）＝ 良品本数 × 単重（kg/m）× 1本の長さ（mm）÷ 1,000
+//   良品長さ（m）＝ 良品本数 × 1本の長さ（mm）÷ 1,000
 //   品番は押出した型の品番（m_dies.production_number_id）
+//   保有型数 ＝ その品番の型（m_dies）のうち、使えない印（is_disable = 1）が付いていないものの数
 header("Content-Type: application/json; charset=UTF-8");
 require_once "../db.php";
 
@@ -22,7 +24,12 @@ $sql = "
             * IFNULL(mpn.specific_weight, 0)
             * COALESCE(p.first_actual_length, mpn.production_length * 1000)
             / 1000
-        )                                        AS weight_kg
+        )                                        AS weight_kg,
+        SUM(
+            (IFNULL(t20.work_quantity, 0) - IFNULL(t10.total_ng, 0))
+            * COALESCE(p.first_actual_length, mpn.production_length * 1000)
+            / 1000
+        )                                        AS length_m
     FROM t_press p
     JOIN (
         SELECT t_press_id, SUM(work_quantity) AS work_quantity
@@ -49,6 +56,16 @@ $sql = "
 
 $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 
+// 品番ごとの保有型数
+$dieCount = [];
+$dc = $pdo->query("
+    SELECT production_number_id, COUNT(*) AS n
+    FROM m_dies
+    WHERE production_number_id IS NOT NULL AND IFNULL(is_disable, 0) = 0
+    GROUP BY production_number_id
+");
+foreach ($dc as $d) $dieCount[(string)$d["production_number_id"]] = (int)$d["n"];
+
 $months = [];
 $groups = [];
 foreach ($rows as $r) {
@@ -58,14 +75,17 @@ foreach ($rows as $r) {
     if (!isset($groups[$key])) {
         $groups[$key] = [
             "pn"     => $r["pn"],
+            "dies"   => $r["pn_id"] === null ? null : ($dieCount[$key] ?? 0),
             "cat1Jp" => $r["cat1_jp"],
             "cat1Vn" => $r["cat1_vn"],
             "cat2Jp" => $r["cat2_jp"],
             "cat2Vn" => $r["cat2_vn"],
             "weight" => [],
+            "length" => [],
         ];
     }
     $groups[$key]["weight"][$mo] = round((float)$r["weight_kg"], 1);
+    $groups[$key]["length"][$mo] = round((float)$r["length_m"], 1);
 }
 
 $months = array_keys($months);

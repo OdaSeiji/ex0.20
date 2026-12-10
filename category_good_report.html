@@ -5,6 +5,7 @@
   <title>Category Good Report</title>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="./lib/xlsx.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: "Segoe UI", sans-serif; background: #f5f5f5; padding: 20px; }
@@ -23,6 +24,7 @@
     .btn { padding: 7px 14px; border: none; border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: bold; }
     .btn-back { background: #546e7a; color: #fff; }
     .btn-csv  { background: #217346; color: #fff; }
+    .btn-excel { background: #1d6f42; color: #fff; }
     .btn-toggle { background: #8e5ec7; color: #fff; }
     .seg { display: flex; border: 1px solid #0078d4; border-radius: 5px; overflow: hidden; }
     .seg button { padding: 6px 14px; border: none; background: #fff; color: #0078d4; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -86,6 +88,7 @@
       <button data-level="2" data-key="level_2">カテゴリ2</button>
     </div>
     <button class="btn btn-toggle" id="btnToggleView" onclick="toggleView()">📆 月別に展開</button>
+    <button class="btn btn-excel" onclick="exportExcel()" data-key="btn_excel">📊 Excel出力</button>
   </div>
   <div class="note" data-key="note">※ 良品本数 ＝ 時効ラックの本数 − NG。1本の長さは実測の長さ（無ければ品番の製品長）。良品重量は押出投入実績の「良品重量集計」と同じ計算です。過去の年度（4月〜3月）は月平均の1列にまとめ、▸ で月別に開けます。行は今年度平均の大きい順。</div>
 
@@ -129,6 +132,10 @@
         subtitle: "品番のカテゴリ別：月次の良品重量（t）と良品長さ（m）",
         btn_back: "← 戻る",
         btn_csv: "📥 CSV出力",
+        btn_excel: "📊 Excel出力",
+        sheet_weight: "良品重量(t)",
+        sheet_length: "良品長さ(m)",
+        xlsx_name: "カテゴリ別良品実績",
         btn_expand: "📆 月別に展開",
         btn_collapse: "📅 年度平均で表示",
         level_1: "カテゴリ1",
@@ -158,6 +165,10 @@
         subtitle: "Theo danh mục mã SP: trọng lượng hàng tốt (t) và chiều dài hàng tốt (m) theo tháng",
         btn_back: "← Quay lại",
         btn_csv: "📥 Xuất CSV",
+        btn_excel: "📊 Xuất Excel",
+        sheet_weight: "Trong luong tot (t)",
+        sheet_length: "Chieu dai tot (m)",
+        xlsx_name: "hang_tot_theo_danh_muc",
         btn_expand: "📆 Mở theo tháng",
         btn_collapse: "📅 Hiển thị TB năm",
         level_1: "Danh mục 1",
@@ -433,6 +444,38 @@
       a.download = `${t()["csv_" + metric]}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
+    }
+
+    /* =====================================================
+       Excel（いま表示している列・カテゴリのまま。重量と長さを 1 ファイルの 2 シートに）
+    ===================================================== */
+    function exportExcel() {
+      if (!raw) return;
+      const wb = XLSX.utils.book_new();
+      ["weight", "length"].forEach(metric => {
+        const { columns, rows, sums, rowAvg } = buildTable(metric);
+        const dec = metric === "weight" ? 2 : 0;
+        const n = v => (v ? Number(v.toFixed(dec)) : null);
+        const labelCols = level === 1 ? 1 : 2;
+        const head = (level === 1 ? [t().col_cat1] : [t().col_cat1, t().col_cat2]).concat(columns.map(columnLabel), [t().col_total]);
+        const line = (labels, values) => labels.concat(columns.map(c => n(columnValue(values, c))), [n(rowAvg(values))]);
+        const aoa = [head]
+          .concat(rows.map(r => line(level === 1 ? [r.label1] : [r.label1, r.label2], r.values)))
+          .concat([line(level === 1 ? [t().sum_row] : [t().sum_row, ""], sums)]);
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        // 数字の書式（重量は小数2桁、長さは整数、どちらも桁区切り）
+        const fmt = metric === "weight" ? "#,##0.00" : "#,##0";
+        for (let r = 1; r < aoa.length; r++) {
+          for (let c = labelCols; c < head.length; c++) {
+            const cell = ws[XLSX.utils.encode_cell({ r, c })];
+            if (cell && cell.t === "n") cell.z = fmt;
+          }
+        }
+        ws["!cols"] = head.map((h, i) => ({ wch: i < labelCols ? 24 : Math.max(10, String(h).length + 4) }));
+        ws["!freeze"] = { xSplit: labelCols, ySplit: 1 };
+        XLSX.utils.book_append_sheet(wb, ws, t()["sheet_" + metric]);
+      });
+      XLSX.writeFile(wb, `${t().xlsx_name}_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
     setLang(currentLang);
