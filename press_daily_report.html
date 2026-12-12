@@ -788,9 +788,33 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #pp-cycle .pp-share-legend{color:var(--ex-muted)}
 </style>
 <script src="./js/press_productivity.js?v=20261212-select-04"></script>
+<style>
+#daily-guide{width:min(610px,94vw);max-width:94vw;max-height:90vh;box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:12px;color:#18334a;background:#fff;box-shadow:0 16px 65px #00193042;font:14px/1.48 "Segoe UI",Meiryo,sans-serif}
+#daily-guide[open]{display:flex;flex-direction:column}
+#daily-guide::backdrop{background:rgba(9,32,51,.48)}
+#daily-guide header,#daily-guide footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px;flex:none}
+#daily-guide header{background:#075e9c;color:white}
+#daily-guide header strong{font-size:18px}
+#daily-guide button{font:inherit;font-weight:600;cursor:pointer;border-radius:5px;border:1px solid #b7d8ef;background:white;color:#075e9c;padding:5px 12px}
+#daily-guide .dg-body{padding:16px 20px;overflow:auto;min-height:0}
+#daily-guide .dg-body p{margin:4px 0 12px}
+#daily-guide .dg-body p:last-child{margin-bottom:0}
+#daily-guide .dg-limits{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+#daily-guide .dg-limits b{flex:1 1 180px;padding:9px 12px;border-radius:6px;color:#a33024;background:#fff0ec}
+#daily-guide .dg-limits b+b{color:#146243;background:#e7f6ee}
+#daily-guide .dg-step{font-size:15px;color:#075e9c}
+#daily-guide .dg-note{padding:10px 12px;background:#eef6fc;border-left:3px solid #1681c6}
+#daily-guide footer{border-top:1px solid #dce6ee;background:#f8fafc}
+#daily-guide footer label{display:flex;align-items:center;gap:7px;font-size:13px;white-space:normal}
+#daily-guide input{width:16px;height:16px;margin:0}
+#daily-guide #dg-ok{background:#006bb4;color:#fff;padding:7px 18px}
+#daily-guide [hidden]{display:none!important}
+@media(max-width:1120px){.lang-buttons{position:static;text-align:right}}
+</style>
 </head>
 <body>
   <div class="lang-buttons">
+    <button type="button" id="dg-open" aria-haspopup="dialog">変更点・使い方</button>
     <button id="btnJa" onclick="setLang('ja')">日本語</button>
     <button id="btnVi" onclick="setLang('vi')">Tiếng Việt</button>
     <button class="btn btn-back" onclick="location.href='index.html'" data-key="btn_back">← 戻る</button>
@@ -4033,6 +4057,76 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
           ppInit();
           initRequiredFieldChecks();
           loadSummary();
+  </script>
+  <dialog id="daily-guide" aria-labelledby="dg-title">
+    <header><strong id="dg-title"></strong><button type="button" id="dg-lang"></button></header>
+    <div class="dg-body" tabindex="0" autofocus>
+      <div lang="vi" hidden>
+        <strong class="dg-step">Giao diện mới có gì thay đổi?</strong>
+        <p>Trong mục <b>Thời gian đùn 1 Billet</b>, so sánh Lần này với Lần trước. Hệ thống lấy tổng thời gian trừ thời gian dừng rồi chia cho số billet thực tế.</p>
+        <div class="dg-limits"><b>Chậm hơn · Tăng trên 5%</b><b>Nhanh hơn · Giảm trên 20%</b></div>
+        <strong class="dg-step">1. Kiểm tra giờ đùn và số billet</strong>
+        <p>Đối chiếu giờ bắt đầu, giờ kết thúc và số billet thực tế. Sửa số liệu sai trước khi giải thích.</p>
+        <strong class="dg-step">2. Bổ sung giờ dừng máy còn thiếu</strong>
+        <p>Ở <b>Thời gian thao tác → Thời gian đùn</b>, chọn mã dừng, nhập giờ bắt đầu và kết thúc rồi bấm <b>Thêm</b>. Kiểm tra dòng vừa thêm trong bảng. Các khoảng dừng phải nằm trong giờ đùn và không được chồng lấn.</p>
+        <p>Chỉ ghi thời gian máy thực sự dừng. Nếu máy vẫn chạy ở tốc độ thấp, ghi lý do giảm tốc ở bước 3 khi còn cảnh báo.</p>
+        <strong class="dg-step">3. Giải thích nếu vẫn vượt ngưỡng</strong>
+        <p>Trong danh sách <b>Nguyên nhân chính</b>, chọn <b>Con người</b>, <b>Máy móc</b> hoặc <b>Phương pháp</b>. Ví dụ nằm trong ngoặc bên cạnh từng mục. Nhập hiện tượng, billet bị ảnh hưởng và thay đổi thực tế vào <b>Giải thích chi tiết</b>.</p>
+        <p class="dg-note"><b>Điều kiện lưu</b><br>Nếu vẫn vượt ngưỡng, phải chọn nguyên nhân và nhập giải thích mới có thể <b>Lưu</b> hoặc <b>Cập nhật</b>. Nếu đã về trong ngưỡng, không cần giải thích. Các mục bắt buộc khác vẫn phải hợp lệ.</p>
+      </div>
+      <div lang="ja" hidden>
+        <strong class="dg-step">画面の変更点</strong>
+        <p>「ビレット1本当たりの押出時間」で前回と今回を比較します。総押出時間から停止時間を引き、実績ビレット本数で割った値です。</p>
+        <div class="dg-limits"><b>前回より5%超長い</b><b>前回より20%超短い</b></div>
+        <strong class="dg-step">1. 押出時刻とビレット本数を確認</strong>
+        <p>押出開始・終了時刻と実績本数を確認し、入力ミスがあれば先に修正してください。</p>
+        <strong class="dg-step">2. 未入力の停止時間を追加</strong>
+        <p>「作業時間ログ → 押出時間」で停止理由を選び、開始・終了時刻を入力して「追加」を押します。一覧への反映を確認してください。停止区間は押出時間内とし、重複しないようにしてください。</p>
+        <p>実際に停止した時間だけを登録してください。減速運転中は停止に含めず、警告が残る場合は手順3で理由を記入します。</p>
+        <strong class="dg-step">3. 基準を超える場合は理由を記入</strong>
+        <p>「主な要因」のプルダウンから「人」「設備」「方法」のいずれかを選びます。各項目の括弧内に例を表示しています。「詳細」に現象、対象ビレットNo.、変更内容を記入してください。</p>
+        <p class="dg-note"><b>保存条件</b><br>基準を超える場合は、要因の選択と詳細の入力が「保存」「更新」に必要です。基準内に戻った場合は理由の入力は不要です。他の必須項目も確認してください。</p>
+      </div>
+    </div>
+    <footer><label><input id="dg-skip" type="checkbox"><span id="dg-skip-label"></span></label><button type="button" id="dg-ok"></button></footer>
+  </dialog>
+  <script>
+    (() => {
+      const key = 'pressDaily.guide.20261212.v1';
+      const byId = id => document.getElementById(id);
+      const dialog = byId('daily-guide');
+      const skip = byId('dg-skip');
+      const launch = byId('dg-open');
+      function translate(lang) {
+        const vi = lang === 'vi';
+        launch.textContent = vi ? 'Hướng dẫn mới' : '変更点・使い方';
+        dialog.lang = vi ? 'vi' : 'ja';
+        byId('dg-title').textContent = vi ? 'Cập nhật báo cáo đùn' : '押出日報の変更点';
+        byId('dg-lang').textContent = vi ? '日本語' : 'Tiếng Việt';
+        byId('dg-ok').textContent = vi ? 'Đã hiểu' : '確認しました';
+        byId('dg-skip-label').textContent = vi ? 'Không tự hiện lại trên trình duyệt này' : 'このブラウザでは次回から自動表示しない';
+        dialog.querySelectorAll('.dg-body > div').forEach(el => el.hidden = el.lang !== dialog.lang);
+        dialog.querySelector('.dg-body').scrollTop = 0;
+      }
+      function openGuide() {
+        if (!dialog.open) dialog.showModal();
+        dialog.querySelector('.dg-body').scrollTop = 0;
+      }
+      try { skip.checked = localStorage.getItem(key) === '1'; } catch {}
+      translate(document.documentElement.lang);
+      new MutationObserver(() => translate(document.documentElement.lang))
+        .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+      launch.addEventListener('click',openGuide);
+      byId('dg-lang').addEventListener('click',() => setLang(dialog.lang === 'vi' ? 'ja' : 'vi'));
+      byId('dg-ok').addEventListener('click',() => dialog.close());
+      dialog.addEventListener('close',() => {
+        try {
+          if (skip.checked) localStorage.setItem(key,'1');
+          else localStorage.removeItem(key);
+        } catch {}
+      });
+      if (!skip.checked) openGuide();
+    })();
   </script>
 </body>
 </html>
