@@ -7837,3 +7837,93 @@ PS C:\Users\odaseiji\htdocs\ex0.20\documents>
   - Download 4つ：サーバーにファイルを書かず、そのまま CSV を返すように変えた（ex0.20 のフォルダには書けないため）。入力の形チェックも足した（元は SQL に直接入っていた）。号機の絞り込みが P Type の値を見ていたのも直した。
   - Preview（スキャンした指示書）と OrdrNo の選択ウィンドウは、元の別ページがないので開かない。
 - ex0.11（exd11）は触っていない。
+
+# 2026/12/09
+梱包数集計、基本SQL
+```
+WITH
+packing_qty AS (
+    SELECT
+        packing_id,
+        SUM(work_quantity) AS qty
+    FROM t_packing_box
+    GROUP BY packing_id
+),
+packing_worker AS (
+    SELECT
+        t_packing_id,
+        COUNT(*) AS worker_cnt
+    FROM t_packing_worker
+    GROUP BY t_packing_id
+)
+SELECT
+    o.ordersheet_number,
+    pn.production_number,
+
+    o.production_quantity AS ordered_quantity,
+
+    o.delivery_date_at AS delivery_date,
+
+    SUM(COALESCE(q.qty, 0)) AS packed_quantity,
+
+    SUM(
+        TIMESTAMPDIFF(
+            MINUTE,
+            p.packing_start,
+            p.packing_end
+        )
+    ) AS packing_minutes,
+
+    SUM(
+        TIMESTAMPDIFF(
+            MINUTE,
+            p.packing_start,
+            p.packing_end
+        ) * COALESCE(w.worker_cnt, 0)
+    ) AS man_minutes,
+
+    COUNT(*) AS packing_count
+
+FROM t_packing p
+
+LEFT JOIN m_ordersheet o
+    ON p.m_ordersheet_id = o.id
+
+LEFT JOIN m_production_numbers pn
+    ON o.production_numbers_id = pn.id
+
+LEFT JOIN packing_qty q
+    ON p.id = q.packing_id
+
+LEFT JOIN packing_worker w
+    ON p.id = w.t_packing_id
+
+WHERE p.packing_date >= '2026-11-01'
+  AND p.packing_date <  '2026-12-01'
+
+GROUP BY
+    o.ordersheet_number,
+    pn.production_number,
+    o.production_quantity,
+    o.delivery_date_at
+
+ORDER BY
+    o.ordersheet_number;
+```
+
+## 梱包実績一覧（packing_report.html）を作った（Claude、12/09）
+- 上の SQL を画面に。トップの「📈 実績」に「梱包実績一覧」。期間（〜日）を選んで OS ごとに集計。今月・先月・今年度のボタン、OS・品番の絞り込み、見出しで並べ替え、CSV。
+- 列：OS・品番・受注数・納期・梱包数・梱包時間(分)・人・分・本/人・時・梱包回数・梱包日・確認。上に合計のカード。
+- 時間がおかしい梱包（終了が開始より前、または 600 分より長い）は、梱包時間・人・分に入れない（梱包数・回数には入れる）。上に件数と一覧（開くと見える）。手元の DB では全体で 終了＜開始 60件、600分超 10件。8:00〜16:20 の 1日がかり（500分）はふつうにあるので 600分で区切った。
+- 作業者なしの梱包は人・分 0 で、件数を上に出す。本/人・時 は、時間が正しく作業者もいる梱包だけで計算。
+- PHP：php/report_php/get_packing_summary.php（梱包数の合計は元の SQL と一致：9月 38,005本・334回）
+
+## カテゴリ別良品実績に Excel 出力（Claude、12/10）
+- category_good_report.html の上のボタンに「📊 Excel出力」。1ファイルに 2シート（良品重量(t)・良品長さ(m)）。いま表示している形のまま（カテゴリ1/2、年度平均か月別か）。
+- 数字は数値のセル（重量は小数2桁、長さは整数、桁区切り）。0 は空欄（画面と同じ）。CSV ボタンはそのまま残した。
+- Excel は lib/xlsx.js（社内に置いてあるもの）を使う。
+
+## 品番別良品実績に 良品長さ と 保有型数（Claude、12/10）
+- pn_good_report.html の上に切り替え「✅ 良品重量（kg）／📏 良品長さ（m）」。長さはカテゴリ別と同じ計算（良品本数 × 1本の長さ）。CSV は表示中のほう。
+- 品番の右に「保有型数」の列：m_dies でその品番の型のうち is_disable = 1 でないものの数（型選びの画面と同じ条件）。廃棄（die_lifecycle_status 8）はいまは全部 NULL なので見ていない。
+- PHP：get_pn_good_monthly.php に length と dies を足した。合計はカテゴリ別と一致（21年度 月平均 36,167kg）。

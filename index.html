@@ -478,6 +478,8 @@ button,input,select,textarea{font-family:inherit}
       <button type="button" class="portal-link" onclick="openPage('extrusion_quantity_report.html')" data-desc-key="quantity_report_desc"><img class="menu-icon" src="./img/billet_input.svg" alt="" /><span data-key="quantity_report_title">押出投入実績(t)</span><span class="portal-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="portal-link" onclick="openPage('category_good_report.html')" data-desc-key="category_good_desc"><img class="menu-icon" src="./img/category_table.svg" alt="" /><span data-key="category_good_title">カテゴリ別 良品実績</span><span class="portal-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="portal-link" onclick="openPage('pn_good_report.html')" data-desc-key="pn_good_desc"><img class="menu-icon" src="./img/pn_table.svg" alt="" /><span data-key="pn_good_title">品番別 良品実績</span><span class="portal-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="portal-link" onclick="openPage('packing_report.html')" data-desc-key="packing_report_desc"><img class="menu-icon" src="./img/packing.svg" alt="" /><span data-key="packing_report_title">梱包実績一覧</span><span class="portal-arrow" aria-hidden="true">›</span></button>
+      <button type="button" class="portal-link" onclick="openPage('ex011/DailyReportV30.html')" data-desc-key="ex011_daily_desc"><img class="menu-icon" src="./img/ex011_daily_report.svg" alt="" /><span data-key="ex011_daily_title">（表示だけ）旧 押出日報 V30</span><span class="portal-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="portal-link" onclick="openPage('die_startup_report.html')" data-desc-key="startup_report_desc"><img class="menu-icon" src="./img/die_startup_report.svg" alt="" /><span data-key="startup_report_title">金型立上実績</span><span class="portal-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="portal-link" onclick="openPage('aging_rack_report.html')" data-desc-key="aging_rack_report_desc"><img class="menu-icon" src="./img/chart.svg" alt="" /><span data-key="aging_rack_report_title">時効ラック使用・解放</span><span class="portal-arrow" aria-hidden="true">›</span></button>
       <button type="button" class="portal-link" onclick="openPage('stock_import.html')" data-desc-key="stock_import_desc"><img class="menu-icon" src="./img/stock_import.svg" alt="" /><span data-key="stock_import_title">在庫・出荷指示の取込</span><span class="portal-arrow" aria-hidden="true">›</span></button>
@@ -566,6 +568,10 @@ button,input,select,textarea{font-family:inherit}
           category_good_desc: "品番のカテゴリ別の月次良品重量（t）と良品長さ（m）",
           pn_good_title: "品番別 良品実績",
           pn_good_desc: "品番ごとの月次良品重量（kg）の一覧表",
+          packing_report_title: "梱包実績一覧",
+          packing_report_desc: "期間を選んで、OS ごとの梱包数・梱包時間・人・時を集計",
+          ex011_daily_title: "（表示だけ）旧 押出日報 V30",
+          ex011_daily_desc: "ex0.11 の押出日報の画面。見るだけ（入力は押出日報で）",
           download_title: "ダウンロード",
           download_desc: "データを Excel でダウンロード（Quality Summary Table など）",
           aging_rack_report_title: "時効ラック使用・解放",
@@ -697,6 +703,10 @@ button,input,select,textarea{font-family:inherit}
           category_good_desc: "Trọng lượng (t) và chiều dài (m) hàng tốt theo tháng, theo danh mục mã SP",
           pn_good_title: "Thực tế hàng tốt theo mã SP",
           pn_good_desc: "Bảng trọng lượng hàng tốt (kg) theo tháng của từng mã SP",
+          packing_report_title: "Thực tế đóng gói",
+          packing_report_desc: "Chọn thời gian, tổng hợp SL đóng gói, thời gian, người·giờ theo OS",
+          ex011_daily_title: "(Chỉ xem) Báo cáo đùn cũ V30",
+          ex011_daily_desc: "Màn hình báo cáo đùn của ex0.11. Chỉ để xem (nhập ở Báo cáo đùn)",
           download_title: "Tải xuống",
           download_desc: "Tải dữ liệu dạng Excel (Quality Summary Table, v.v.)",
           aging_rack_report_title: "Rack ủ: SD / GP",

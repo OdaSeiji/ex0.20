@@ -23,6 +23,11 @@
     .btn-back { background: #546e7a; color: #fff; }
     .btn-csv  { background: #217346; color: #fff; }
     .btn-toggle { background: #8e5ec7; color: #fff; }
+    .seg { display: flex; border: 1px solid #0078d4; border-radius: 5px; overflow: hidden; }
+    .seg button { padding: 6px 14px; border: none; background: #fff; color: #0078d4; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .seg button + button { border-left: 1px solid #0078d4; }
+    .seg button.active { background: #0078d4; color: #fff; }
+    td.dies-col { text-align: center; color: #5d4037; }
     .note { font-size: 12px; color: #777; margin-bottom: 8px; padding-left: 4px; }
 
     .table-wrap {
@@ -61,6 +66,10 @@
 
   <div class="toolbar">
     <button class="btn btn-back" onclick="location.href='index.html'" data-key="btn_back">← 戻る</button>
+    <div class="seg" id="metricSeg">
+      <button data-metric="weight" class="active" data-key="metric_weight">✅ 良品重量（kg）</button>
+      <button data-metric="length" data-key="metric_length">📏 良品長さ（m）</button>
+    </div>
     <button class="btn btn-toggle" id="btnToggleView" onclick="toggleView()">📆 月別に展開</button>
     <button class="btn btn-csv" onclick="exportCSV()" data-key="btn_csv">📥 CSV出力</button>
   </div>
@@ -80,12 +89,16 @@
     const dict = {
       ja: {
         title: "🔖 品番別 良品実績",
-        subtitle: "品番ごとの月次の良品重量（kg）",
+        subtitle: "品番ごとの月次の良品重量（kg）と良品長さ（m）",
+        metric_weight: "✅ 良品重量（kg）",
+        metric_length: "📏 良品長さ（m）",
+        col_dies: "保有型数",
+        title_dies: "この品番の型の数（使えない印の付いた型は数えない）",
         btn_back: "← 戻る",
         btn_csv: "📥 CSV出力",
         btn_expand: "📆 月別に展開",
         btn_collapse: "📅 年度平均で表示",
-        note: "※ 計算は「カテゴリ別 良品実績」と同じ（単位は kg）。過去の年度（4月〜3月）は月平均の1列にまとめ、▸ で月別に開けます。行はカテゴリ1・カテゴリ2・品番の順。",
+        note: "※ 計算は「カテゴリ別 良品実績」と同じ（重量の単位は kg）。良品長さ ＝ 良品本数 × 1本の長さ。保有型数は使えない印の付いていない型の数。過去の年度（4月〜3月）は月平均の1列にまとめ、▸ で月別に開けます。行はカテゴリ1・カテゴリ2・品番の順。",
         col_cat1: "カテゴリ1",
         col_cat2: "カテゴリ2",
         col_pn: "品番",
@@ -98,15 +111,20 @@
         title_collapse: "この年度を月平均に戻す",
         title_avg_excl_current: "当年度(4月〜)の月平均。進行中の当月は除く",
         csv_name: "品番別良品重量",
+        csv_name_length: "品番別良品長さ",
       },
       vi: {
         title: "🔖 Thực tế hàng tốt theo mã SP",
-        subtitle: "Trọng lượng hàng tốt (kg) theo tháng, theo từng mã SP",
+        subtitle: "Trọng lượng hàng tốt (kg) và chiều dài hàng tốt (m) theo tháng, theo từng mã SP",
+        metric_weight: "✅ Trọng lượng tốt (kg)",
+        metric_length: "📏 Chiều dài tốt (m)",
+        col_dies: "Số khuôn",
+        title_dies: "Số khuôn của mã SP này (không tính khuôn bị đánh dấu không dùng được)",
         btn_back: "← Quay lại",
         btn_csv: "📥 Xuất CSV",
         btn_expand: "📆 Mở theo tháng",
         btn_collapse: "📅 Hiển thị TB năm",
-        note: "※ Cách tính giống trang 「Thực tế hàng tốt theo danh mục」 (đơn vị kg). Các năm trước (tháng 4 ~ tháng 3) gộp thành 1 cột trung bình tháng, bấm ▸ để mở theo tháng. Dòng xếp theo danh mục 1, danh mục 2, mã SP.",
+        note: "※ Cách tính giống trang 「Thực tế hàng tốt theo danh mục」 (trọng lượng đơn vị kg). Chiều dài tốt = số cây tốt × chiều dài 1 cây. Số khuôn là số khuôn không bị đánh dấu không dùng được. Các năm trước (tháng 4 ~ tháng 3) gộp thành 1 cột trung bình tháng, bấm ▸ để mở theo tháng. Dòng xếp theo danh mục 1, danh mục 2, mã SP.",
         col_cat1: "Danh mục 1",
         col_cat2: "Danh mục 2",
         col_pn: "Mã SP",
@@ -119,6 +137,7 @@
         title_collapse: "Gộp lại thành TB tháng",
         title_avg_excl_current: "TB tháng của năm nay (từ tháng 4), không tính tháng đang chạy",
         csv_name: "trong_luong_hang_tot_theo_ma_sp",
+        csv_name_length: "chieu_dai_hang_tot_theo_ma_sp",
       },
     };
     let currentLang = "ja";
@@ -141,7 +160,8 @@
     /* =====================================================
        データ
     ===================================================== */
-    let raw = null;   // { months, rows: [{ pn, cat1Jp, cat1Vn, cat2Jp, cat2Vn, weight: {月: kg} }] }
+    let raw = null;   // { months, rows: [{ pn, dies, cat1Jp, cat1Vn, cat2Jp, cat2Vn, weight: {月: kg}, length: {月: m} }] }
+    let metric = "weight";   // weight = 良品重量（kg）、length = 良品長さ（m）
 
     async function loadData() {
       const res = await fetch("./php/report_php/get_pn_good_monthly.php");
@@ -247,8 +267,9 @@
         cat1: catName(r.cat1Jp, r.cat1Vn),
         cat2: catName(r.cat2Jp, r.cat2Vn),
         pn: r.pn ?? t().no_pn,
+        dies: r.dies,
         none: (r.cat1Jp == null && r.cat1Vn == null) || r.pn == null,
-        values: r.weight,
+        values: r[metric] ?? {},
       })).sort((a, b) =>
         (a.none - b.none) || a.cat1.localeCompare(b.cat1) || a.cat2.localeCompare(b.cat2) || a.pn.localeCompare(b.pn));
       const sums = {};
@@ -258,9 +279,11 @@
 
     function render() {
       if (!raw) return;
+      document.querySelectorAll("#metricSeg button").forEach(b => b.classList.toggle("active", b.dataset.metric === metric));
       const { columns, rows, sums, rowAvg } = buildTable();
       document.getElementById("head").innerHTML =
         `<th class="label-col">${t().col_cat1}</th><th class="label-col">${t().col_cat2}</th><th class="label-col">${t().col_pn}</th>` +
+        `<th title="${t().title_dies}">${t().col_dies}</th>` +
         columns.map(columnHeaderHtml).join("") +
         `<th title="${t().title_avg_excl_current}">${t().col_total}</th>`;
 
@@ -270,9 +293,9 @@
       }).join("");
       document.getElementById("body").innerHTML =
         rows.map(r =>
-          `<tr><td class="label-col">${esc(r.cat1)}</td><td class="label-col">${esc(r.cat2)}</td><td class="label-col pn-col">${esc(r.pn)}</td>` +
+          `<tr><td class="label-col">${esc(r.cat1)}</td><td class="label-col">${esc(r.cat2)}</td><td class="label-col pn-col">${esc(r.pn)}</td><td class="mono dies-col">${r.dies ?? ""}</td>` +
           `${cells(r.values)}<td class="total-col mono">${rowAvg(r.values) > 0 ? fmt(rowAvg(r.values)) : ""}</td></tr>`).join("") +
-        `<tr class="sum-row"><td class="label-col" colspan="3">${t().sum_row}</td>${cells(sums)}<td class="total-col mono">${fmt(rowAvg(sums))}</td></tr>`;
+        `<tr class="sum-row"><td class="label-col" colspan="4">${t().sum_row}</td>${cells(sums)}<td class="total-col mono">${fmt(rowAvg(sums))}</td></tr>`;
     }
 
     /* =====================================================
@@ -283,18 +306,25 @@
       const { columns, rows, sums, rowAvg } = buildTable();
       const n = v => (v ? v.toFixed(1) : "");
       const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-      const head = [t().col_cat1, t().col_cat2, t().col_pn].concat(columns.map(columnLabel), [t().col_total]);
+      const head = [t().col_cat1, t().col_cat2, t().col_pn, t().col_dies].concat(columns.map(columnLabel), [t().col_total]);
       const line = (labels, values) => labels.concat(columns.map(c => n(columnValue(values, c))), [n(rowAvg(values))]).map(q).join(",");
       const lines = [head.map(q).join(",")]
-        .concat(rows.map(r => line([r.cat1, r.cat2, r.pn], r.values)))
-        .concat([line([t().sum_row, "", ""], sums)]);
+        .concat(rows.map(r => line([r.cat1, r.cat2, r.pn, r.dies ?? ""], r.values)))
+        .concat([line([t().sum_row, "", "", ""], sums)]);
       const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${t().csv_name}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `${metric === "length" ? t().csv_name_length : t().csv_name}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
     }
+
+    document.getElementById("metricSeg").addEventListener("click", e => {
+      const b = e.target.closest("button[data-metric]");
+      if (!b) return;
+      metric = b.dataset.metric;
+      render();
+    });
 
     setLang(currentLang);
     loadData();
