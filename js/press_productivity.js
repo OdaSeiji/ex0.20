@@ -123,9 +123,9 @@ function ppCauseLabels(){
  const select=document.getElementById('pp-causes');
  const labels=[
    ppTr('要因を選択','Chọn nguyên nhân'),
-   ppTr('人','Con người'),
-   ppTr('設備','Máy móc'),
-   ppTr('方法','Phương pháp')
+   ppTr('人（訓練中・機械調整の補助）','Con người (học việc, cần hỗ trợ chỉnh máy)'),
+   ppTr('設備（設備不具合・切断用ラック不足）','Máy móc (lỗi thiết bị, thiếu rack cắt…)'),
+   ppTr('方法（減速・押出方法の変更）','Phương pháp (giảm tốc, thay đổi cách đùn)')
  ];
  document.getElementById('pp-cause-title').textContent=ppTr('主な要因（必須）','Nguyên nhân chính *');
  Array.from(select.options).forEach((option,i)=>option.textContent=labels[i]);
@@ -133,13 +133,8 @@ function ppCauseLabels(){
 }
 function ppCauseHint(){
  const select=document.getElementById('pp-causes');
- const hints={
-   '4M-MAN':ppTr('作業者が訓練中、または機械調整に補助が必要。','Người vận hành đang học việc hoặc cần hỗ trợ khi chỉnh máy.'),
-   '4M-MACHINE':ppTr('設備の不具合、切断用ラックの不足など。','Lỗi thiết bị, thiếu rack cắt…'),
-   '4M-METHOD':ppTr('押出速度の低減、押出方法の変更。','Giảm tốc, thay đổi phương pháp đùn.')
- };
- document.getElementById('pp-cause-hint').textContent=hints[select.value] ||
-   (select.dataset.legacy ? ppTr('旧分類：材料。要因を再選択してください。','Nhóm cũ là Nguyên vật liệu. Vui lòng chọn lại nguyên nhân.') : '');
+ select.title=select.selectedOptions[0]?.textContent || '';
+ document.getElementById('pp-cause-hint').textContent=(!select.value && select.dataset.legacy ? ppTr('旧分類：材料。要因を再選択してください。','Nhóm cũ là Nguyên vật liệu. Vui lòng chọn lại nguyên nhân.') : '');
 }
 function ppReasonValue(){
  const group=document.getElementById('pp-causes');

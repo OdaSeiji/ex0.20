@@ -787,7 +787,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #pp-cycle #pp-share-fill,#pp-cycle .pp-green{background:var(--ex-run)}
 #pp-cycle .pp-share-legend{color:var(--ex-muted)}
 </style>
-<script src="./js/press_productivity.js?v=20261212-select-03"></script>
+<script src="./js/press_productivity.js?v=20261212-select-04"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -1072,9 +1072,9 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
         <label for="pp-causes" id="pp-cause-title">主な要因（必須）</label>
         <select id="pp-causes" aria-required="true" aria-describedby="pp-cause-hint">
           <option value="" disabled selected>要因を選択</option>
-          <option value="4M-MAN">人</option>
-          <option value="4M-MACHINE">設備</option>
-          <option value="4M-METHOD">方法</option>
+          <option value="4M-MAN">人（訓練中・機械調整の補助）</option>
+          <option value="4M-MACHINE">設備（設備不具合・切断用ラック不足）</option>
+          <option value="4M-METHOD">方法（減速・押出方法の変更）</option>
         </select>
         <small id="pp-cause-hint"></small>
         <label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
