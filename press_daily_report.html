@@ -777,12 +777,21 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #pp-cycle[data-state="ok"][data-trend="faster"] :is(#pp-diff,#pp-now){color:var(--ex-ok)}
 #pp-cycle[data-state="bad"] :is(#pp-diff,#pp-now,.pp-status,#pp-reason-label){color:var(--ex-error)}
 #pp-cycle[data-state="bad"] #pp-reason{border-color:var(--ex-invalid-line)}
+#pp-cycle #pp-reason-wrap:not([hidden]){height:auto}
+#pp-cycle #pp-causes{border:0;margin:0 0 6px;padding:0;min-width:0}
+#pp-causes legend{font-weight:600;padding:0 0 4px}
+#pp-cycle #pp-causes label{display:flex;gap:6px;align-items:flex-start;white-space:normal;text-align:left;padding:5px;margin:0 0 4px;cursor:pointer;border:1px solid #cedae6;border-radius:4px;background:white;color:#203951;line-height:1.35;font-size:12px}
+#pp-cycle #pp-causes input{appearance:auto;flex:none;width:15px;height:15px;margin:1px 0;accent-color:#006ab5}
+#pp-causes small{display:block;font-size:12px;color:#45596c}
+#pp-cycle #pp-causes label:has(:checked){background:#edf7ff;border-color:#0078d4}
+html[lang="vi"] #pp-causes [lang="ja"],html[lang="ja"] #pp-causes [lang="vi"]{display:none}
+#pp-cycle #pp-reason{height:58px;max-height:none;resize:vertical}
 #pp-cycle[data-explained="yes"] #pp-reason{border-color:#73aa87}
 #pp-cycle .pp-share-track,#pp-cycle .pp-yellow{background:var(--ex-stop)}
 #pp-cycle #pp-share-fill,#pp-cycle .pp-green{background:var(--ex-run)}
 #pp-cycle .pp-share-legend{color:var(--ex-muted)}
 </style>
-<script src="./js/press_productivity.js?v=20261206-16"></script>
+<script src="./js/press_productivity.js?v=20261212-01"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -1063,7 +1072,14 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
           <div class="pp-share-legend"><span><i class="pp-green"></i><span id="pp-green-label"></span></span><span><i class="pp-yellow"></i><span id="pp-yellow-label"></span></span></div>
         </div>
         <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
-        <div id="pp-reason-wrap" hidden><label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
+        <div id="pp-reason-wrap" hidden>
+        <fieldset id="pp-causes">
+          <legend><span lang="vi">Chọn một nguyên nhân chính *</span><span lang="ja">主な要因を1つ選択（必須）</span></legend>
+          <label><input type="radio" name="pp-cause" value="01"><span><strong>01 · <span lang="vi">Chất lượng sản phẩm</span><span lang="ja">品質要因</span></strong><small><span lang="vi">Điều chỉnh tốc độ để tránh xước, sọc đen, cong xoắn hoặc sai kích thước.</span><span lang="ja">傷・黒筋・曲がり・ねじれ・寸法不良を防ぐために速度を調整。</span></small></span></label>
+          <label><input type="radio" name="pp-cause" value="02"><span><strong>02 · <span lang="vi">Thiết bị và khuôn</span><span lang="ja">設備・金型要因</span></strong><small><span lang="vi">Tốc độ bị giới hạn do áp lực cao, nhôm ra khuôn không đều hoặc thiết bị phụ không theo kịp.</span><span lang="ja">圧力上限、ダイスからの流出の偏り、付帯設備の能力により速度が制限された。</span></small></span></label>
+          <label><input type="radio" name="pp-cause" value="03"><span><strong>03 · <span lang="vi">Điều kiện sản xuất và thao tác</span><span lang="ja">生産条件・作業要因</span></strong><small><span lang="vi">Thử nghiệm hoặc cải tiến bằng cách thay đổi tốc độ ram, nhiệt độ billet, nhiệt độ khuôn hoặc cách thao tác.</span><span lang="ja">試作や改善のため、ラム速度、ビレット温度、ダイス温度、作業方法を変更。</span></small></span></label>
+        </fieldset>
+        <label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
       </div>
     </section>
     </div>
@@ -3958,7 +3974,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
           pull: pullHandlers.collect(),
           cut: cutHandlers.collect(),
           subStaff: subStaff.map(st => st.id),
-          cycle_reason: document.getElementById("pp-reason").value.trim(),
+          cycle_reason: ppReasonValue(),
         };
         const data = await postPressWithDuplicateCheck("./php/press_daily_report/update_press.php", payload, "更新に失敗しました");
 
@@ -3992,7 +4008,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
           pull: pullHandlers.collect(),
           cut: cutHandlers.collect(),
           subStaff: subStaff.map(st => st.id),
-          cycle_reason: document.getElementById("pp-reason").value.trim(),
+          cycle_reason: ppReasonValue(),
         };
         const data = await postPressWithDuplicateCheck("./php/press_daily_report/save_press.php", payload, "保存に失敗しました");
 

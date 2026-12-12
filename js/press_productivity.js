@@ -2,7 +2,7 @@
 let ppKey='',ppRef=null,ppState='idle',ppSerial=0,ppBusy=false,ppDirectiveSerial=0,ppDirectivePending=false;
 const ppTr=(ja,vi)=>currentLang==='vi'?vi:ja;
 function ppSeconds(t){let s=String(t??'').trim();if(/^\d{4}$/.test(s))s=s.slice(0,2)+':'+s.slice(2);const m=/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(s);return m?+m[1]*3600+ +m[2]*60+ +(m[3]||0):NaN;}
-function ppReset(){ppKey='';ppRef=null;ppState='idle';ppSerial++;ppDirectiveSerial++;ppDirectivePending=false;document.getElementById('pp-reason').value='';document.querySelector('.layout').inert=false;}
+function ppReset(){ppKey='';ppRef=null;ppState='idle';ppSerial++;ppDirectiveSerial++;ppDirectivePending=false;ppRestoreReason('');document.querySelector('.layout').inert=false;}
 function ppSetReference(p){
  const key=JSON.stringify([p.dies_id,p.press_directive_id,p.billet_size,p.press_date_at,p.press_start_at,editingPressId]);
  if(key===ppKey)return;ppKey=key;ppRef=null;ppState='loading';const serial=++ppSerial;
@@ -84,7 +84,7 @@ function ppRender(){
  document.querySelector('#summary__table').inert=ppBusy;document.getElementById('cancel-edit__button').disabled=ppBusy;
  const set=(id,x)=>document.getElementById(id).textContent=x;
  set('pp-cycle-label',ppTr('ビレット1本当たりの押出時間（分）','Thời gian đùn 1 Billet (phút)'));set('pp-prev-label',ppTr('前回','Lần trước'));set('pp-now-label',ppTr('今回','Lần này'));set('pp-diff-label',ppTr('差','Chênh lệch'));set('pp-reason-label',ppTr('押出時間が長くなった理由（必須）','Lý do đùn lâu hơn (bắt buộc)'));
- reason.placeholder=ppTr('減速の有無・対象ビレットNo.・理由を記入','Có giảm tốc độ đùn không? Billet số mấy? Tại sao?');
+
  set('pp-prev','—');set('pp-now','—');set('pp-diff','—');wrap.hidden=true;box.dataset.state='idle';box.dataset.trend='equal';box.dataset.explained='no';msg.textContent='';
  ppMetrics();
  const retry=document.getElementById('pp-retry');retry.hidden=true;retry.textContent=ppTr('再取得','Thử lại');
@@ -109,14 +109,28 @@ function ppRender(){
  set('pp-prev',old.toFixed(2)+ppTr(' 分',' phút'));
  set('pp-diff',comparison>0?ppTr(pct+'% 長い','Lâu hơn '+pct+'%'):comparison<0?ppTr(pct+'% 短い','Nhanh hơn '+pct+'%'):ppTr('同じ 0.0%','Bằng nhau 0,0%'));
  box.dataset.trend=comparison>0?'slower':comparison<0?'faster':'equal';
- const reasonGiven=!!reason.value.trim();
  box.dataset.state=needsReason?'bad':'ok';wrap.hidden=!needsReason;
+ const reasonGiven=!!ppReasonValue();
  box.dataset.explained=needsReason&&reasonGiven?'yes':'no';
- if(fast){set('pp-reason-label',ppTr('押出時間が短くなった理由（必須）','Lý do đùn nhanh hơn (bắt buộc)'));reason.placeholder=ppTr('開始・終了時刻、停止時間、ビレット数を確認し、短縮理由を入力','Kiểm tra Start/End, thời gian dừng và số Billet trước khi nhập lý do');}
+ set('pp-reason-label',ppTr('詳細（必須）','Giải thích chi tiết (bắt buộc)'));
+ reason.placeholder=ppTr('現象、対象ビレットNo.、変更前後のラム速度と理由を記入','Ghi hiện tượng, billet số mấy, lý do và tốc độ ram trước → sau nếu có thay đổi.');
  msg.textContent=(slow?ppTr('前回より5%超長い。停止時間の記録を確認し、減速の有無・対象ビレット・理由を記入してください。','Lâu hơn lần trước trên 5%. Kiểm tra thời gian dừng và giải thích nguyên nhân.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')));
  if(ppRef.legacy_warning)msg.textContent+=ppTr('\n前回の停止記録は旧基準です。','\nLịch sử: mã dừng theo dữ liệu cũ, cần đối chiếu.');
  if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
  return !needsReason||reasonGiven;
 }
-function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);document.getElementById('pp-reason').value=m?m[1]:'';if(m)el.value=el.value.slice(0,m.index);}
-function ppInit(){document.getElementById('pp-retry').addEventListener('click',()=>{ppKey='';checkAllRequiredFields();});new MutationObserver(()=>checkAllRequiredFields()).observe(document.querySelector('#time__table tbody'),{childList:true,subtree:true});document.getElementById('pp-reason').addEventListener('input',checkAllRequiredFields);}
+function ppReasonValue(){
+ const group=document.querySelector('#pp-causes input:checked');
+ const detail=document.getElementById('pp-reason').value.trim();
+ return group && detail && !document.getElementById('pp-reason-wrap').hidden
+   ? '[PP-'+group.value+'] '+detail : '';
+}
+function ppRestoreReason(saved){
+ const match=saved.match(/^\[PP-(0[123])\] (.*)$/);
+ document.querySelectorAll('#pp-causes input').forEach(el=>el.checked=el.value===match?.[1]);
+ document.getElementById('pp-reason').value=match?match[2]:saved;
+}
+function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);ppRestoreReason(m?m[1]:'');if(m)el.value=el.value.slice(0,m.index);}
+function ppInit(){
+ document.getElementById('pp-causes').addEventListener('change',checkAllRequiredFields);
+ document.getElementById('pp-retry').addEventListener('click',()=>{ppKey='';checkAllRequiredFields();});new MutationObserver(()=>checkAllRequiredFields()).observe(document.querySelector('#time__table tbody'),{childList:true,subtree:true});document.getElementById('pp-reason').addEventListener('input',checkAllRequiredFields);}
