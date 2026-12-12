@@ -17,7 +17,7 @@ $stmt = $pdo->prepare("
     LEFT JOIN m_production_numbers p ON p.id = v.production_number_id
     WHERE t.dies_id = :dies_id
     ORDER BY CASE WHEN t.id = :include_id THEN 0 ELSE 1 END, t.plan_date_at DESC, t.id DESC
-    LIMIT 10
+    LIMIT 100
 ");
 $stmt->execute([":dies_id" => $diesId, ":include_id" => $includeId]);
 echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC), JSON_UNESCAPED_UNICODE);

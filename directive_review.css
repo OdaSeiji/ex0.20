@@ -1,0 +1,149 @@
+#refBar,
+#formCard #reviewLine,
+#refHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  padding: 4px 0;
+  color: #174b78;
+}
+#refBar button,
+#refDialog button,
+#refDialog select,
+#refDialog input:not([type="checkbox"]),
+#formCard #reviewLine select {
+  font: inherit;
+  border: 1px solid #b6cde3;
+  background: white;
+  color: #174b78;
+  border-radius: 4px;
+  padding: 5px 9px;
+  cursor: pointer;
+  width: auto;
+  height: auto;
+}
+#refBar button:hover,
+#refDialog button:hover {
+  background: #eaf2fa;
+}
+#refBar .chosen,
+#refDialog .chosen {
+  background: #174b78;
+  color: white;
+}
+#refDialog button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#refDialog {
+  width: min(1080px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  border: 1px solid #b6cde3;
+  border-radius: 8px;
+  color: #24384d;
+  font:
+    13px Arial,
+    sans-serif;
+  padding: 0 16px 16px;
+}
+#refDialog::backdrop {
+  background: #0b254964;
+}
+#refHead {
+  position: sticky;
+  top: 0;
+  background: white;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #dae3ee;
+  z-index: 2;
+}
+#refDialog table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  margin: 8px 0 14px;
+}
+#refDialog td,
+#refDialog th {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 250px;
+  padding: 6px;
+  border-bottom: 1px solid #dde5ed;
+}
+#refDialog th {
+  background: #eaf2fa;
+  color: #174b78;
+}
+#refDialog button,
+#refDialog select {
+  margin: 3px;
+}
+#refDialog tr.different,
+#formCard input.from-ref,
+#formCard select.from-ref {
+  background: #e5f2ff !important;
+  color: #154c89;
+}
+#formCard #reviewLine input,
+#refDialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  accent-color: #005bac;
+}
+#qualityWatch:not(:empty),
+#refDialog .warn {
+  padding: 6px 9px;
+  background: #fff5e1;
+  color: #884600;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#qualityWatch {
+  max-height: 62px;
+  overflow: auto;
+}
+#formCard #speedKpi {
+  height: auto;
+  max-height: none;
+  flex-wrap: wrap;
+}
+#formCard #ramReasonRow:not(.reason-required):not(.reason-selected) {
+  display: none;
+}
+#speedKpi .gain {
+  color: #087344;
+}
+#speedKpi .loss {
+  color: #b42318;
+}
+#sourceLabel {
+  font-size: 12px;
+  font-weight: bold;
+}
+#formCard #reviewLine {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px 16px;
+}
+#qualityWatch summary {
+  cursor: pointer;
+  color: #174b78;
+  font-weight: bold;
+}
+#qualityWatch details[open] div {
+  white-space: pre-line;
+}
+#qualityWatch:has(details[open]) {
+  max-height: 180px;
+}
+#refList {
+  overflow-x: auto;
+}

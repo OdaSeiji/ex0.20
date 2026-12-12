@@ -78,7 +78,11 @@
         const specific_weight = data.specific_weight != null ? data.specific_weight + "kg/m" : "";
         const ratio = data.ratio != null ? Math.round(data.ratio) : "";
         const nbn = (data.nbn ?? "") + "*" + (data.hole ?? "");
-        const previous_press_note = escapePrintText(data.previous_press_note);
+        // Keep the action legible in the printed note. Reference IDs remain in the saved record.
+        const previous_press_note = escapePrintText(String(data.previous_press_note ?? "")
+          .replace(/^\[REF\].*$/gm, "")
+          .replace(/^\[(?:ACT-0[1-7]|RAM-0[123])\] /gm, "")
+          .split(/\r?\n/).filter(Boolean).join(" · "));
         const staff_name = data.staff_name ?? "";
         const issue_date = data.issue_date ?? "";
         const billet_input_quantity = data.billet_input_quantity + "billet";

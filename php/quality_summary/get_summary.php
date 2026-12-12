@@ -31,6 +31,10 @@ $ngCols = implode(",\n", array_map(fn($c) => "    t10.code_{$c}", $ngCodes));
 
 $where  = ["m_dies.die_number LIKE :die_number"];
 $params = [":die_number" => $dieNumber . "%"];
+if (($_GET['exact'] ?? '') === '1' && $dieNumber !== '') {
+    $where = ['m_dies.die_number = :die_number'];
+    $params[':die_number'] = $dieNumber;
+}
 if ($machine > 0) {
     $where[] = "t_press.press_machine_no = :machine";
     $params[":machine"] = $machine;
