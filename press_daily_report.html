@@ -778,20 +778,16 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #pp-cycle[data-state="bad"] :is(#pp-diff,#pp-now,.pp-status,#pp-reason-label){color:var(--ex-error)}
 #pp-cycle[data-state="bad"] #pp-reason{border-color:var(--ex-invalid-line)}
 #pp-cycle #pp-reason-wrap:not([hidden]){height:auto}
-#pp-cycle #pp-causes{border:0;margin:0 0 6px;padding:0;min-width:0}
-#pp-causes legend{font-weight:600;padding:0 0 4px}
-#pp-cycle #pp-causes label{display:flex;gap:6px;align-items:flex-start;white-space:normal;text-align:left;padding:5px;margin:0 0 4px;cursor:pointer;border:1px solid #cedae6;border-radius:4px;background:white;color:#203951;line-height:1.35;font-size:12px}
-#pp-cycle #pp-causes input{appearance:auto;flex:none;width:15px;height:15px;margin:1px 0;accent-color:#006ab5}
-#pp-cycle #pp-causes label small{display:block;font-weight:400;font-size:12px;color:#45596c}
-#pp-cycle #pp-causes label:has(:checked){background:#edf7ff;border-color:#0078d4}
-html[lang="vi"] #pp-causes [lang="ja"],html[lang="ja"] #pp-causes [lang="vi"]{display:none}
+#pp-cycle #pp-causes{display:block;width:100%;height:31px;margin:3px 0 5px;padding:3px 7px;border:1px solid #aabed0;border-radius:4px;background:white;color:#203951;font-size:13px}
+#pp-cycle #pp-cause-hint{display:block;font-size:12px;line-height:1.35;color:#45596c;margin-bottom:5px}
+#pp-cycle #pp-cause-hint:empty{display:none}
 #pp-cycle #pp-reason{height:58px;max-height:none;resize:vertical}
 #pp-cycle[data-explained="yes"] #pp-reason{border-color:#73aa87}
 #pp-cycle .pp-share-track,#pp-cycle .pp-yellow{background:var(--ex-stop)}
 #pp-cycle #pp-share-fill,#pp-cycle .pp-green{background:var(--ex-run)}
 #pp-cycle .pp-share-legend{color:var(--ex-muted)}
 </style>
-<script src="./js/press_productivity.js?v=20261212-4m-02"></script>
+<script src="./js/press_productivity.js?v=20261212-select-03"></script>
 </head>
 <body>
   <div class="lang-buttons">
@@ -1073,13 +1069,14 @@ html[lang="vi"] #pp-causes [lang="ja"],html[lang="ja"] #pp-causes [lang="vi"]{di
         </div>
         <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
         <div id="pp-reason-wrap" hidden>
-        <fieldset id="pp-causes">
-          <legend><span lang="vi">4M · Chọn một nguyên nhân chính *</span><span lang="ja">4M · 主な要因を1つ選択（必須）</span></legend>
-          <label><input type="radio" name="pp-cause" value="4M-MAN"><span><strong>Man · <span lang="vi">Con người</span><span lang="ja">人</span></strong><small><span lang="vi">Người vận hành đang học việc hoặc cần hỗ trợ khi chỉnh máy.</span><span lang="ja">作業者が訓練中、または機械調整に補助が必要。</span></small></span></label>
-          <label><input type="radio" name="pp-cause" value="4M-MACHINE"><span><strong>Machine · <span lang="vi">Máy móc và khuôn</span><span lang="ja">設備・金型</span></strong><small><span lang="vi">Lỗi thiết bị, thiếu rack cắt hoặc khuôn ra nhôm không đều.</span><span lang="ja">設備の不具合、切断用ラックの不足、ダイスからの流出ムラ。</span></small></span></label>
-          <label><input type="radio" name="pp-cause" value="4M-MATERIAL"><span><strong>Material · <span lang="vi">Nguyên vật liệu</span><span lang="ja">材料</span></strong><small><span lang="vi">Độ cứng, thành phần hợp kim hoặc bề mặt billet khác thường.</span><span lang="ja">ビレットの硬さ、合金成分、表面状態に異常がある。</span></small></span></label>
-          <label><input type="radio" name="pp-cause" value="4M-METHOD"><span><strong>Method · <span lang="vi">Phương pháp</span><span lang="ja">方法</span></strong><small><span lang="vi">Chủ động giảm tốc độ đùn để tránh NG, thay đổi phương pháp đùn hoặc điều chỉnh nhiệt độ cài đặt.</span><span lang="ja">不良防止のための押出速度の低減、押出方法の変更、設定温度の調整。</span></small></span></label>
-        </fieldset>
+        <label for="pp-causes" id="pp-cause-title">主な要因（必須）</label>
+        <select id="pp-causes" aria-required="true" aria-describedby="pp-cause-hint">
+          <option value="" disabled selected>要因を選択</option>
+          <option value="4M-MAN">人</option>
+          <option value="4M-MACHINE">設備</option>
+          <option value="4M-METHOD">方法</option>
+        </select>
+        <small id="pp-cause-hint"></small>
         <label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
       </div>
     </section>
@@ -1551,6 +1548,7 @@ html[lang="vi"] #pp-causes [lang="ja"],html[lang="ja"] #pp-causes [lang="vi"]{di
       currentLang = lang;
       localStorage.setItem("lang", lang);
       document.documentElement.lang = lang;
+      ppCauseLabels();
       const t = dict[lang];
       document.querySelectorAll("[data-key]").forEach(el => {
         const v = t[el.dataset.key];

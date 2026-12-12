@@ -119,18 +119,43 @@ function ppRender(){
  if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
  return !needsReason||reasonGiven;
 }
+function ppCauseLabels(){
+ const select=document.getElementById('pp-causes');
+ const labels=[
+   ppTr('要因を選択','Chọn nguyên nhân'),
+   ppTr('人','Con người'),
+   ppTr('設備','Máy móc'),
+   ppTr('方法','Phương pháp')
+ ];
+ document.getElementById('pp-cause-title').textContent=ppTr('主な要因（必須）','Nguyên nhân chính *');
+ Array.from(select.options).forEach((option,i)=>option.textContent=labels[i]);
+ ppCauseHint();
+}
+function ppCauseHint(){
+ const select=document.getElementById('pp-causes');
+ const hints={
+   '4M-MAN':ppTr('作業者が訓練中、または機械調整に補助が必要。','Người vận hành đang học việc hoặc cần hỗ trợ khi chỉnh máy.'),
+   '4M-MACHINE':ppTr('設備の不具合、切断用ラックの不足など。','Lỗi thiết bị, thiếu rack cắt…'),
+   '4M-METHOD':ppTr('押出速度の低減、押出方法の変更。','Giảm tốc, thay đổi phương pháp đùn.')
+ };
+ document.getElementById('pp-cause-hint').textContent=hints[select.value] ||
+   (select.dataset.legacy ? ppTr('旧分類：材料。要因を再選択してください。','Nhóm cũ là Nguyên vật liệu. Vui lòng chọn lại nguyên nhân.') : '');
+}
 function ppReasonValue(){
- const group=document.querySelector('#pp-causes input:checked');
+ const group=document.getElementById('pp-causes');
  const detail=document.getElementById('pp-reason').value.trim();
- return group && detail && !document.getElementById('pp-reason-wrap').hidden
+ return group.value && detail && !document.getElementById('pp-reason-wrap').hidden
    ? '[PP-'+group.value+'] '+detail : '';
 }
 function ppRestoreReason(saved){
  const match=saved.match(/^\[PP-(4M-(?:MAN|MACHINE|MATERIAL|METHOD))\] (.*)$/);
- document.querySelectorAll('#pp-causes input').forEach(el=>el.checked=el.value===match?.[1]);
+ const select=document.getElementById('pp-causes');
+ select.dataset.legacy=match?.[1]==='4M-MATERIAL'?'1':'';
+ select.value=select.dataset.legacy?'':(match?.[1]||'');
+ ppCauseHint();
  document.getElementById('pp-reason').value=match?match[2]:saved;
 }
 function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);ppRestoreReason(m?m[1]:'');if(m)el.value=el.value.slice(0,m.index);}
 function ppInit(){
- document.getElementById('pp-causes').addEventListener('change',checkAllRequiredFields);
+ document.getElementById('pp-causes').addEventListener('change',()=>{ppCauseHint();checkAllRequiredFields();});
  document.getElementById('pp-retry').addEventListener('click',()=>{ppKey='';checkAllRequiredFields();});new MutationObserver(()=>checkAllRequiredFields()).observe(document.querySelector('#time__table tbody'),{childList:true,subtree:true});document.getElementById('pp-reason').addEventListener('input',checkAllRequiredFields);}
