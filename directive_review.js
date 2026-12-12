@@ -54,12 +54,32 @@ function localizeReview() {
     "Đã kiểm tra điều kiện đùn và chất lượng",
     "押出条件・品質確認済",
   );
-  byId("fNote").placeholder = queueText(
+  byId("fNote").dataset.actionHint = queueText(
     "Ghi hành động cụ thể hoặc lý do chưa thể cải tiến và đối sách.",
     "改善内容または理由と対策を記入",
   );
 }
+function hasRamExplanation() {
+  if (ramNeedsReason) return !!ramLabels[byId("ramReason").value];
+  return currentExisting && !ramWasEdited() && !!savedReason;
+}
+function syncReviewRequirements() {
+  const optional = hasRamExplanation();
+  const purpose = byId("purpose"), note = byId("fNote");
+  purpose.options[0].textContent = optional
+    ? queueText("Mục đích (tùy chọn)", "変更目的（任意）")
+    : queueText(...purposes[0]);
+  purpose.required = note.required = !optional;
+  fieldGroup("fNote").querySelector(".fi-label").textContent = optional
+    ? queueText("Ghi chú (tùy chọn)", "備考（任意）")
+    : dict[currentLang()].lbl_note;
+  note.placeholder = optional
+    ? queueText("Đã có lý do không tăng Ram. Có thể để trống.", "増速しない理由を選択済み。空欄可。")
+    : note.dataset.actionHint;
+  return optional;
+}
 function validAction(s) {
+  if (hasRamExplanation()) return !/^\[(?:REF|RAM-|ACT-)/m.test(s.trim());
   return (
     [...s.trim()].length >= 3 &&
     /[\p{L}\p{N}]/u.test(s) &&
@@ -81,7 +101,7 @@ function loadReview(row) {
 function reviewNote() {
   const code = byId("purpose").value;
   return [
-    "[ACT-" + code + "] " + purposes[Number(code)][0],
+    code ? "[ACT-" + code + "] " + purposes[Number(code)][0] : "",
     reviewSource ? "[REF] " + reviewSource : "",
     currentExisting && !ramWasEdited() ? savedReason : "",
     ramNote(),
@@ -269,7 +289,7 @@ function renderTrend(el, add) {
     if (c && a.ton < b.ton && b.ton < c.ton)
       warnings.push(t("Ton/h giảm 2 lần liên tiếp", "生産性が2回連続低下"));
   }
-  if (a?.r.previous_press_note?.startsWith("[ACT-")) {
+  if (/^\[(ACT-|RAM-)/m.test(a?.r.previous_press_note || "")) {
     const details = element("details"),
       summary = element(
         "summary",

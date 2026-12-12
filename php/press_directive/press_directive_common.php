@@ -38,14 +38,11 @@ function bindDirectiveValues($stmt, $p) {
 function validateDirectiveConditions($pdo, $body, $existing = null) {
     // The review and reference travel with the existing bilingual directive note.
     $note = trim((string)($body["previous_press_note"] ?? ""));
-    if (($body["conditions_checked"] ?? false) !== true ||
-        !preg_match('/^\\[ACT-0[1-7]\\] [^\\r\\n]+/u', $note)) {
-        throw new RuntimeException("Xác nhận mục đích và điều kiện đùn / 目的と条件を確認してください");
-    }
-    $action = trim(preg_replace('/^\\[(?:ACT-0[1-7]|RAM-0[123]|REF)\\].*$/mu', '', $note));
-    if (!preg_match('/[\\p{L}\\p{N}]/u', $action) || !preg_match('/.{3}/us', $action)) {
-        throw new RuntimeException("Nhập hành động hoặc giải trình / 改善内容または理由を入力");
-    }
+    if (($body["conditions_checked"] ?? false) !== true)
+        throw new RuntimeException("Xác nhận điều kiện đùn / 条件を確認してください");
+    if ((int)($body["incharge_person_id"] ?? 0) < 1)
+        throw new RuntimeException("Chọn người tạo phiếu / 担当者を選択");
+    $hasReason = preg_match('/^\[RAM-0[123]\](?:\s|$)/m', $note);
     foreach (['billet_temperature'=>[400,550], 'die_temperature'=>[400,550],
               'die_heating_time'=>[1,8], 'discard_thickness'=>[0,150],
               'initial'=>[0,100], 'sub_initial'=>[0,100]] as $field=>[$min,$max]) {
@@ -60,8 +57,27 @@ function validateDirectiveConditions($pdo, $body, $existing = null) {
     $ram = $body["ram_speed"] ?? null;
     if (!is_numeric($ram) || (float)$ram <= 0 || (float)$ram >= 50)
         throw new RuntimeException("Invalid Ram speed");
-    if ((int)($body["pressing_type_id"] ?? 0) !== 3) return;
-    if ($existing && (float)$existing["ram_speed"] === (float)$ram) return;
+    if ((int)($body["pressing_type_id"] ?? 0) === 3) {
+        if ($existing && (float)$existing["ram_speed"] === (float)$ram) {
+            if ($hasReason) return;
+        } elseif (directiveNeedsRamReason($pdo, $body, $existing)) {
+            if (!$hasReason)
+                throw new RuntimeException("Chọn lý do không tăng Ram / 増速しない理由を選択してください");
+            // A recorded reason fulfills both the purpose and explanation requirements.
+            return;
+        }
+    }
+    if (!preg_match('/^\[ACT-0[1-7]\] [^\r\n]+/u', $note))
+        throw new RuntimeException("Chọn mục đích / 目的を選択");
+    $action = trim(preg_replace('/^\[(?:ACT-0[1-7]|RAM-0[123]|REF)\].*$/mu', '', $note));
+    if (!preg_match('/[\p{L}\p{N}]/u', $action) || !preg_match('/.{3}/us', $action))
+        throw new RuntimeException("Nhập hành động hoặc giải trình / 改善内容または理由を入力");
+}
+
+function directiveNeedsRamReason($pdo, $body, $existing) {
+    $machine = (int)$body["press_machine"];
+    $size = (int)$body["billet_size"];
+    $ram = (float)$body["ram_speed"];
     // Same reference window and criteria as get_directive_history.php; do not use current or future directives.
     $stmt = $pdo->prepare("SELECT h.ram_speed FROM (
       SELECT id, plan_date_at, die_production_number_variant_id, press_machine, billet_size, pressing_type_id, ram_speed
@@ -74,7 +90,5 @@ function validateDirectiveConditions($pdo, $body, $existing = null) {
     $stmt->execute([":die"=>(int)$body["dies_id"],":include_id"=>$id,":exclude_id"=>$id,":date"=>$body["plan_date_at"],
         ":variant"=>(int)($body["die_production_number_variant_id"]??0),":machine"=>$machine,":size"=>$size]);
     $base = $stmt->fetchColumn();
-    if ($base !== false && (float)$ram < (float)$base + 0.1 - 0.00000001 &&
-        !preg_match('/^\[RAM-0[123]\](?:\s|$)/m', (string)($body["previous_press_note"] ?? "")))
-        throw new RuntimeException("Chọn lý do không tăng Ram / 増速しない理由を選択してください");
+    return $base !== false && $ram < (float)$base + 0.1 - 0.00000001;
 }

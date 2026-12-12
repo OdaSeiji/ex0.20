@@ -1046,7 +1046,7 @@ body{padding-bottom:108px!important}#formCard .btn-row#actionBar{position:fixed;
 
 		<dialog id="refDialog"><div id="refHead"></div><div id="refCompare"></div></dialog>
 
-<script src="./directive_review.js?v=2"></script>
+<script src="./directive_review.js?v=3"></script>
 <script>
 			/* ── 多言語辞書 ── */
 			const dict = {
@@ -1387,7 +1387,7 @@ function checkAllComplete() {
  syncBilletOptions();renderSpeedKpi();
  const issues=[];
  byId('reviewLine').inert=saving||queueBusy;
- if(!byId('purpose').value)issues.push(['purpose',queueText('Mục đích','目的')]);
+ if(!syncReviewRequirements()&&!byId('purpose').value)issues.push(['purpose',queueText('Mục đích','目的')]);
  if(!byId('reviewed').checked)issues.push(['reviewed',queueText('Xác nhận điều kiện','条件確認')]);
  if(!selectedDie)issues.push(['dieSearchInput',queueText('Mã khuôn','型番')]);
  if(!selectedVariant)issues.push(['productSelect',queueText('Mã SP','品番')]);
