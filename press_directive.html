@@ -648,7 +648,7 @@ tr.selected td,.die-dropdown .active{background:var(--ui-selected)}
 #speedKpi[data-state="up"] span:last-child strong{color:#166534}
 @media(max-width:700px){#speedKpi{gap:3px 10px}#speedKpi span{white-space:normal}}
 
-#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1025px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}#speedKpi,#speedKpi:empty{height:36px;min-height:36px;max-height:36px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;box-sizing:border-box}#speedKpi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ram-reason-row{display:flex;align-items:center;height:32px;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}.ram-reason-row select{height:26px;min-width:180px;border:1px solid #CBD4DF;border-radius:3px}.ram-reason-row label{font-weight:bold;color:#263547}.ram-reason-row span{color:#65758a}.ram-input-wrap{display:flex;min-width:0;width:100%;align-items:stretch}.ram-input-wrap input{flex:1;min-width:0;width:0!important}.ram-steppers{display:flex;flex-direction:column;width:23px;flex:none;height:28px}.ram-steppers button{padding:0;height:14px;line-height:12px;font-size:9px;border:1px solid #CBD4DF;background:#F4F6F8;color:#1A478F;cursor:pointer}.ram-steppers button:hover{background:#E7EFFB}#formCard .changed-value{background:#EAF1FC!important}#formCard #fRamSpeed.ram-hold{background:#FFF4D6!important;color:#925400;border-color:#D6B35B}#formCard #fRamSpeed.ram-review{background:#FFF0F0!important;color:#B42318;border-color:#C62828}#formCard #fRamSpeed.ram-up{background:#EAF5EC!important;color:#167044;border-color:#70A881}
+#historyCard .history-scroll{height:120px;overflow:auto}#historyCard table{min-width:1090px;table-layout:fixed}#historyCard td,#historyCard th{font-size:11px;line-height:16px;padding:3px 5px}#historyCard .history-defects{color:#b42318;font-weight:600}#speedKpi,#speedKpi:empty{height:36px;min-height:36px;max-height:36px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;box-sizing:border-box}#speedKpi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ram-reason-row{display:flex;align-items:center;height:32px;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap}.ram-reason-row select{height:26px;min-width:180px;border:1px solid #CBD4DF;border-radius:3px}.ram-reason-row label{font-weight:bold;color:#263547}.ram-reason-row span{color:#65758a}.ram-input-wrap{display:flex;min-width:0;width:100%;align-items:stretch}.ram-input-wrap input{flex:1;min-width:0;width:0!important}.ram-steppers{display:flex;flex-direction:column;width:23px;flex:none;height:28px}.ram-steppers button{padding:0;height:14px;line-height:12px;font-size:9px;border:1px solid #CBD4DF;background:#F4F6F8;color:#1A478F;cursor:pointer}.ram-steppers button:hover{background:#E7EFFB}#formCard .changed-value{background:#EAF1FC!important}#formCard #fRamSpeed.ram-hold{background:#FFF4D6!important;color:#925400;border-color:#D6B35B}#formCard #fRamSpeed.ram-review{background:#FFF0F0!important;color:#B42318;border-color:#C62828}#formCard #fRamSpeed.ram-up{background:#EAF5EC!important;color:#167044;border-color:#70A881}
 #speedKpi,#speedKpi:empty{height:44px;min-height:44px;max-height:44px;gap:10px;padding:4px 8px}
 #speedKpi .prior-productivity{display:inline-flex;flex:none;align-items:center;gap:7px;max-width:none;height:34px;padding:0 10px;background:#1A478F;color:#fff;border-radius:3px;box-sizing:border-box;white-space:nowrap;overflow:hidden}
 #speedKpi .prior-productivity-label{font-size:10px;font-weight:700;letter-spacing:.15px;color:#fff}
@@ -667,6 +667,20 @@ body{padding-bottom:108px!important}#formCard .btn-row#actionBar{position:fixed;
 .queue-batch{padding:6px 8px;border-bottom:1px solid #CBD4DF;display:flex;flex-direction:column;gap:3px}.queue-batch button{background:#1A478F;color:#fff;border:1px solid #1A478F;border-radius:3px;min-height:30px;font-weight:700;cursor:pointer}.queue-batch button:disabled{background:#e3e8ef;color:#758296;border-color:#CBD4DF;cursor:default}.queue-batch small{font-size:11px;color:#536477}
 @media(max-width:700px){body{padding-bottom:155px!important}#actionBar .save-issues{flex-basis:100%}#formCard #ramReasonRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:60px;min-height:60px}#ramReasonHint{grid-column:1/-1}}
 #actionBar .save-issues button{min-width:0!important;flex:none}#actionBar .save-issues>span{flex:none}
+/* History headings and values share the same column alignment. */
+#historyCard :is(th,td) { vertical-align:middle; font-variant-numeric:tabular-nums; }
+#historyCard :is(th,td):is(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5)) {
+  text-align:center;
+}
+#historyCard :is(th,td):nth-child(n+6):nth-child(-n+9) {
+  text-align:right;
+  padding-right:10px;
+}
+#historyCard :is(th,td):is(:nth-child(3),:nth-child(10),:nth-child(11)) {
+  text-align:left;
+  padding-left:9px;
+}
+#historyCard thead th { background:#f2f6fa; border-bottom:1px solid #cbd5e1; }
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	<link rel="stylesheet" href="./directive_review.css?v=2">
@@ -740,7 +754,19 @@ body{padding-bottom:108px!important}#formCard .btn-row#actionBar{position:fixed;
 				<div class="card-body">
 					<div class="history-scroll" tabindex="-1">
 						<!-- 高さ固定：履歴の行数でレイアウトが動かないように -->
-						<table><colgroup><col style="width:92px"><col style="width:65px"><col style="width:130px"><col style="width:42px"><col style="width:65px"><col style="width:70px"><col style="width:65px"><col style="width:58px"><col style="width:60px"><col style="width:150px"><col style="width:230px"></colgroup>
+						<table><colgroup>
+                            <col style="width:104px">
+                            <col style="width:100px">
+                            <col style="width:138px">
+                            <col style="width:66px">
+                            <col style="width:102px">
+                            <col style="width:78px">
+                            <col style="width:66px">
+                            <col style="width:60px">
+                            <col style="width:68px">
+                            <col style="width:136px">
+                            <col>
+                        </colgroup>
 							<thead>
 								<tr>
 									<th data-key="col_plan_date">計画日</th>
