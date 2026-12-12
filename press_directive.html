@@ -669,7 +669,7 @@ body{padding-bottom:108px!important}#formCard .btn-row#actionBar{position:fixed;
 #actionBar .save-issues button{min-width:0!important;flex:none}#actionBar .save-issues>span{flex:none}
 </style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
-	<link rel="stylesheet" href="./directive_review.css">
+	<link rel="stylesheet" href="./directive_review.css?v=2">
 </head>
 	<body>
 		<div class="container">
@@ -738,7 +738,7 @@ body{padding-bottom:108px!important}#formCard .btn-row#actionBar{position:fixed;
 			<!-- 過去の指示履歴 -->
 			<div class="card" id="historyCard">
 				<div class="card-body">
-					<div id="refBar"></div><div class="history-scroll" tabindex="-1">
+					<div class="history-scroll" tabindex="-1">
 						<!-- 高さ固定：履歴の行数でレイアウトが動かないように -->
 						<table><colgroup><col style="width:92px"><col style="width:65px"><col style="width:130px"><col style="width:42px"><col style="width:65px"><col style="width:70px"><col style="width:65px"><col style="width:58px"><col style="width:60px"><col style="width:150px"><col style="width:230px"></colgroup>
 							<thead>
@@ -1044,9 +1044,9 @@ body{padding-bottom:108px!important}#formCard .btn-row#actionBar{position:fixed;
 
 		<div id="toast"></div>
 
-		<dialog id="refDialog"><div id="refHead"></div><div id="refList"></div><div id="refCompare"></div></dialog>
+		<dialog id="refDialog"><div id="refHead"></div><div id="refCompare"></div></dialog>
 
-<script src="./directive_review.js"></script>
+<script src="./directive_review.js?v=2"></script>
 <script>
 			/* ── 多言語辞書 ── */
 			const dict = {
@@ -1548,7 +1548,6 @@ fieldOrder.forEach((id, idx) => {
                 activePlan=null;currentExisting=false;setPlanLocks();renderQueue();
 				selectedDie = die;
                 historyRows=[];actualRows=[];actualStatus='loading';renderHistory();
-                findVersions(die);
 				clearTimeout(dieSearchTimer); // 予約中の候補検索で、選んだあとに一覧が開き直さないように
 				document.getElementById('dieSearchInput').value = die.die_number;
 				document.getElementById('dieDropdown').classList.remove('show');
@@ -1755,7 +1754,7 @@ renderSpeedKpi();
 			function onHistoryRowClick(id) {
  if(queueBusy||saving)return;const row=historyRows.find(r=>String(r.id)===String(id));if(!row)return;
  if(activePlan?.directive_id&&String(activePlan.directive_id)!==String(id)){showToast(queueText('Chọn phiếu khác từ kế hoạch bên phải','右の計画から指示書を選択'),false);return;}
- if(activePlan&&!activePlan.directive_id){openComparison(selectedDie,row);return;}
+ if(activePlan&&!activePlan.directive_id){openComparison(row);return;}
  if(!confirmDiscard())return;
  selectedHistoryId=id;currentExisting=!activePlan||String(activePlan.directive_id)===String(id);loadIntoForm(row);
  if(currentExisting){document.getElementById('fPlanDate').value=String(row.plan_date_at).slice(0,10);}

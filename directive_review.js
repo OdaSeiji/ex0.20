@@ -10,10 +10,7 @@ const purposes = [
   ["Giữ điều kiện đã duyệt", "承認条件維持"],
 ];
 let reviewSource = "",
-  savedReason = "",
-  versions = [],
-  versionToken = 0,
-  refToken = 0;
+  savedReason = "";
 function element(tag, text, cls) {
   const e = document.createElement(tag);
   if (text != null) e.textContent = text;
@@ -43,9 +40,6 @@ function initReview() {
   );
   for (const id of ["purpose", "reviewed"])
     byId(id).onchange = checkAllComplete;
-  byId("refDialog").onclose = () => {
-    refToken++;
-  };
 }
 function localizeReview() {
   const p = byId("purpose"),
@@ -64,7 +58,6 @@ function localizeReview() {
     "Ghi hành động cụ thể hoặc lý do chưa thể cải tiến và đối sách.",
     "改善内容または理由と対策を記入",
   );
-  drawVersions();
 }
 function validAction(s) {
   return (
@@ -321,62 +314,6 @@ function renderTrend(el, add) {
   }
   if (warnings.length) watch.prepend(element("div", warnings.join("   |   ")));
 }
-function familyOf(code) {
-  return code.replace(/-V\d+[A-Z]*$/i, "");
-}
-async function getRows(path) {
-  const res = await fetch("./php/" + path);
-  if (!res.ok) throw Error("HTTP " + res.status);
-  const rows = await res.json();
-  if (!Array.isArray(rows)) throw Error("Data");
-  return rows;
-}
-async function findVersions(die) {
-  const token = ++versionToken,
-    base = familyOf(die.die_number);
-  versions = [die];
-  drawVersions();
-  try {
-    const opts = await getRows(
-      "press_directive/get_dies.php?q=" + encodeURIComponent(base + "-V"),
-    );
-    if (token !== versionToken) return;
-    versions.push(
-      ...opts.filter(
-        (d) =>
-          familyOf(d.die_number) === base && String(d.id) !== String(die.id),
-      ),
-    );
-    versions.sort((x, y) =>
-      x.die_number.localeCompare(y.die_number, undefined, { numeric: true }),
-    );
-    drawVersions();
-  } catch {
-    if (token === versionToken)
-      byId("refBar").append(queueText("Lỗi tải phiên bản", "型一覧の取得失敗"));
-  }
-}
-function drawVersions() {
-  const bar = byId("refBar");
-  bar.replaceChildren();
-  if (!selectedDie) return;
-  const t = queueText;
-  bar.append(
-    element("b", t("Tham chiếu", "条件参照")),
-    button(t("Tất cả", "全型"), () => browse(versions)),
-  );
-  for (const die of versions) {
-    const b = button(
-      die.die_number.slice(familyOf(die.die_number).length + 1) ||
-        die.die_number,
-      () => browse([die]),
-    );
-    b.title = die.die_number;
-    if (String(die.id) === String(selectedDie.id)) b.className = "chosen";
-    bar.append(b);
-  }
-  bar.append(button(t("Tìm khuôn khác…", "他型検索…"), searchReference));
-}
 function dialogStart(title) {
   const dlg = byId("refDialog");
   if (!dlg.open) dlg.showModal();
@@ -390,39 +327,7 @@ function dialogStart(title) {
     ),
     button(queueText("Đóng", "閉じる"), () => dlg.close()),
   );
-  byId("refList").replaceChildren();
   byId("refCompare").replaceChildren();
-  return ++refToken;
-}
-function searchReference() {
-  dialogStart(queueText("Tìm khuôn khác", "他型検索"));
-  const input = element("input"),
-    list = element("div");
-  input.placeholder = "MGPL32-V01";
-  input.maxLength = 80;
-  async function search() {
-    const q = input.value.trim();
-    if (!q) return;
-    const token = ++refToken;
-    list.replaceChildren();
-    try {
-      const results = await getRows(
-        "press_directive/get_dies.php?q=" + encodeURIComponent(q),
-      );
-      if (token !== refToken) return;
-      if (!results.length)
-        list.textContent = queueText("Không tìm thấy", "該当なし");
-      for (const d of results)
-        list.append(button(d.die_number, () => browse([d])));
-    } catch {
-      list.textContent = queueText("Không tải được khuôn", "取得失敗");
-    }
-  }
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") search();
-  };
-  byId("refList").append(input, button(queueText("Tìm", "検索"), search), list);
-  input.focus();
 }
 function table(parent, headers) {
   const tab = element("table"),
@@ -440,157 +345,6 @@ function line(body, items) {
   });
   return tr;
 }
-async function browse(dies) {
-  if (saving || queueBusy) return;
-  const t = queueText,
-    token = dialogStart(t("Lịch sử tham chiếu", "参照履歴")),
-    root = byId("refList");
-  const filter = element("select"),
-    same = element("input"),
-    label = element("label"),
-    status = element("span"),
-    grid = element("div");
-  same.type = "checkbox";
-  label.append(same, t(" Cùng máy", " 同一号機"));
-  for (const text of [
-    t("Gần nhất", "最新"),
-    t(
-      "Ton/h cao nhất · OK 100%, có ngày DIM/Etching, không ghi chú QC",
-      "最高生産性 · 良品100%・寸法/エッチング日あり・品質メモなし",
-    ),
-    t("Tỷ lệ OK cao nhất", "最高良品率"),
-  ])
-    filter.add(new Option(text));
-  root.append(
-    filter,
-    label,
-    status,
-    element(
-      "p",
-      t(
-        "Tối đa 100 phiếu và 400 báo cáo mỗi khuôn trước ngày kế hoạch. OK% không thay thế xác nhận chất lượng.",
-        "計画日前の各型の指示書100件・実績400件まで。良品率とは別に品質確認が必要です。",
-      ),
-    ),
-    grid,
-  );
-  const date = byId("fPlanDate").value,
-    groups = [];
-  function draw() {
-    grid.replaceChildren();
-    byId("refCompare").replaceChildren();
-    const summary = table(grid, [
-      t("Khuôn", "金型"),
-      t("Lượt có Ton/h", "実績数"),
-      t("TB t/h", "平均 t/h"),
-      t("Max t/h", "最高 t/h"),
-      "OK%",
-    ]);
-    const rows = [];
-    for (const g of groups) {
-      const items = g.items.filter(
-        (x) =>
-          !same.checked || String(x.r.press_machine) === byId("fMachine").value,
-      );
-      const measured = items.filter((x) => x.ton != null),
-        sum = (k) => measured.reduce((s, x) => s + x[k], 0);
-      line(summary, [
-        g.die.die_number,
-        measured.length,
-        measured.length ? ((sum("kg") * 3.6) / sum("sec")).toFixed(2) : "—",
-        measured.length
-          ? Math.max(...measured.map((x) => x.ton)).toFixed(2)
-          : "—",
-        measured.length && measured.every((x) => x.complete)
-          ? ((sum("good") / sum("work")) * 100).toFixed(1) + "%"
-          : "—",
-      ]);
-      rows.push(...items.map((x) => ({ ...x, die: g.die })));
-    }
-    const body = table(grid, [
-      t("Ngày KH", "計画日"),
-      t("Khuôn", "金型"),
-      t("Mã SP", "品番"),
-      t("Máy", "号機"),
-      t("Loại đùn", "種別"),
-      "Ram CT / TT",
-      "t/h",
-      "OK%",
-      t("Lỗi và ghi chú", "不良・メモ"),
-      "",
-    ]);
-    const mode = filter.selectedIndex;
-    const show = rows.filter((x) =>
-      mode === 1
-        ? x.ok === 100 &&
-          !x.notes &&
-          x.ton != null &&
-          x.unique.every((o) => o.dcd && o.ett)
-        : mode === 2
-          ? x.ok != null
-          : true,
-    );
-    show.sort(
-      (a, b) =>
-        (mode === 1 ? b.ton - a.ton : mode === 2 ? b.ok - a.ok : 0) ||
-        (b.day || b.r.plan_date_at).localeCompare(a.day || a.r.plan_date_at),
-    );
-    if (!show.length) line(body, [t("Chưa có dữ liệu", "データなし")]);
-    for (const x of show) {
-      const r = x.r;
-      line(body, [
-        r.plan_date_at,
-        x.die.die_number,
-        r.variant_production_number,
-        r.press_machine,
-        dict[currentLang()]["pt_" + r.pressing_type_id] || r.pressing_type_id,
-        r.ram_speed + " / " + x.ram,
-        x.ton?.toFixed(2),
-        x.ok == null ? "—" : x.ok.toFixed(1) + "%",
-        [x.defects, x.notes].filter(Boolean).join(" · "),
-        button(t("So sánh", "比較"), () => openComparison(x.die, r)),
-      ]);
-    }
-  }
-  let index = 0,
-    errors = [];
-  async function worker() {
-    while (index < dies.length && token === refToken) {
-      const die = dies[index++];
-      try {
-        const [h, a] = await Promise.all([
-          getRows(
-            "press_directive/get_directive_history.php?dies_id=" +
-              Number(die.id),
-          ),
-          getRows(
-            "quality_summary/get_summary.php?exact=1&die_number=" +
-              encodeURIComponent(die.die_number),
-          ),
-        ]);
-        groups.push({
-          die,
-          items: beforePlan(
-            h,
-            a.filter((x) => x.die_number === die.die_number),
-            date,
-          ),
-        });
-      } catch {
-        errors.push(die.die_number);
-      }
-      status.textContent =
-        " " + (groups.length + errors.length) + " / " + dies.length;
-    }
-  }
-  await Promise.all([worker(), worker()]);
-  if (token !== refToken) return;
-  if (errors.length)
-    status.textContent += t(" · Lỗi tải ", " · 取得失敗 ") + errors.join(", ");
-  groups.sort((a, b) => a.die.die_number.localeCompare(b.die.die_number));
-  filter.onchange = same.onchange = draw;
-  draw();
-}
 const copyFields = {
   fRamSpeed: "ram_speed",
   fBilletSize: "billet_size",
@@ -605,7 +359,9 @@ const copyFields = {
   fSubInitial: "sub_initial",
   fInitial: "initial",
 };
-function openComparison(die, r) {
+function openComparison(r) {
+  const die = selectedDie;
+  if (!die || !historyRows.includes(r) || String(r.dies_id) !== String(die.id)) return;
   const t = queueText,
     dlg = byId("refDialog");
   if (!dlg.open) dialogStart(t("So sánh", "比較"));
@@ -615,8 +371,6 @@ function openComparison(die, r) {
     !!(activePlan || currentExisting) &&
     normalizedPressDate(r.plan_date_at) < byId("fPlanDate").value;
   const caution = [];
-  if (String(die.id) !== String(selectedDie.id))
-    caution.push(t("khác khuôn", "他型"));
   if (String(r.press_machine) !== byId("fMachine").value)
     caution.push(t("khác máy", "号機相違"));
   if (String(r.pressing_type_id) !== byId("fPressingType").value)
@@ -629,7 +383,7 @@ function openComparison(die, r) {
   if (String(r.billet_size) !== byId("fBilletSize").value)
     caution.push(t("khác billet", "ビレット相違"));
   box.replaceChildren(
-    element("h3", source + " → " + selectedDie.die_number),
+    element("h3", source),
     element(
       "p",
       canApply
