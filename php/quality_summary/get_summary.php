@@ -82,6 +82,11 @@ $totalNg = "COALESCE(t10.total_ng, CASE WHEN t_press.qc_check_date IS NOT NULL O
 $sql = "
 SELECT
     t_press.id,
+    t_press.press_directive_id,
+    t_press.actual_ram_speed,
+    t_press.actual_billet_quantities,
+    {$weightKg} AS productivity_weight_kg,
+    {$netSec} AS productivity_net_seconds,
     DATE_FORMAT(t_press.press_date_at, '%y-%m-%d') AS prs_d,
     m_dies.die_number,
     mpn.production_number,
