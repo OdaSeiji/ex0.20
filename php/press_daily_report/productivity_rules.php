@@ -80,8 +80,8 @@ function ppValidate($pdo,&$p,$time,$bundle,$rack,$work,$pull,$cut,$staff,$reason
  $note=(string)($p['special_note']??'');$note=preg_replace('/(?:\r?\n)?\[PP_CYCLE\][^\r\n]*$/u','',$note);
  if($slow||$fast){
    $reason=is_string($reason)?trim(preg_replace('/\s+/u',' ',$reason)):'';
-   if(!preg_match('/^\[PP-0[123]\] (\S.*)$/uD',$reason,$parts)){
-     ppError('主な要因を1つ選択し、詳細を入力してください。','Chọn một nguyên nhân chính và nhập giải thích chi tiết.');
+   if(!preg_match('/^\[PP-4M-(?:MAN|MACHINE|MATERIAL|METHOD)\] (\S.*)$/uD',$reason,$parts)){
+     ppError('4Mの主な要因を1つ選択し、詳細を入力してください。','Chọn một nhóm 4M và nhập giải thích chi tiết.');
    }
    if(strlen($parts[1])>600)ppError('理由が長すぎます','Lý do quá dài');
    $note=rtrim($note).($note!==''?"\n":'').sprintf('[PP_CYCLE] ID %d: %.4f -> %.4f min/B; %s',$ref['id'],$ref['cycle_minutes'],$c['cycle_minutes'],$reason);}

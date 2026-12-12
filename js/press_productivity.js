@@ -113,7 +113,7 @@ function ppRender(){
  const reasonGiven=!!ppReasonValue();
  box.dataset.explained=needsReason&&reasonGiven?'yes':'no';
  set('pp-reason-label',ppTr('詳細（必須）','Giải thích chi tiết (bắt buộc)'));
- reason.placeholder=ppTr('現象、対象ビレットNo.、変更前後のラム速度と理由を記入','Ghi hiện tượng, billet số mấy, lý do và tốc độ ram trước → sau nếu có thay đổi.');
+ reason.placeholder=ppTr('現象、対象ビレットNo.、原因、変更があれば変更前後の内容を記入','Ghi hiện tượng, số billet, nguyên nhân và thay đổi trước → sau (nếu có).');
  msg.textContent=(slow?ppTr('前回より5%超長い。停止時間の記録を確認し、減速の有無・対象ビレット・理由を記入してください。','Lâu hơn lần trước trên 5%. Kiểm tra thời gian dừng và giải thích nguyên nhân.'):(fast?ppTr('前回比20%超短縮。時刻・停止時間・数量を確認し、理由を入力してください。','Giảm trên 20%. Kiểm tra Start/End, thời gian dừng, số Billet; nhập lý do nếu đúng.'):ppTr('前回比-20%～+5%以内','OK — Trong giới hạn -20% đến +5%')));
  if(ppRef.legacy_warning)msg.textContent+=ppTr('\n前回の停止記録は旧基準です。','\nLịch sử: mã dừng theo dữ liệu cũ, cần đối chiếu.');
  if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
@@ -126,7 +126,7 @@ function ppReasonValue(){
    ? '[PP-'+group.value+'] '+detail : '';
 }
 function ppRestoreReason(saved){
- const match=saved.match(/^\[PP-(0[123])\] (.*)$/);
+ const match=saved.match(/^\[PP-(4M-(?:MAN|MACHINE|MATERIAL|METHOD))\] (.*)$/);
  document.querySelectorAll('#pp-causes input').forEach(el=>el.checked=el.value===match?.[1]);
  document.getElementById('pp-reason').value=match?match[2]:saved;
 }
