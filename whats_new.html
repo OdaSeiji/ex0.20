@@ -86,6 +86,31 @@
         </div>
       </div>
 
+      <!-- 2026-12-06 -->
+      <div class="entry">
+        <div class="entry-top"><span class="entry-badge badge-update" data-key="badge_update">改善</span><span class="entry-date">2026-12-06</span></div>
+        <div class="entry-title" data-key="pp_cycle_title">押出日報：サイクル管理とポカヨケ</div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_purpose">目的:</span><span data-key="pp_cycle_purpose">停止時間の記入漏れとサイクル悪化を見つける。</span></div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_content">内容:</span><span data-key="pp_cycle_content">同一金型・ビレットサイズの前回実績と比較する（設備・ビレット長さ・押出種別は問わない）。1本当たりの正味押出時間が前回比-20%～+5%の範囲内なら許容し、範囲外の場合は時刻・停止時間・ビレット数の確認と理由の入力を必須とする。入力欄を各一覧の上部に配置し、画面を省スペース化した。 矯正・切断の本数重複と工程順序を確認し、未記録は警告表示する。停止時間・正味時間と保存前チェックを追加。コード300は必須とせず、停止記録がない場合は停止時間0として計算する。</span></div>
+      </div>
+      <div class="entry">
+        <div class="entry-top"><span class="entry-badge badge-update" data-key="badge_update">改善</span><span class="entry-date">2026-12-06</span></div>
+        <div class="entry-title" data-key="pp_quality_title">品質サマリー：表示改善</div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_purpose">目的:</span><span data-key="pp_quality_purpose">品質と生産性を確認しやすくする。</span></div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_content">内容:</span><span data-key="pp_quality_content">号機別生産性、固定列、上部集計行、未完了の色表示、ページ分割を追加。</span></div>
+      </div>
+      <div class="entry">
+        <div class="entry-top"><span class="entry-badge badge-update" data-key="badge_update">改善</span><span class="entry-date">2026-12-06</span></div>
+        <div class="entry-title" data-key="pp_entry_title">押出日報：入力画面・入力チェック改善</div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_purpose">目的:</span><span data-key="pp_entry_purpose">操作性と入力精度を向上する。</span></div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_content">内容:</span><span data-key="pp_entry_content">担当者の名前検索、図面の全画面プレビュー、ビレットサイズ別設備選択、時間重複チェック、実績一覧の省スペース化。PLCログの開始・終了時刻は自動入力しない。</span></div>
+      </div>
+      <div class="entry">
+        <div class="entry-top"><span class="entry-badge badge-update" data-key="badge_update">改善</span><span class="entry-date">2026-12-06</span></div>
+        <div class="entry-title" data-key="pp_home_title">トップメニュー：業務別レイアウト</div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_purpose">目的:</span><span data-key="pp_home_purpose">機能を探す時間を短縮する。</span></div>
+        <div class="entry-purpose"><span class="label" data-key="lbl_content">内容:</span><span data-key="pp_home_content">各機能を業務別に分類して一覧表示する。</span></div>
+      </div>
       <!-- 2026-11-26 (最新) -->
       <div class="entry">
         <div class="entry-top">
@@ -2346,6 +2371,18 @@
           hs_title: "全画面：日本語・ベトナム語の切り替えボタンの大きさをそろえた",
           hs_purpose: "「日本語」と「Tiếng Việt」のボタンの高さや幅が違って見えたため。",
           hs_content: "言語の切り替えボタンがある全43画面で、2つのボタンを同じ大きさ（幅 96px・高さ 30px）にした。大きさは共通の css/lang_buttons.css で決めている。在庫不足の抽出では、品番の列を 180px、ほかの列を 90px にそろえ、月の基準を「当月までの納期（過去未納分含む）」と「当月回答納期」の2つにした。",
+          pp_home_title: "トップメニュー：業務別レイアウト",
+          pp_home_purpose: "機能を探す時間を短縮する。",
+          pp_home_content: "各機能を業務別に分類して一覧表示する。",
+          pp_entry_title: "押出日報：入力画面・入力チェック改善",
+          pp_entry_purpose: "操作性と入力精度を向上する。",
+          pp_entry_content: "担当者の名前検索、図面の全画面プレビュー、ビレットサイズ別設備選択、時間重複チェック、実績一覧の省スペース化。PLCログの開始・終了時刻は自動入力しない。",
+          pp_quality_title: "品質サマリー：表示改善",
+          pp_quality_purpose: "品質と生産性を確認しやすくする。",
+          pp_quality_content: "号機別生産性、固定列、上部集計行、未完了の色表示、ページ分割を追加。",
+          pp_cycle_title: "押出日報：サイクル管理とポカヨケ",
+          pp_cycle_purpose: "停止時間の記入漏れとサイクル悪化を見つける。",
+          pp_cycle_content: "同一金型・ビレットサイズの前回実績と比較する（設備・ビレット長さ・押出種別は問わない）。1本当たりの正味押出時間が前回比-20%～+5%の範囲内なら許容し、範囲外の場合は時刻・停止時間・ビレット数の確認と理由の入力を必須とする。入力欄を各一覧の上部に配置し、画面を省スペース化した。 矯正・切断の本数重複と工程順序を確認し、未記録は警告表示する。停止時間・正味時間と保存前チェックを追加。コード300は必須とせず、停止記録がない場合は停止時間0として計算する。",
           ih_title: "押出指示書の印刷：ビレット温度に「flat」と公差 ±10°C",
           ih_purpose: "テーパー加熱が 0 のとき「0°C/m」と出ていて分かりにくかった。ビレット温度の公差も紙に書いておきたい。",
           ih_content: "テーパー加熱が 0 のときは「flat」と出す（例：501°C-flat）。ビレット温度の最後に、いつも公差 ±10°C を付ける（例：482°C-103°C/m ±10°C）。枠に収まるように、このマスだけ文字を少し小さくした。",
@@ -2704,6 +2741,18 @@
           hs_title: "Tất cả màn hình: thống nhất kích thước nút chuyển tiếng Nhật / tiếng Việt",
           hs_purpose: "Vì nút \"日本語\" và \"Tiếng Việt\" trông khác nhau về chiều cao và chiều rộng.",
           hs_content: "Ở cả 43 màn hình có nút chuyển ngôn ngữ, 2 nút có cùng kích thước (rộng 96px, cao 30px). Kích thước được quy định chung trong css/lang_buttons.css. Ở màn hình trích xuất thiếu tồn kho, cột mã SP rộng 180px, các cột khác 90px, và điều kiện tháng còn 2 loại: 「Hạn xuất đến hết tháng (gồm cả đơn quá hạn chưa xuất)」 và 「Ngày giao đã trả lời trong tháng」.",
+          pp_home_title: "Menu chính: Bố cục theo nghiệp vụ",
+          pp_home_purpose: "Rút ngắn thời gian tìm chức năng.",
+          pp_home_content: "Phân nhóm và hiển thị chức năng theo nghiệp vụ.",
+          pp_entry_title: "Báo cáo đùn: Cải thiện nhập liệu",
+          pp_entry_purpose: "Tăng độ chính xác và thuận tiện thao tác.",
+          pp_entry_content: "Tìm nhân viên theo tên, xem bản vẽ toàn màn hình, chọn máy theo Billet Size, kiểm tra trùng thời gian, thu gọn lịch sử. Không tự điền Start/End từ PLC.",
+          pp_quality_title: "Quality Summary: Cải thiện hiển thị",
+          pp_quality_purpose: "Dễ kiểm tra chất lượng và năng suất.",
+          pp_quality_content: "Bổ sung năng suất theo máy, cột cố định, tổng hợp phía trên, màu chưa hoàn thành và phân trang.",
+          pp_cycle_title: "Báo cáo đùn: Chu kỳ và Poka-Yoke",
+          pp_cycle_purpose: "Phát hiện thiếu thời gian dừng và chu kỳ tăng.",
+          pp_cycle_content: "So sánh lần hợp lệ gần nhất cùng mã khuôn và Billet Size, không phân biệt máy, Billet Length và kiểu đùn. Thời gian đùn liên tục mỗi Billet được phép thay đổi từ -20% đến +5%; ngoài khoảng này phải kiểm tra Start/End, thời gian dừng, số Billet và ghi lý do nếu số liệu đúng. Đưa các ô nhập lên trên bảng và thu gọn giao diện. Kiểm tra trùng cây và trình tự kéo/cắt, cảnh báo cây thiếu; hiển thị tỷ lệ thời gian đùn liên tục và lý do chưa thể lưu. Không bắt buộc Code 300; nếu không có mã dừng thì tính thời gian dừng bằng 0.",
           ih_title: "In phiếu chỉ thị đùn: Nhiệt độ billet hiển thị 「flat」 và dung sai ±10°C",
           ih_purpose: "Khi gia nhiệt taper là 0 thì hiện 「0°C/m」, khó hiểu. Muốn ghi cả dung sai nhiệt độ billet lên phiếu.",
           ih_content: "Khi gia nhiệt taper là 0 thì hiện 「flat」 (ví dụ: 501°C-flat). Luôn thêm dung sai ±10°C vào cuối nhiệt độ billet (ví dụ: 482°C-103°C/m ±10°C). Chữ ở ô này nhỏ hơn một chút để vừa khung.",

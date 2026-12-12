@@ -2,6 +2,7 @@
 header("Content-Type: application/json; charset=UTF-8");
 require_once "../db.php";
 require_once "press_common.php";
+require_once "productivity_rules.php";
 
 $body = json_decode(file_get_contents("php://input"), true);
 if (!is_array($body) || !isset($body["press"]) || !is_array($body["press"]) || empty($body["id"])) {
@@ -34,8 +35,14 @@ checkSameDayDieOrExit($pdo, $p, $body, $pressId);
 // 後工程の記録（NG・梱包・時効）はラックにぶら下がっているので、記録があるときはラックだけ残して他を更新する
 $rackLocked = array_sum(pressEditLocks($pdo, $pressId)) > 0;
 
+$pressValidationLocked = false;
 try {
+    acquirePressValidationLock($pdo);
+    $pressValidationLocked = true;
     $pdo->beginTransaction();
+    validatePressInputRules($pdo, $p, $time, $pressId);
+    $rackLocked = array_sum(pressEditLocks($pdo, $pressId)) > 0;
+    ppValidate($pdo, $p, $time, $bundle, $rack, $workLen, $pull, $cut, $subStaff, $body["cycle_reason"] ?? "", $pressId, $rackLocked);
 
     $exists = $pdo->prepare("SELECT id FROM t_press WHERE id = :id");
     $exists->bindValue(":id", $pressId, PDO::PARAM_INT);
@@ -81,7 +88,9 @@ try {
     $pdo->commit();
     echo json_encode(["success" => true, "press_id" => $pressId, "rack_locked" => $rackLocked], JSON_UNESCAPED_UNICODE);
 } catch (Exception $e) {
-    $pdo->rollBack();
-    http_response_code(500);
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    http_response_code($e instanceof InvalidArgumentException ? 422 : 500);
     echo json_encode(["success" => false, "error" => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+} finally {
+    if ($pressValidationLocked) releasePressValidationLock($pdo);
 }

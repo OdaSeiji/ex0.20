@@ -346,7 +346,113 @@
 			#notePop .pop-sec.quality {
 				color: #1565c0;
 			}
-		</style>
+		
+    .stat-cards { align-items: stretch; }
+    .machine-productivity { flex: 1 1 280px; max-width: 480px; background:#fff; border:1px solid #dce3eb; border-radius:8px; padding:10px 16px; }
+    .machine-productivity h2 { font-size:14px; margin-bottom:6px; }
+    .machine-prod-row { display:grid; grid-template-columns:65px 1fr 52px; align-items:center; gap:8px; font-size:12px; margin:4px 0; }
+    .machine-prod-track { background:#e8edf3; height:9px; border-radius:8px; overflow:hidden; }
+    .machine-prod-fill { background:#4476b5; height:100%; border-radius:8px; }
+    .machine-prod-value { text-align:right; font-variant-numeric:tabular-nums; }
+    th.sticky-r,td.sticky-r { position:sticky; right:0; box-shadow:-2px 0 4px #0002; }
+    th.sticky-r { z-index:6; background:#e8f1ff; }
+    td.sticky-r { z-index:3; background:inherit; }
+    #headRow th { z-index:4; }
+    #headRow th.sticky-l,#headRow th.sticky-r { z-index:6; }
+    #footRow td { position:sticky; top:30px; z-index:3; background:#dcecff; font-weight:bold; color:#1565c0; }
+    #footRow td.sticky-l,#footRow td.sticky-r { z-index:5; }
+    
+    /* WHITE_PENDING_V2 */
+    body { background:#fff; }
+    .table-wrap tbody tr, .table-wrap tbody tr:nth-child(even),
+    .table-wrap tbody tr.low-yield { background:#fff; }
+    .table-wrap tbody td, .table-wrap tbody tr:hover td,
+    .table-wrap tbody tr.selected td, .table-wrap tbody td.ng,
+    .table-wrap tbody td.sticky-l, .table-wrap tbody td.sticky-r { background:#fff; }
+    .table-wrap tbody td.pending-check,
+    .table-wrap tbody tr:hover td.pending-check,
+    .table-wrap tbody tr.selected td.pending-check { background:#fff4cc; }
+    .table-wrap tbody td.ng { color:#b45309; font-weight:bold; }
+    .table-wrap tbody tr.low-yield td.yield-cell { color:#b45309; font-weight:bold; }
+    .table-wrap tbody tr.selected td { box-shadow:inset 0 1px #90b4dd,inset 0 -1px #90b4dd; }
+    
+/* QUALITY_REFINEMENT_V3 */
+body {padding:8px;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+h1 {font-size:19px;margin-bottom:3px;}
+.subtitle {display:none;}
+.toolbar {margin:5px 0 8px;gap:6px;}
+.btn {padding:5px 10px;}
+.filter-row {margin-bottom:6px;gap:6px;}
+.filter-row input,.filter-row select {padding:4px 6px;}
+.filter-row .seg button {padding:5px 9px;}
+.stat-cards {gap:8px;margin:2px 0 4px;}
+.stat-card {min-width:110px;padding:7px 12px;border-top-width:3px;box-shadow:none;border-left:1px solid #e1e6ed;border-right:1px solid #e1e6ed;border-bottom:1px solid #e1e6ed;}
+.stat-value {font-size:20px;}
+.machine-productivity {padding:6px 12px;max-width:450px;}
+.machine-productivity h2 {margin-bottom:3px;font-size:13px;}
+.machine-prod-row {margin:2px 0;}
+.compact-note {font-size:12px;color:#667085;margin:2px 0 5px;}
+.compact-note summary {cursor:pointer;}
+.compact-note .note {margin:3px 0;}
+.table-wrap {flex:1;min-height:0;max-height:none;border-radius:3px;box-shadow:none;}
+.table-wrap table {border-collapse:separate;border-spacing:0;}
+.table-wrap th,.table-wrap td {border:0;border-right:1px solid #d1d0d0;border-bottom:1px solid #d1d0d0;}
+#headRow th {position:sticky;top:0;z-index:4;background:#e8f1ff;}
+#footRow td {position:sticky;z-index:3;background:#dcecff;}
+.table-wrap tbody td.frozen-col {z-index:2;background:#fff;}
+.table-wrap tbody td.frozen-col.pending-check {background:#fff4cc;}
+#headRow th.frozen-col {z-index:8;}
+#footRow td.frozen-col {z-index:7;}
+/* Keep vertical header sticking even when horizontal freezing is released. */
+@media(max-width:760px){body{height:auto;overflow:auto}.table-wrap{max-height:70vh;flex:none}.lang-buttons{position:static;align-self:flex-end}.stat-card{min-width:90px}}
+
+.table-wrap tbody td.frozen-col:nth-child(1) {position:var(--freeze-pos-0,static);left:var(--freeze-0,0px);}
+#headRow th.frozen-col:nth-child(1), #footRow td.frozen-col:nth-child(1) {left:var(--freeze-head-0,auto);}
+.table-wrap tbody td.frozen-col:nth-child(2) {position:var(--freeze-pos-1,static);left:var(--freeze-1,0px);}
+#headRow th.frozen-col:nth-child(2), #footRow td.frozen-col:nth-child(2) {left:var(--freeze-head-1,auto);}
+.table-wrap tbody td.frozen-col:nth-child(3) {position:var(--freeze-pos-2,static);left:var(--freeze-2,0px);}
+#headRow th.frozen-col:nth-child(3), #footRow td.frozen-col:nth-child(3) {left:var(--freeze-head-2,auto);}
+.table-wrap tbody td.frozen-col:nth-child(4) {position:var(--freeze-pos-3,static);left:var(--freeze-3,0px);}
+#headRow th.frozen-col:nth-child(4), #footRow td.frozen-col:nth-child(4) {left:var(--freeze-head-3,auto);}
+.table-wrap tbody td.frozen-col:nth-child(5) {position:var(--freeze-pos-4,static);left:var(--freeze-4,0px);}
+#headRow th.frozen-col:nth-child(5), #footRow td.frozen-col:nth-child(5) {left:var(--freeze-head-4,auto);}
+.table-wrap tbody td.frozen-col:nth-child(6) {position:var(--freeze-pos-5,static);left:var(--freeze-5,0px);}
+#headRow th.frozen-col:nth-child(6), #footRow td.frozen-col:nth-child(6) {left:var(--freeze-head-5,auto);}
+.table-wrap tbody td.frozen-col:nth-child(7) {position:var(--freeze-pos-6,static);left:var(--freeze-6,0px);}
+#headRow th.frozen-col:nth-child(7), #footRow td.frozen-col:nth-child(7) {left:var(--freeze-head-6,auto);}
+.table-wrap tbody td.frozen-col:nth-child(8) {position:var(--freeze-pos-7,static);left:var(--freeze-7,0px);}
+#headRow th.frozen-col:nth-child(8), #footRow td.frozen-col:nth-child(8) {left:var(--freeze-head-7,auto);}
+.table-wrap tbody td.frozen-col:nth-child(9) {position:var(--freeze-pos-8,static);left:var(--freeze-8,0px);}
+#headRow th.frozen-col:nth-child(9), #footRow td.frozen-col:nth-child(9) {left:var(--freeze-head-8,auto);}
+.table-wrap tbody td.frozen-col:nth-child(10) {position:var(--freeze-pos-9,static);left:var(--freeze-9,0px);}
+#headRow th.frozen-col:nth-child(10), #footRow td.frozen-col:nth-child(10) {left:var(--freeze-head-9,auto);}
+.table-wrap tbody td.frozen-col:nth-child(11) {position:var(--freeze-pos-10,static);left:var(--freeze-10,0px);}
+#headRow th.frozen-col:nth-child(11), #footRow td.frozen-col:nth-child(11) {left:var(--freeze-head-10,auto);}
+.table-wrap tbody td.frozen-col:nth-child(12) {position:var(--freeze-pos-11,static);left:var(--freeze-11,0px);}
+#headRow th.frozen-col:nth-child(12), #footRow td.frozen-col:nth-child(12) {left:var(--freeze-head-11,auto);}
+.table-wrap tbody td.frozen-col:nth-child(13) {position:var(--freeze-pos-12,static);left:var(--freeze-12,0px);}
+#headRow th.frozen-col:nth-child(13), #footRow td.frozen-col:nth-child(13) {left:var(--freeze-head-12,auto);}
+.table-wrap tbody td.frozen-col:nth-child(14) {position:var(--freeze-pos-13,static);left:var(--freeze-13,0px);}
+#headRow th.frozen-col:nth-child(14), #footRow td.frozen-col:nth-child(14) {left:var(--freeze-head-13,auto);}
+.table-wrap tbody td.frozen-col:nth-child(15) {position:var(--freeze-pos-14,static);left:var(--freeze-14,0px);}
+#headRow th.frozen-col:nth-child(15), #footRow td.frozen-col:nth-child(15) {left:var(--freeze-head-14,auto);}
+.table-wrap tbody td.frozen-col:nth-child(16) {position:var(--freeze-pos-15,static);left:var(--freeze-15,0px);}
+#headRow th.frozen-col:nth-child(16), #footRow td.frozen-col:nth-child(16) {left:var(--freeze-head-15,auto);}
+.table-wrap tbody td.frozen-col:nth-child(17) {position:var(--freeze-pos-16,static);left:var(--freeze-16,0px);}
+#headRow th.frozen-col:nth-child(17), #footRow td.frozen-col:nth-child(17) {left:var(--freeze-head-16,auto);}
+.table-wrap tbody td.frozen-col:nth-child(18) {position:var(--freeze-pos-17,static);left:var(--freeze-17,0px);}
+#headRow th.frozen-col:nth-child(18), #footRow td.frozen-col:nth-child(18) {left:var(--freeze-head-17,auto);}
+.table-wrap tbody td.frozen-col:nth-child(19) {position:var(--freeze-pos-18,static);left:var(--freeze-18,0px);}
+#headRow th.frozen-col:nth-child(19), #footRow td.frozen-col:nth-child(19) {left:var(--freeze-head-18,auto);}
+
+/* QUALITY_PERFORMANCE_V4 */
+#footRow td { top:var(--qs-header-height,30px); }
+.qs-pages {display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:12px;margin:2px 0 4px;color:#475569;}
+.qs-pages button,.qs-pages select {border:1px solid #b6c9df;border-radius:4px;background:#fff;color:#174b96;padding:3px 8px;font:inherit;}
+.qs-pages button:disabled {opacity:.4;cursor:default;}
+.table-wrap th.code,.table-wrap td.code {width:42px!important;min-width:42px!important;max-width:42px!important;padding:4px 2px!important;font-size:13px!important;}
+.table-wrap th.code {font-size:12px!important;}
+</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -445,33 +551,35 @@
 				<div class="stat-label" data-key="stat_productivity">生産性</div>
 				<div class="stat-value" id="statProd">-</div>
 			</div>
-		</div>
-
-		<div class="note">
+    <section class="machine-productivity"><h2 data-key="machine_prod_title">号機別生産性（ton/h）</h2><div id="machineProdRows"></div></section>
+    </div>
+    <details class="compact-note"><summary data-key="display_help">表示・集計ルール</summary><div class="note">
 			<span data-key="note"
 				>※ 条件なしの場合は最新400件。良品率 =（本数 − NG + コード401）÷
 				本数。生産性 = 総重量 ÷
 				正味押出時間（停止時間を除く）。NGコードの見出しにマウスを乗せると説明が出ます。</span
 			>
-			<span class="legend" style="background: #ffcc80"></span
+			<span class="legend" style="background: #b45309"></span
 			><span data-key="lg_ng">NGあり</span>
-			<span class="legend" style="background: #eaffb0"></span
+			<span class="legend" style="background: #b45309"></span
 			><span data-key="lg_low">良品率90%以下（〇以外）</span>
 			<span class="legend" style="background: #c62828"></span
 			><span data-key="lg_note">特記事項あり（行クリックで表示）</span>
 			<span class="qn-badge" data-key="qn_badge">メモ</span>
 			<span data-key="lg_qnote">品質メモあり（行クリックで表示）</span>
+<span class="legend" style="background:#fff4cc;border:1px solid #e3d59e"></span><span data-key="lg_pending">未完了（黄色）</span>
 		</div>
 
-		<div class="table-wrap">
+		</details>
+<div class="qs-pages" id="qsPages">
+ <span id="qsPageInfo" aria-live="polite"></span>
+ <label><span data-key="page_size">表示件数</span> <select id="qsPageSize"><option>50</option><option>100</option><option>200</option></select></label>
+ <button id="qsPrev" type="button" aria-label="Previous page">‹</button>
+ <button id="qsNext" type="button" aria-label="Next page">›</button>
+</div><div class="table-wrap">
 			<table>
 				<thead>
-					<tr id="headRow"></tr>
-				</thead>
-				<tbody id="body"></tbody>
-				<tfoot>
-					<tr id="footRow"></tr>
-				</tfoot>
+					<tr id="headRow"></tr><tr id="footRow"></tr></thead><tbody id="body"></tbody>
 			</table>
 		</div>
 		<div id="notePop">
@@ -506,14 +614,18 @@
 					ck_etching: 'エッチング',
 					ck_aging: '時効',
 					ck_packing: '梱包',
-					stat_press: '押出数',
+					display_help: '表示・集計ルール（未完了：黄色）',
+ machine_prod_title: '号機別生産性（ton/h）',
+page_size: '表示件数',
+stat_press: '押出数',
 					stat_qty: '本数',
 					stat_ng: 'NG',
 					stat_yield: '良品率',
 					stat_productivity: '生産性',
 					note: '※ 条件なしの場合は最新400件。良品率 =（本数 − NG + コード401）÷ 本数。生産性 = 総重量 ÷ 正味押出時間（停止時間を除く）。NGコードの見出しにマウスを乗せると説明が出ます。',
-					lg_ng: 'NGあり',
-					lg_low: '良品率90%以下（〇以外）',
+					lg_ng: 'NGあり（文字色）',
+                    lg_pending: '未完了（黄色）',
+					lg_low: '良品率90%以下（〇以外、文字色）',
 					lg_note: '特記事項あり（行クリックで表示）',
 					lg_qnote: '品質メモあり（行クリックで表示）',
 					qn_badge: 'メモ',
@@ -566,14 +678,18 @@
 					ck_etching: 'Etching',
 					ck_aging: 'Hóa già',
 					ck_packing: 'Đóng gói',
-					stat_press: 'Số lần ép',
+					display_help: 'Quy tắc hiển thị và tổng hợp (vàng: chưa hoàn thành)',
+ machine_prod_title: 'Năng suất theo máy (ton/h)',
+page_size: 'Dòng/trang',
+stat_press: 'Số lần ép',
 					stat_qty: 'Số cây',
 					stat_ng: 'NG',
 					stat_yield: 'Tỷ lệ đạt',
 					stat_productivity: 'Năng suất',
 					note: '※ Khi không có điều kiện sẽ hiển thị 400 lần ép mới nhất. Tỷ lệ đạt = (số cây − NG + mã 401) ÷ số cây. Năng suất = tổng khối lượng ÷ thời gian ép thực (trừ thời gian dừng). Di chuột lên tiêu đề mã NG để xem giải thích.',
-					lg_ng: 'Có NG',
-					lg_low: 'Tỷ lệ đạt ≤ 90% (trừ 〇)',
+					lg_ng: 'Có NG (màu chữ)',
+                    lg_pending: 'Chưa hoàn thành (vàng nhạt)',
+					lg_low: 'Tỷ lệ đạt ≤ 90% (trừ 〇, màu chữ)',
 					lg_note: 'Có ghi chú đặc biệt (bấm vào dòng để xem)',
 					lg_qnote: 'Có ghi chú chất lượng (bấm vào dòng để xem)',
 					qn_badge: 'GHI CHÚ',
@@ -785,7 +901,8 @@
 					hide: true,
 				},
 			];
-			const SHOW = COLS.filter((c) => !c.hide);
+			const FIXED_KEYS = ['prs_d','die_number','production_number','handover_d','pressing_type','press_machine_no','plan_billet_quantities','prs_quantity','work_quantity','productivity','actual_cycletime','total_ng','total_ok','per','dcd','ett','hcd','pcd','qc_check_result'];
+            const SHOW = [...FIXED_KEYS.map(key=>({...COLS.find(c=>c.key===key),cls:COLS.find(c=>c.key===key).cls.replace(/sticky-[lr]/g,'').trim()+' frozen-col'})),...COLS.filter(c=>c.code)];
 
 			/* =====================================================
        NGコードの説明（見出しのツールチップ）
@@ -829,10 +946,12 @@
 				}
 
 				const seq = ++reqSeq;
+                const fetchStart = performance.now();
 				document.getElementById('loading').textContent = t('loading');
 				try {
 					const res = await fetch('./php/quality_summary/get_summary.php?' + q);
 					const data = await res.json();
+                    console.info("[Quality V4] Fetch + JSON (ms):",Math.round(performance.now()-fetchStart));
 					if (seq !== reqSeq) return; // 後から出したリクエストを優先
 					rows = Array.isArray(data) ? data : [];
 				} finally {
@@ -924,7 +1043,13 @@
 				return esc(v ?? '');
 			}
 
-			function render() {
+			let qsPage = 0;
+            let qsSize = 50;
+            let qsLastList = [];
+            function render(keepPage = false) {
+                if (!rows) return;
+                const renderStart = performance.now();
+                if (keepPage !== true) qsPage = 0;
 				document
 					.querySelectorAll('#machineSeg button')
 					.forEach((b) =>
@@ -939,15 +1064,21 @@
 				document.getElementById('headRow').innerHTML = SHOW.map((c) =>
 					c.code
 						? `<th class="code" title="${esc(codeTitle(c.code))}">${c.code}</th>`
-						: `<th class="${c.key === 'prs_d' ? 'sticky-l' : ''}" title="${esc(t(c.label))}">${c.head}</th>`,
+						: `<th class="${FIXED_KEYS.includes(c.key) ? 'frozen-col' : ''}" title="${esc(t(c.label))}">${c.head}</th>`,
 				).join('');
 
 				const list = visibleRows();
+                qsLastList = list;
+                qsPage = Math.min(qsPage, Math.max(0, Math.ceil(list.length / qsSize)-1));
+                const pageRows = list.slice(qsPage*qsSize, (qsPage+1)*qsSize);
+                document.getElementById('qsPageInfo').textContent = (list.length ? qsPage*qsSize+1 : 0)+'–'+Math.min((qsPage+1)*qsSize,list.length)+' / '+fmt(list.length);
+                document.getElementById('qsPrev').disabled = qsPage===0;
+                document.getElementById('qsNext').disabled = (qsPage+1)*qsSize>=list.length;
 				const body = document.getElementById('body');
 				if (list.length === 0) {
 					body.innerHTML = `<tr><td colspan="${SHOW.length}" class="empty">${t('empty')}</td></tr>`;
 				} else {
-					body.innerHTML = list
+					body.innerHTML = pageRows
 						.map((r) => {
 							const perNum = parseFloat(r.per);
 							const cls = [
@@ -961,6 +1092,9 @@
 								`<tr class="${cls}" data-id="${r.id}">` +
 								SHOW.map((c) => {
 									let k = c.cls;
+                                    if (['dcd','ett','hcd','pcd'].includes(c.key) && !String(r[c.key] ?? '').trim()) k += ' pending-check';
+                                    if (c.key === 'qc_check_result' && r[c.key] !== 'Checked') k += ' pending-check';
+                                    if (c.key === 'per') k += ' yield-cell';
 									if (c.code && num(r[c.key]) > 0) k += ' ng';
 									if (c.key === 'qc_check_result' && r[c.key] === 'Checked')
 										k += ' qc-ok';
@@ -991,22 +1125,39 @@
 						? (sums.total_weight / sums.total_time).toFixed(2) 
 						: '-';
 
-				document.getElementById('footRow').innerHTML = SHOW.map((c) => {
-					if (c.key === 'prs_d')
-						return `<td class="center sticky-l">${t('sum')}</td>`;
-					if (c.key === 'per') return `<td class="mono">${yieldPct}</td>`;
-					if (c.key === 'productivity') return `<td class="mono">${prod}</td>`;
-					if (!c.sum) return '<td></td>';
-					const v = sums[c.key];
-					if (c.code && v === 0) return '<td></td>';
-					return `<td class="mono">${c.dec ? v.toFixed(c.dec) : fmt(v)}</td>`;
-				}).join('');
+				const filled = v => v != null && String(v).trim() !== '';
+                const unique = key => new Set(list.map(r=>r[key]).filter(filled).map(v=>String(v).trim())).size;
+                const cycles = list.map(r=>filled(r.actual_cycletime)?parseFloat(r.actual_cycletime):NaN).filter(v=>Number.isFinite(v)&&v>0);
+                document.getElementById('footRow').innerHTML = SHOW.map(c=>{
+                    const cls = 'mono'+(FIXED_KEYS.includes(c.key)?' frozen-col':'')+(c.code?' code':'');
+                    let v = '';
+                    if(c.key==='prs_d') v=t('sum')+' · '+unique(c.key);
+                    else if(['die_number','production_number','pressing_type','press_machine_no'].includes(c.key)) v=fmt(unique(c.key));
+                    else if(['handover_d','dcd','ett','hcd','pcd'].includes(c.key)) v=fmt(list.filter(r=>filled(r[c.key])).length);
+                    else if(c.key==='qc_check_result') v=fmt(list.filter(r=>r[c.key]==='Checked').length);
+                    else if(c.key==='per') v=yieldPct;
+                    else if(c.key==='productivity') v=prod;
+                    else if(c.key==='actual_cycletime') v=cycles.length?(cycles.reduce((a,b)=>a+b,0)/cycles.length).toFixed(1):'—';
+                    else if(c.sum) v=c.code&&!sums[c.key]?'':fmt(sums[c.key]);
+                    return `<td class="${cls}">${esc(v)}</td>`;
+                }).join('');
 
 				document.getElementById('statPress').textContent = fmt(list.length);
 				document.getElementById('statQty').textContent = fmt(qty);
 				document.getElementById('statNg').textContent = fmt(ng);
 				document.getElementById('statYield').textContent = yieldPct;
 				document.getElementById('statProd').textContent = prod;
+    const machineStats = [1,2,3].map(m=>{
+     const group=list.filter(r=>Number(r.press_machine_no)===m);
+     const w=group.reduce((a,r)=>a+num(r.total_weight),0);
+     const h=group.reduce((a,r)=>a+num(r.total_time),0);
+     return {m,rate:h>0?w/h:null};
+    });
+    const maxRate=Math.max(1,...machineStats.map(x=>x.rate||0));
+    document.getElementById('machineProdRows').innerHTML=machineStats.map(({m,rate})=>
+     '<div class="machine-prod-row"><span>'+(currentLang==='vi'?'Máy '+m:m+'号機')+'</span><div class="machine-prod-track"><div class="machine-prod-fill" style="width:'+(rate===null?0:Math.max(0,Math.min(100,rate/maxRate*100)))+'%"></div></div><span class="machine-prod-value">'+(rate===null?'—':rate.toFixed(2))+'</span></div>').join('');
+    syncFrozen();
+                console.info('[Quality V4] Render (ms):',Math.round(performance.now()-renderStart),'rows:',pageRows.length,'/',list.length);
 			}
 
 			// 行クリックで選択（特記事項は長い場合セルにマウスを乗せると全文）
@@ -1084,13 +1235,49 @@
 				URL.revokeObjectURL(a.href);
 			}
 
-			/* =====================================================
+			let qsLayoutFrame = 0;
+            let qsLayoutSignature = '';
+            function syncFrozen() {
+                if(qsLayoutFrame) return;
+                qsLayoutFrame = requestAnimationFrame(() => {
+                    qsLayoutFrame = 0;
+                    const wrap = document.querySelector('.table-wrap');
+                    const table = wrap.querySelector('table');
+                    const header = document.getElementById('headRow');
+                    if(!header.cells.length) return;
+                    // Read all geometry before changing any style.
+                    const widths = Array.from(header.cells).slice(0,FIXED_KEYS.length).map(c=>c.getBoundingClientRect().width);
+                    const h = header.getBoundingClientRect().height;
+                    const limit = Math.max(0,wrap.clientWidth-100);
+                    const signature = [limit,h,...widths].join('|');
+                    if(signature===qsLayoutSignature) return;
+                    qsLayoutSignature = signature;
+                    let left=0, released=false;
+                    widths.forEach((w,i)=>{
+                        const active=!released && left+w<=limit;
+                        table.style.setProperty('--freeze-'+i,left+'px');
+                        table.style.setProperty('--freeze-pos-'+i,active?'sticky':'static');
+                        table.style.setProperty('--freeze-head-'+i,active?left+'px':'auto');
+                        if(active) left+=w; else released=true;
+                    });
+                    table.style.setProperty('--qs-header-height',h+'px');
+                });
+            }
+            if(typeof ResizeObserver!=='undefined') {
+                const observer=new ResizeObserver(syncFrozen);
+                observer.observe(document.querySelector('.table-wrap'));
+            }
+            window.addEventListener('resize',syncFrozen);
+            document.getElementById('qsPrev').addEventListener('click',()=>{if(qsPage>0){qsPage--;render(true);document.querySelector('.table-wrap').scrollTop=0;}});
+            document.getElementById('qsNext').addEventListener('click',()=>{if((qsPage+1)*qsSize<qsLastList.length){qsPage++;render(true);document.querySelector('.table-wrap').scrollTop=0;}});
+            document.getElementById('qsPageSize').addEventListener('change',e=>{qsSize=Number(e.target.value);render();document.querySelector('.table-wrap').scrollTop=0;});
+            /* =====================================================
        初期表示
     ===================================================== */
 			setLang(currentLang);
 			loadCodes().then(() => {
-				if (rows) render();
-			});
+                document.querySelectorAll('#headRow th.code').forEach(th=>{th.title=codeTitle(th.textContent.trim());});
+            });
 			loadData();
 		</script>
 	</body>
