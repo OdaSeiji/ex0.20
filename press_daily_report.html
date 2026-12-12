@@ -805,8 +805,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #daily-guide .dg-step{font-size:15px;color:#075e9c}
 #daily-guide .dg-note{padding:10px 12px;background:#eef6fc;border-left:3px solid #1681c6}
 #daily-guide footer{border-top:1px solid #dce6ee;background:#f8fafc}
-#daily-guide footer label{display:flex;align-items:center;gap:7px;font-size:13px;white-space:normal}
-#daily-guide input{width:16px;height:16px;margin:0}
+#daily-guide footer{justify-content:flex-end}
 #daily-guide #dg-ok{background:#006bb4;color:#fff;padding:7px 18px}
 #daily-guide [hidden]{display:none!important}
 @media(max-width:1120px){.lang-buttons{position:static;text-align:right}}
@@ -4064,7 +4063,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
       <div lang="vi" hidden>
         <strong class="dg-step">Giao diện mới có gì thay đổi?</strong>
         <p>Trong mục <b>Thời gian đùn 1 Billet</b>, so sánh Lần này với Lần trước. Hệ thống lấy tổng thời gian trừ thời gian dừng rồi chia cho số billet thực tế.</p>
-        <div class="dg-limits"><b>Chậm hơn · Tăng trên 5%</b><b>Nhanh hơn · Giảm trên 20%</b></div>
+        <div class="dg-limits"><b>Chậm hơn 5%</b><b>Nhanh hơn 20%</b></div>
         <strong class="dg-step">1. Kiểm tra giờ đùn và số billet</strong>
         <p>Đối chiếu giờ bắt đầu, giờ kết thúc và số billet thực tế. Sửa số liệu sai trước khi giải thích.</p>
         <strong class="dg-step">2. Bổ sung giờ dừng máy còn thiếu</strong>
@@ -4088,14 +4087,22 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
         <p class="dg-note"><b>保存条件</b><br>基準を超える場合は、要因の選択と詳細の入力が「保存」「更新」に必要です。基準内に戻った場合は理由の入力は不要です。他の必須項目も確認してください。</p>
       </div>
     </div>
-    <footer><label><input id="dg-skip" type="checkbox"><span id="dg-skip-label"></span></label><button type="button" id="dg-ok"></button></footer>
+    <footer><button type="button" id="dg-ok"></button></footer>
   </dialog>
   <script>
     (() => {
-      const key = 'pressDaily.guide.20261212.v1';
+      // Start once on this browser, even when the previous notice was dismissed.
+      const key = 'pressDaily.guide.20261212.firstShown.v2';
+      const now = Date.now();
+      let firstShown = now;
+      try {
+        const saved = Number(localStorage.getItem(key));
+        if (Number.isFinite(saved) && saved > 0 && saved <= now) firstShown = saved;
+        else localStorage.setItem(key, String(now));
+      } catch {}
+      const autoShow = now - firstShown < 7 * 24 * 60 * 60 * 1000;
       const byId = id => document.getElementById(id);
       const dialog = byId('daily-guide');
-      const skip = byId('dg-skip');
       const launch = byId('dg-open');
       function translate(lang) {
         const vi = lang === 'vi';
@@ -4104,7 +4111,6 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
         byId('dg-title').textContent = vi ? 'Cập nhật báo cáo đùn' : '押出日報の変更点';
         byId('dg-lang').textContent = vi ? '日本語' : 'Tiếng Việt';
         byId('dg-ok').textContent = vi ? 'Đã hiểu' : '確認しました';
-        byId('dg-skip-label').textContent = vi ? 'Không tự hiện lại trên trình duyệt này' : 'このブラウザでは次回から自動表示しない';
         dialog.querySelectorAll('.dg-body > div').forEach(el => el.hidden = el.lang !== dialog.lang);
         dialog.querySelector('.dg-body').scrollTop = 0;
       }
@@ -4112,20 +4118,16 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
         if (!dialog.open) dialog.showModal();
         dialog.querySelector('.dg-body').scrollTop = 0;
       }
-      try { skip.checked = localStorage.getItem(key) === '1'; } catch {}
       translate(document.documentElement.lang);
       new MutationObserver(() => translate(document.documentElement.lang))
         .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
       launch.addEventListener('click',openGuide);
       byId('dg-lang').addEventListener('click',() => setLang(dialog.lang === 'vi' ? 'ja' : 'vi'));
       byId('dg-ok').addEventListener('click',() => dialog.close());
-      dialog.addEventListener('close',() => {
-        try {
-          if (skip.checked) localStorage.setItem(key,'1');
-          else localStorage.removeItem(key);
-        } catch {}
-      });
-      if (!skip.checked) openGuide();
+      if (autoShow) {
+        dialog.addEventListener('cancel', event => event.preventDefault());
+        openGuide();
+      }
     })();
   </script>
 </body>
