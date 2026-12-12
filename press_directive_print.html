@@ -65,23 +65,8 @@
         return `<tbody style="height: 100%; overflow: hidden;">${tbd}</tbody>`;
       }
 
-      async function renderPrintPage() {
-        const params = new URLSearchParams(location.search);
-        const id = params.get("id");
-        document.getElementById("idEcho").textContent = id ?? "(なし)";
-        if (!id) {
-          document.getElementById("loadingNote").textContent = "URLに ?id=<指示ID> を付けてアクセスしてください。例: press_directive_print.html?id=9871";
-          return;
-        }
-
-        const res = await fetch(`./php/press_directive/get_print_data.php?id=${encodeURIComponent(id)}`);
-        const rows = await res.json();
-        if (!rows.length) {
-          document.getElementById("loadingNote").textContent = `ID ${id} のデータが見つかりませんでした。`;
-          return;
-        }
-        const data = rows[0];
-
+      function escapePrintText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+      function buildPrintPage(data) {
         const die_number = data.die_number ?? "";
         const production_number = data.production_number ?? "";
         const plan_date_at = data.plan_date_at ?? "";
@@ -93,7 +78,7 @@
         const specific_weight = data.specific_weight != null ? data.specific_weight + "kg/m" : "";
         const ratio = data.ratio != null ? Math.round(data.ratio) : "";
         const nbn = (data.nbn ?? "") + "*" + (data.hole ?? "");
-        const previous_press_note = data.previous_press_note ?? "";
+        const previous_press_note = escapePrintText(data.previous_press_note);
         const staff_name = data.staff_name ?? "";
         const issue_date = data.issue_date ?? "";
         const billet_input_quantity = data.billet_input_quantity + "billet";
@@ -120,8 +105,8 @@
         const value_n = data.value_n ?? "";
         const cut = value_m + "-" + value_n;
         const press_machine = data.press_machine ?? "";
-        const die_note = data.die_note ?? "";
-        const plan_note = data.plan_note ?? "";
+        const die_note = escapePrintText(data.die_note);
+        const plan_note = escapePrintText(data.plan_note);
 
         const h = data.h == null ? "" : data.h;
         const a = data.a == null ? "" : data.a;
@@ -826,13 +811,50 @@
   </div>
   </div>`;
 
-        document.open();
-        document.write(page);
-        document.close();
-
-        if (params.get("autoprint") === "1") {
-          setTimeout(() => window.print(), 400);
-        }
+        return page;
+      }
+      async function getJson(url){const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);return res.json();}
+      function batchEligible(p){return Number(p.group_count)===1&&Number(p.directive_count)===1&&Number(p.exact_directive_id)>0&&String(p.directive_id)===String(p.exact_directive_id);}
+      async function fetchPrintRow(id){const rows=await getJson("./php/press_directive/get_print_data.php?id="+encodeURIComponent(id));if(!Array.isArray(rows)||!rows.length||String(rows[0].id)!==String(id))throw Error("Không tìm thấy phiếu / 指示書なし: "+id);return rows[0];}
+      async function renderPrintPage(){
+        const params=new URLSearchParams(location.search),date=params.get("date"),machine=params.get("machine")||"0",batch=params.get("batch")==="1";
+        const loading=document.getElementById("loadingNote");const vi=localStorage.getItem("lang")==="vi";
+        const say=(v,j)=>vi?v:j;
+        try{
+          if(!batch){
+            const id=params.get("id");if(!id)throw Error("?id is required");
+            const page=buildPrintPage(await fetchPrintRow(id));
+            document.open();document.write(page);document.close();
+            if(params.get("autoprint")==="1")setTimeout(()=>window.print(),400);
+            return;
+          }
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!["0","1","2","3","4"].includes(machine))throw Error("Invalid date / machine");
+          const plans=await getJson("./php/press_directive/get_plan_queue.php?date="+encodeURIComponent(date));
+          if(!Array.isArray(plans))throw Error("Invalid plan response");
+          const scope=plans.filter(p=>String(p.plan_date)===date&&(machine==="0"||String(p.press_machine)===machine));
+          const eligible=scope.filter(batchEligible);
+          const ids=[...new Map(eligible.map(p=>[String(p.directive_id),p])).values()];
+          if(!ids.length){loading.textContent=say("Không có phiếu đủ điều kiện in.","印刷可能な指示書がありません。");return;}
+          loading.textContent=say("Đang chuẩn bị ","準備中 ")+ids.length;
+          const data=[];for(const p of ids){
+            const row=await fetchPrintRow(p.directive_id);
+            if(String(row.plan_date_at)!==date||String(row.press_machine)!==String(p.press_machine)||String(row.die_number)!==String(p.die_number)||String(row.production_number)!==String(p.production_number))throw Error("Press Plan changed: "+p.die_number);
+            data.push(row);
+          }
+          // Refresh eligibility once more before composing the print job.
+          const refreshed=await getJson("./php/press_directive/get_plan_queue.php?date="+encodeURIComponent(date));
+          if(!Array.isArray(refreshed)||ids.some(p=>!refreshed.some(q=>String(q.id)===String(p.id)&&String(q.directive_id)===String(p.directive_id)&&batchEligible(q))))throw Error(say("Kế hoạch đã thay đổi. Mở lại danh sách in.","計画が変更されました。再実行してください。"));
+          const pages=data.map(buildPrintPage);
+          const css=pages[0].match(/<style>[\s\S]*?<\/style>/)?.[0]||"";
+          document.head.insertAdjacentHTML("beforeend",css);
+          const style=document.createElement("style");style.textContent="@media screen{body{width:auto!important;height:auto!important;padding-top:46px!important}.batch-sheet{margin:8px auto;box-shadow:0 0 3px #888}} .batch-sheet{width:21cm;height:29.7cm;box-sizing:border-box;background:white;position:relative} .batch-controls{position:fixed;top:0;left:0;right:0;z-index:10;padding:8px 16px;background:#1A478F;color:#fff;display:flex;align-items:center;gap:16px} .batch-controls *{font-size:14px!important} @media print{body{width:21cm!important;height:auto!important;margin:0!important;padding:0!important;background:white!important}.batch-controls{display:none!important}.batch-sheet{margin:0!important;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}.batch-sheet:last-child{break-after:auto;page-break-after:auto}}";document.head.append(style);
+          document.body.replaceChildren();document.title=say("In phiếu đùn ","押出指示書 ")+date;
+          const controls=document.createElement("div");controls.className="batch-controls";const info=document.createElement("span");info.textContent=date+" · "+(machine==="0"?say("Tất cả máy","全号機"):"No."+machine)+" · "+ids.length+" / "+scope.length+" "+say("phiếu đủ điều kiện","印刷可能");const btn=document.createElement("button");btn.textContent=say("In tất cả","一括印刷");btn.onclick=()=>window.print();controls.append(info,btn);document.body.append(controls);
+          for(const page of pages){const sheet=document.createElement("section");sheet.className="batch-sheet";sheet.innerHTML=page.replace(/<style>[\s\S]*?<\/style>/,"").replace(/<head>[\s\S]*?<\/head>/,"");document.body.append(sheet);}
+          if(document.fonts?.ready)await document.fonts.ready;
+          await Promise.all(Array.from(document.images,img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+          if(params.get("autoprint")==="1")requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
+        }catch(e){loading.textContent=say("Không thể in: ","印刷失敗: ")+e.message;}
       }
 
       renderPrintPage();

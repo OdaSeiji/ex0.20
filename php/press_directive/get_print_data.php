@@ -120,8 +120,11 @@ $stmt = $pdo->prepare("
         WHERE max1 > 0
         GROUP BY t_press.dies_id
     ) t100 ON t100.dies_id = t_press_directive.dies_id
-    LEFT JOIN t_press_plan ON t_press_directive.dies_id = t_press_plan.dies_id
-        AND t_press_plan.plan_date = t_press_directive.plan_date_at
+    LEFT JOIN t_press_plan ON t_press_plan.id = COALESCE(
+        (SELECT MIN(pl.id) FROM t_press_plan pl WHERE pl.dies_id=t_press_directive.dies_id AND pl.plan_date=t_press_directive.plan_date_at
+          AND pl.press_machine=t_press_directive.press_machine AND pl.pressing_type_id=t_press_directive.pressing_type_id AND pl.production_number_id=pn.id),
+        (SELECT MIN(pl.id) FROM t_press_plan pl WHERE pl.dies_id=t_press_directive.dies_id AND pl.plan_date=t_press_directive.plan_date_at
+          AND pl.press_machine=t_press_directive.press_machine AND pl.pressing_type_id=t_press_directive.pressing_type_id))
     WHERE t_press_directive.id = :targetId
 ");
 $stmt->bindValue(":targetId", $targetId, PDO::PARAM_INT);
