@@ -239,9 +239,581 @@
     .die-dropdown-table tr.active td { background: #d6e9ff; }
   </style>
   <link rel="stylesheet" href="./css/lang_buttons.css" />
+<style>
+    /* Responsive production workstation */
+    body { padding: 14px; color: #20364b; }
+    .layout { display:grid; grid-template-columns:minmax(490px,2.1fr) minmax(315px,1.4fr) minmax(190px,.8fr) minmax(260px,1.05fr); gap:12px; align-items:start; }
+    .layout > *, .mid-col > .card { width:100%; min-width:0; }
+    .mid-col { gap:12px; }
+    .card-header { padding:9px 12px; background:#e6eef8; }
+    .card-body { padding:12px; }
+    .basic-card .form-grid > .form-group > div { flex-wrap:wrap; }
+    .basic-card .form-grid > .form-group > div > .form-group { min-width:0; flex-shrink:1 !important; }
+    label { font-size:12px; }
+    input[type=text], input[type=date], input[type=number], select { min-height:28px; }
+    .field-empty { background-color:#fff3cd !important; border-color:#e5b653 !important; }
+    .field-invalid { background-color:#ffe0e0 !important; border-color:#d64b4b !important; }
+    input[readonly], input:disabled, select:disabled { background:#e9edf2; color:#586575; }
+    .staff-search-wrap { position:relative; min-width:0; }
+    .staff-search { margin-bottom:3px; }
+    .staff-results { position:absolute; top:100%; left:0; min-width:100%; width:max-content; max-width: min(360px,85vw); max-height:230px; overflow:auto; background:white; border:1px solid #aac4e8; box-shadow:0 4px 14px #0002; z-index:90; border-radius:4px; }
+    .staff-results[hidden], #name__select[hidden], #sub-staff__select[hidden] { display:none !important; }
+    .staff-results button { display:block; width:100%; text-align:left; padding:7px 10px; border:0; background:white; cursor:pointer; font:inherit; }
+    .staff-results button:hover,.staff-results button:focus { background:#e7f0fc; }
+    .basic-card { overflow:visible; }
+    .staff-results .staff-empty { padding:8px; color:#64748b; font-size:12px; }
+    .auto-filled:not(.field-empty):not(.field-invalid) { background:#eaf3ff; }
+    .basic-card .form-grid > .form-group > div > .form-group { max-width:100%; }
+    #summary__table th { z-index:2; }
+    #summary__table tbody tr.selected-record { background:#d6e9ff; }
+    #summary__table tbody tr.selected-record:hover { background:#c3ddf7; }
+    #previewModal { z-index:1000; }
+    .staff-search:focus { background:#fff; }
+    .toolbar { position:sticky; top:0; z-index:70; background:#f5f7fa; padding:8px; border:1px solid #dfe5ec; border-radius:5px; }
+    #summary__table { width:100%; min-width:1050px; }
+    #summary__table th, #summary__table td { font-size:12px; padding:6px 8px; }
+    #summary__table tbody tr:nth-child(even):not(.selected-record) { background:#f5f8fc; }
+    #summary__table tbody tr:hover { background:#e9f2fc; }
+    .summary-wrap { max-height:52vh; }
+    body.preview-open { overflow:hidden; }
+    #previewModal { inset:0; background:#30363c; }
+    #previewModal .modal-box { width:100%; max-width:none; height:100%; max-height:none; padding:0; border-radius:0; overflow:hidden; }
+    #previewModal h2 { margin:0; padding:10px 14px; background:#183750; color:white; border:0; text-align:left; }
+    #previewModal .modal-footer { margin:0; padding:8px 14px; background:#e5eaf0; justify-content:flex-end; gap:8px; }
+    #previewContent { flex:1; min-height:0; overflow:auto; margin:0 !important; background:#30363c; }
+    #previewContent embed { display:block; width:100%; height:100%; }
+    #previewModal img { max-width:100%; max-height:none; height:auto; display:block; margin:auto; cursor:zoom-in; }
+    #previewModal img.zoomed { max-width:none; width:160%; cursor:zoom-out; }
+    @media(max-width:1330px) { .layout { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); } }
+    @media(max-width:1000px) { .layout { grid-template-columns:minmax(0,1fr); } .lang-buttons { position:static; text-align:right; margin-bottom:8px; } .toolbar { position:static; } }
+</style>
+<style>
+body{padding:8px}h1{margin-bottom:4px}.subtitle{margin-bottom:6px}.layout{gap:6px;margin-bottom:6px}.mid-col{gap:6px}.card-header{padding:4px 8px}.card-body{padding:6px}.form-grid{gap:3px}.form-group{gap:1px}.basic-card .form-grid>.form-group>div{gap:4px!important}.add-form-row,.time-add-form,.work-add-row{margin-top:4px}.sub-title{margin:5px 0 3px}input[type=text],input[type=date],input[type=number],select{min-height:24px;padding:2px 4px;font-size:12px}.btn{padding:4px 8px}.table-wrap{margin-bottom:4px}th,td{padding:3px 4px}.summary-wrap{max-height:60vh}.toolbar{margin-bottom:4px;gap:5px;padding:4px}.pp-save-status{min-height:24px;padding:3px 8px;margin-bottom:4px;overflow-wrap:anywhere}.summary-wrap #summary__table{min-width:1040px;table-layout:fixed}.summary-wrap #summary__table th,.summary-wrap #summary__table td{padding:3px 4px;font-size:11px;overflow:hidden;text-overflow:ellipsis}.mid-col .table-wrap,.right-card .table-wrap,.time-card .table-wrap{max-height:160px;overflow-y:auto}
+/* Compact productivity panel: use free space below the staff table. */
+#pp-cycle{color:#263b50;font-size:12px}
+#pp-cycle .pp-heading{padding:5px 8px}
+#pp-cycle .pp-body{padding:8px 10px}
+.pp-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;text-align:center;align-items:center}
+.pp-numbers>div{min-width:0;padding:2px 4px;border-right:1px solid #e2e8f0}
+.pp-numbers>div:last-child{border-right:0}
+.pp-numbers small{display:block;font-size:11px;color:#687888;margin-bottom:3px}
+.pp-numbers b{display:block;font-size:20px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;color:#263b50;overflow-wrap:anywhere}
+#pp-cycle[data-state=idle] .pp-numbers b{color:#94a3b8}
+#pp-cycle[data-state=bad] #pp-now,#pp-cycle[data-state=bad] #pp-diff{color:#b42318}
+#pp-cycle[data-state=ok] #pp-diff{color:#24734a}
+#pp-ref{display:block;margin-top:7px;font-size:10px;color:#687888}
+#pp-ref:empty{display:none}
+.pp-status{display:flex;align-items:center;gap:6px;margin-top:6px;color:#64748b;line-height:1.45}
+#pp-cycle[data-state=bad] .pp-status{color:#b42318}
+#pp-cycle[data-state=ok] .pp-status{color:#456655}
+#pp-reason-wrap{margin-top:8px;padding-top:7px;border-top:1px solid #e8d3d0}
+#pp-reason-label{display:block;color:#b42318;font-size:11px;margin-bottom:3px}
+#pp-reason{width:100%;padding:5px 7px;border:1px solid #d8aaa4;border-radius:3px;resize:vertical;font:inherit}
+#pp-reason-wrap[hidden],#pp-retry[hidden]{display:none!important}
+@media(min-width:1200px){.layout{grid-template-columns:minmax(440px,2fr) minmax(255px,1.2fr) minmax(160px,.75fr) minmax(230px,1fr)}}.summary-wrap #summary__table :is(th,td):nth-child(1){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(2){width:38px}.summary-wrap #summary__table :is(th,td):nth-child(3){width:142px}.summary-wrap #summary__table :is(th,td):nth-child(4){width:105px}.summary-wrap #summary__table :is(th,td):nth-child(5){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(6){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(7){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(8){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(9){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(10){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(11){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(12){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(13){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(14){width:55px}.summary-wrap #summary__table :is(th,td):nth-child(15){width:35px}.summary-wrap #summary__table :is(th,td):nth-child(16){width:140px}
+</style>
+
+<style>
+/* Daily report workspace: compact form, full-width searchable history. */
+:root { --report-gap: 6px; --report-control: 25px; }
+body{padding:6px;color:#26384a}
+h1{font-size:20px;line-height:30px;margin-bottom:4px}
+.layout{gap:var(--report-gap);margin-bottom:5px;align-items:start}
+.layout>.card,.mid-col>.card{min-width:0}
+.layout .card-header{padding:4px 7px;font-size:12px;line-height:18px;border-bottom:1px solid #d5e3f3}
+.layout .card-body{padding:5px 6px}
+.layout .sub-title{font-size:11px;line-height:15px;margin:4px 0 2px}
+.layout label{font-size:11px;line-height:14px}
+.layout input[type=text],.layout input[type=date],.layout input[type=number],.layout select{min-height:var(--report-control);height:var(--report-control);padding:2px 4px;font-size:12px;line-height:19px;min-width:0}
+.layout .btn{min-height:23px;padding:3px 7px;font-size:11px;white-space:nowrap}
+.layout .file-label{padding:3px 7px;font-size:11px;line-height:17px}
+.layout .inline-pair{gap:4px;min-width:0}
+.layout .empty-note{padding:6px 3px;font-size:11px}
+.layout .table-wrap{margin-bottom:3px;scrollbar-width:thin;scrollbar-gutter:stable}
+.layout th,.layout td{padding:3px;font-size:11px}
+.layout .form-grid{display:flex;flex-direction:column;gap:4px}
+.layout .entry-row>div{display:grid!important;gap:4px!important;align-items:end}
+.layout .entry-row>div>.form-group{width:auto!important;min-width:0;max-width:100%}
+.entry-date-die>div{grid-template-columns:minmax(140px,1.05fr) minmax(115px,1fr) 32px minmax(90px,1.3fr)}
+.entry-directive>div{grid-template-columns:56px minmax(100px,1fr) 67px 62px 58px}
+.entry-billet-time>div{grid-template-columns:repeat(3,minmax(58px,.85fr)) minmax(130px,1.75fr)}
+.entry-condition>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.entry-staff>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.entry-note-file>div{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.entry-condition label{min-height:14px}
+#die__input{font-size:13px!important}
+#drawingFileName{min-width:0}
+.staff-search{margin-bottom:0}
+.technical-grid{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.technical-grid section{min-width:0}
+.technical-grid table{table-layout:fixed}
+#container-temperature__table th:first-child{width:55px}
+#container-temperature__table td input,#ram-values__table td input{height:23px;min-height:23px;padding:1px 3px}
+#ram-values__table th:first-child{width:35px}
+#ram-values__table th:last-child{width:24px}
+#ram-values__table thead th{overflow:hidden;text-overflow:ellipsis}
+#ram-values__table td:last-child button{min-height:19px;padding:1px 4px!important}
+.billet-card .add-form-row{display:grid;grid-template-columns:minmax(42px,.7fr) minmax(42px,.7fr) minmax(70px,1.5fr) minmax(65px,1fr) minmax(50px,.75fr) minmax(48px,.7fr);gap:4px}
+.billet-card .add-form-row input,.billet-card .add-form-row select{width:100%;min-width:0}
+#note_billet{grid-column:1/6}
+#add_bundle__button{grid-column:6}
+.billet-card .table-wrap{max-height:145px;overflow:auto}
+#bundle__table{min-width:320px}
+.staff-card .table-wrap{max-height:96px;overflow:auto}
+.rack-wrap,.worklength-wrap{max-height:112px!important}
+.time-card .table-wrap{max-height:100px;overflow:auto}
+.time-add-form .add-form-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:3px}
+.time-add-form .add-form-row input{width:100%!important}
+.time-add-form .add-form-row .btn{margin-top:0!important}
+#time_start,#time_end{min-width:0;width:55px!important}
+#time__table td:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#pp-cycle .pp-body{padding:6px 8px}
+#pp-cycle .pp-numbers b{font-size:18px}
+#pp-cycle .pp-status{margin-top:4px;font-size:11px}
+.toolbar{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:5px;padding:4px 6px;position:sticky;top:0;z-index:70;margin-bottom:4px;background:#f5f7fa}
+.report-actions,.history-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:5px;min-width:0}
+.report-actions{align-items:center;min-height:27px}
+.toolbar .btn{font-size:12px;min-height:26px;padding:4px 8px;white-space:nowrap}
+.toolbar input,.toolbar select{font-size:12px;min-height:25px;height:25px}
+.toolbar label{font-size:11px;line-height:13px}
+.toolbar .history-filters>div:nth-child(1),.toolbar .history-filters>div:nth-child(2){width:54px!important}
+.toolbar .history-filters>div:nth-child(3){width:115px!important}
+.toolbar .history-filters>div:nth-child(4){width:240px!important}
+.history-toggle{background:#fff;border:1px solid #a6bfd8;color:#245681}
+.pp-save-status{min-height:0;margin:0;padding:3px 6px;line-height:16px;font-size:11px;max-height:45px;overflow:auto}
+.pp-save-status:empty{display:none}
+.history-card{min-width:0}
+.history-heading{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:12px}
+.history-count{font-weight:400;color:#58728c;font-size:11px}
+.history-card .history-body{padding:3px}
+.history-card .summary-wrap{margin:0;max-height:none;height:clamp(200px,36vh,500px);overflow:auto;scrollbar-width:thin}
+.history-card #summary__table{width:100%;min-width:1030px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.history-card #summary__table th,.history-card #summary__table td{font-size:11px;line-height:16px;height:24px;padding:3px 4px;border-bottom:1px solid #e7edf4;border-right:1px solid #edf1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-card #summary__table th{position:sticky;top:0;z-index:3;background:#e5eef9;color:#224e79}
+.history-card #summary__table tr:nth-child(even){background:#f5f8fc}
+.history-card #summary__table tr.selected-record{background:#d6e9ff}
+.history-card #summary__table tr.selected-record td{box-shadow:inset 0 1px #9fc3e9,inset 0 -1px #9fc3e9}
+.history-card #summary__table td:first-child,.history-card #summary__table th:first-child{position:sticky;left:0;background:inherit}
+.history-card #summary__table td:first-child{background:#fff;z-index:1}
+.history-card #summary__table tr:nth-child(even) td:first-child{background:#f5f8fc}
+.history-card #summary__table tr.selected-record td:first-child{background:#d6e9ff}
+.history-card #summary__table th:first-child{background:#e5eef9;z-index:4}
+.history-expanded #report-entry-layout{display:none}
+.history-expanded .history-card .summary-wrap{height:calc(100dvh - 115px);min-height:200px}
+@media(min-width:1450px){.layout{grid-template-columns:minmax(560px,2.25fr) minmax(315px,1.35fr) minmax(205px,.8fr) minmax(270px,1.1fr)}}
+@media(min-width:1650px){.technical-grid{grid-template-columns:minmax(150px,.8fr) minmax(370px,2fr);align-items:start}}
+@media(min-width:1200px) and (max-width:1449px){.layout{grid-template-columns:minmax(440px,2fr) minmax(270px,1.25fr) minmax(165px,.8fr) minmax(230px,1fr)}.billet-card .add-form-row{grid-template-columns:repeat(3,minmax(0,1fr))}.billet-card #note_billet{grid-column:auto}.billet-card #add_bundle__button{grid-column:auto}}
+@media(min-width:801px) and (max-width:1199px){.layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.technical-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}.lang-buttons{position:static}.toolbar{position:static}.entry-date-die>div,.entry-directive>div,.entry-billet-time>div,.entry-condition>div{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-note-file>div{grid-template-columns:minmax(0,1fr)}.toolbar .history-filters>div:nth-child(4){width:min(240px,100%)!important}.history-expanded .history-card .summary-wrap{height:65vh}.billet-card .add-form-row{grid-template-columns:repeat(3,minmax(0,1fr))}.billet-card #note_billet,.billet-card #add_bundle__button{grid-column:auto}}
+</style>
+
+<style>
+/* Final compact workstation layout: inputs first, records directly below. */
+#report-entry-layout .card-body{padding:5px 6px}
+#report-entry-layout .entry-row>div{align-items:end}
+#report-entry-layout .entry-condition>div{grid-template-columns:minmax(70px,.9fr) minmax(105px,1.2fr) minmax(76px,.9fr) minmax(56px,.7fr);max-width:480px;gap:5px!important}
+#report-entry-layout .entry-condition label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;line-height:14px}
+#report-entry-layout .entry-staff-files>div{grid-template-columns:minmax(115px,1fr) minmax(85px,1fr) minmax(158px,1.35fr)}
+#report-entry-layout .entry-staff-files label{white-space:nowrap}
+#report-entry-layout .entry-staff-files .inline-pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+#report-entry-layout #drawingFileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#report-entry-layout .file-label,#report-entry-layout #preview__button{font-size:11px;padding:2px 5px;min-height:23px;line-height:17px;white-space:nowrap}
+#report-entry-layout .technical-grid{gap:6px;align-items:start}
+#report-entry-layout .technical-grid .sub-title{height:23px;display:flex;align-items:center;margin:4px 0 2px!important}
+#report-entry-layout .technical-grid .table-wrap{scrollbar-gutter:auto}
+#report-entry-layout .technical-grid th,#report-entry-layout .technical-grid td{padding:1px 2px;font-size:10px;line-height:14px}
+#report-entry-layout .technical-grid input{height:22px;min-height:22px;font-size:11px;padding:1px 3px}
+#report-entry-layout #container-temperature__table th:first-child{width:48px}
+#report-entry-layout #ram-values__table th:first-child{width:29px}
+#report-entry-layout #ram-values__table th:last-child{width:22px}
+#report-entry-layout #ram-values__table td:last-child button{width:18px;min-height:18px;padding:0!important}
+#report-entry-layout #ram-values__table thead th{font-size:10px;white-space:nowrap}
+#report-entry-layout #bundle__table th,#report-entry-layout #bundle__table td{padding:2px}
+#report-entry-layout .bundle-entry{display:grid;grid-template-columns:minmax(39px,.7fr) minmax(38px,.7fr) minmax(58px,1.2fr) minmax(60px,1fr) minmax(43px,.7fr) auto;gap:3px;margin:0 0 4px;align-items:center}
+#report-entry-layout .bundle-entry input,#report-entry-layout .bundle-entry select{width:100%;min-width:0;font-size:11px}
+#report-entry-layout #note_billet{grid-column:1/6;grid-row:2}
+#report-entry-layout #add_bundle__button{grid-column:6;grid-row:1/3;align-self:stretch}
+#report-entry-layout .sub-staff-entry{margin-bottom:4px;position:relative}
+#report-entry-layout .staff-card{overflow:visible}
+#report-entry-layout .staff-card .staff-results{z-index:100}
+#report-entry-layout .rack-add-row,#report-entry-layout .work-add-row{grid-template-columns:minmax(0,1fr) minmax(42px,.6fr) auto;gap:3px;margin:0 0 4px}
+#report-entry-layout .rack-add-row .btn,#report-entry-layout .work-add-row .btn{width:auto;min-width:36px}
+#report-entry-layout .work-copy-row{margin:3px 0 0}
+#report-entry-layout .work-copy-row .btn{width:100%;min-height:23px;padding:2px 5px}
+#report-entry-layout .stop-entry{display:block;margin:0 0 3px}
+#report-entry-layout .stop-clock-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:3px;margin:0 0 4px}
+#report-entry-layout #time_start,#report-entry-layout #time_end{width:100%!important}
+#report-entry-layout #time300-warning{grid-column:1/-1}
+#report-entry-layout .time-add-form{margin:0 0 4px}
+#report-entry-layout .time-add-form>div:first-child{gap:3px}
+#report-entry-layout .time-add-form .add-form-row{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto;gap:3px!important}
+#report-entry-layout .time-add-form .btn{padding:2px 5px;min-width:35px}
+#report-entry-layout .time-add-form input{font-size:11px}
+#report-entry-layout .mmdd-wrap{height:23px}
+#report-entry-layout .btn-date-nav{min-height:23px}
+#report-entry-layout .time-card .table-wrap,#report-entry-layout .rack-wrap,#report-entry-layout .worklength-wrap{max-height:112px}
+#report-entry-layout .empty-note{padding:5px 3px}
+.history-card .history-body{padding:2px}
+.history-card .summary-wrap{height:clamp(200px,40vh,540px)}
+.history-expanded .history-card .summary-wrap{height:calc(100dvh - 115px)}
+@media(min-width:1450px){#report-entry-layout .technical-grid{grid-template-columns:minmax(142px,.72fr) minmax(350px,2fr)}}
+@media(min-width:1200px) and (max-width:1449px){#report-entry-layout .bundle-entry{grid-template-columns:repeat(3,minmax(0,1fr))}#report-entry-layout #note_billet{grid-column:auto;grid-row:auto}#report-entry-layout #add_bundle__button{grid-column:3;grid-row:3;align-self:center}#report-entry-layout .entry-staff-files>div{grid-template-columns:repeat(2,minmax(0,1fr))}#report-entry-layout .entry-staff-files>div>.form-group:last-child{grid-column:1/-1}}
+@media(max-width:800px){#report-entry-layout .entry-condition>div,#report-entry-layout .entry-staff-files>div{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}#report-entry-layout .entry-staff-files>div>.form-group:last-child{grid-column:1/-1}#report-entry-layout .bundle-entry{grid-template-columns:repeat(3,minmax(0,1fr))}#report-entry-layout #note_billet{grid-column:auto;grid-row:auto}#report-entry-layout #add_bundle__button{grid-column:3;grid-row:3;align-self:center}.history-expanded .history-card .summary-wrap{height:65vh}}
+</style>
+<style>
+/* Stable workstation geometry when switching between reports. */
+#report-entry-layout .entry-staff-files>div{align-items:start}
+#report-entry-layout .sub-staff-entry{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;min-width:0}
+#report-entry-layout .required-mark{color:#b42318}
+#report-entry-layout .entry-staff-files>div>.form-group:first-child{min-width:0}
+#pp-cycle .pp-numbers{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.45fr)}
+#pp-cycle .pp-numbers b{white-space:nowrap;font-size:17px}
+#pp-cycle #pp-diff{font-size:clamp(12px,1.02vw,17px);line-height:21px;color:#40566b}
+#pp-cycle[data-trend="faster"] #pp-diff{color:#24734a}
+#pp-cycle[data-trend="slower"] #pp-diff{color:#96651c}
+#pp-cycle[data-state="bad"][data-trend="slower"] #pp-diff{color:#b42318}
+#pp-cycle[data-trend="faster"] #pp-now{color:#24734a}
+#pp-cycle #pp-ref{display:block;min-height:15px;line-height:15px;margin-top:5px}
+#pp-cycle .pp-status{height:29px;min-height:29px;overflow:auto;align-items:flex-start;line-height:13px}
+#pp-cycle #pp-reason-wrap{height:69px;min-height:69px;margin-top:4px;padding-top:4px;box-sizing:border-box}
+#pp-cycle #pp-reason-wrap[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+#pp-cycle #pp-reason{display:block;height:40px;min-height:40px;max-height:40px;resize:none;box-sizing:border-box}
+#pp-cycle #pp-reason-label{line-height:14px;margin-bottom:3px}
+.toolbar{justify-content:flex-start;align-items:flex-end;gap:8px}
+.toolbar .report-actions,.toolbar .history-filters{gap:5px}
+.toolbar .history-filters{margin:0;justify-content:flex-start}
+#save-status__label.pp-save-status{display:block;box-sizing:border-box;height:24px;min-height:24px;max-height:24px;overflow-x:hidden;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;line-height:18px;padding:2px 6px;margin:0}
+#save-status__label.pp-save-status:empty{display:block}
+#report-entry-layout .rack-lock-note{display:block;box-sizing:border-box;height:28px;min-height:28px;margin:0 0 3px;overflow:auto;font-size:10px;line-height:13px;visibility:hidden}
+#report-entry-layout .rack-locked .rack-lock-note{visibility:visible}
+@media(min-width:1200px){
+ #report-entry-layout .billet-card .table-wrap{height:112px;max-height:112px}
+ #report-entry-layout .staff-card .table-wrap{height:76px;max-height:76px}
+ #report-entry-layout .rack-wrap,#report-entry-layout .worklength-wrap{height:100px;max-height:100px}
+ #report-entry-layout .time-card .table-wrap{height:78px;max-height:78px}
+ .toolbar #edit-mode__badge{min-width:174px;justify-content:space-between}
+ .toolbar #edit-mode__badge[style*="none"]{display:inline-flex!important;visibility:hidden;pointer-events:none}
+}
+</style>
+<style>
+/* Two-row production header on wide cards; reflow rather than clip on narrow screens. */
+#report-entry-layout .basic-card{container-type:inline-size}
+#report-entry-layout .entry-primary>div{grid-template-columns:minmax(125px,1.15fr) minmax(108px,1fr) 30px minmax(96px,1fr) minmax(44px,.45fr) minmax(100px,1.1fr);gap:3px!important}
+#report-entry-layout .entry-process>div{grid-template-columns:repeat(3,minmax(36px,.75fr)) minmax(46px,.9fr) repeat(2,minmax(44px,.85fr)) minmax(105px,2.15fr) minmax(45px,.9fr) minmax(59px,1.05fr) minmax(53px,1fr) minmax(43px,.85fr);gap:3px!important}
+#report-entry-layout :is(.entry-primary,.entry-process) label{font-size:10.5px;line-height:14px;white-space:nowrap}
+#report-entry-layout :is(.entry-primary,.entry-process) input,#report-entry-layout :is(.entry-primary,.entry-process) select{font-size:11px;height:24px;min-height:24px;padding:1px 3px}
+#report-entry-layout .compact-date .btn-date-nav{width:18px}
+#report-entry-layout .compact-plc button{padding:2px 3px!important}
+#report-entry-layout .compact-ctsx .inline-pair{gap:2px}
+#report-entry-layout .compact-ctsx .btn{padding:2px 4px}
+#report-entry-layout .compact-time .inline-pair{gap:2px}
+#report-entry-layout .compact-time .inline-pair input{min-width:0}
+#report-entry-layout .compact-time .inline-pair span{font-size:10px}
+#report-entry-layout .compact-die #die__input{font-size:11px!important}
+#pp-cycle #pp-ref{font-size:12px;line-height:17px;min-height:17px}
+#pp-cycle .pp-status{height:61px;min-height:61px;line-height:16px;overflow:auto}
+#pp-cycle #pp-cycle-msg{font-size:12px;line-height:16px;white-space:pre-line;overflow-wrap:anywhere}
+#pp-cycle #pp-reason-label{font-size:12px;line-height:16px}
+#pp-cycle #pp-reason{font-size:12px;line-height:16px}
+#pp-cycle[data-explained=yes] #pp-reason{border-color:#73aa87}
+@container (max-width:690px){
+ #report-entry-layout .entry-process>div{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #report-entry-layout .compact-time{grid-column:span 2}
+}
+@container (max-width:555px){
+ #report-entry-layout .entry-primary>div{grid-template-columns:minmax(120px,1fr) minmax(105px,1fr) 30px}
+ #report-entry-layout .compact-ctsx{grid-column:span 1}
+ #report-entry-layout .entry-process>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+<style>
+#pp-cycle .pp-numbers small{height:29px;min-height:29px;line-height:14px;white-space:normal;overflow-wrap:normal}
+#pp-cycle #pp-prev,#pp-cycle #pp-now{font-size:clamp(12px,1.0vw,17px);white-space:nowrap}
+</style>
+<style>
+/* Keep operator fields together on the left; use remaining width for note/file. */
+#report-entry-layout .entry-staff-files>div{
+  grid-template-columns:minmax(140px,.9fr) minmax(0,1.6fr);
+  grid-template-areas:"staff file" "note note";
+  align-items:start;
+  gap:3px 5px!important;
+}
+#report-entry-layout .entry-staff-files .report-staff-field{grid-area:staff}
+#report-entry-layout .entry-staff-files .report-note-field{grid-area:note}
+#report-entry-layout .entry-staff-files .report-file-field{grid-area:file;grid-column:2}
+#report-entry-layout .entry-staff-files .report-note-field input{width:100%;box-sizing:border-box}
+#report-entry-layout .entry-staff-files .report-file-field .inline-pair{grid-template-columns:auto minmax(0,1fr) auto}
+#report-entry-layout .entry-staff-files .report-file-field #drawingFileName{max-width:none}
+@container (max-width:360px){
+ #report-entry-layout .entry-staff-files>div{grid-template-columns:minmax(0,1fr);grid-template-areas:"staff" "note" "file"}
+ #report-entry-layout .entry-staff-files .report-file-field{grid-column:1}
+}
+</style>
+<style>
+/* Secondary operator list uses the free space next to the operator fields. */
+#report-entry-layout .entry-staff-files>div{
+ grid-template-areas:"staff file" "staff stafflist" "note note";
+ grid-template-rows:auto auto auto;
+}
+#report-entry-layout .entry-staff-files .report-staff-field{grid-area:staff;align-self:start}
+#report-entry-layout .entry-staff-files .report-staff-list{grid-area:stafflist;min-width:0;width:100%;box-sizing:border-box}
+#report-entry-layout .report-staff-list .card-header{padding:2px 5px;line-height:15px;font-size:11px}
+#report-entry-layout .report-staff-list .card-body{padding:2px 4px}
+#report-entry-layout .report-staff-list .table-wrap{height:48px;max-height:48px;overflow:auto;margin:0}
+#report-entry-layout .report-staff-list th,#report-entry-layout .report-staff-list td{padding:1px 3px;line-height:15px;font-size:11px}
+#report-entry-layout .report-staff-list .empty-note{padding:2px}
+#report-entry-layout .report-staff-list .row-del-btn{padding:0 3px}
+@container (max-width:360px){
+ #report-entry-layout .entry-staff-files>div{grid-template-areas:"staff" "stafflist" "note" "file"}
+ #report-entry-layout .entry-staff-files .report-file-field{grid-column:1}
+}
+</style>
+<style>
+#pp-cycle[data-state="bad"][data-trend="faster"] #pp-diff,#pp-cycle[data-state="bad"][data-trend="faster"] #pp-now{color:#b42318}
+</style>
+<style>
+#report-entry-layout .entry-staff-files>div.report-people-notes{grid-template-columns:minmax(175px,.9fr) minmax(0,1.6fr);grid-template-areas:none;grid-template-rows:auto;gap:6px!important;align-items:stretch}
+#report-entry-layout .report-people-col,#report-entry-layout .report-notes-col{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
+#report-entry-layout .entry-staff-files :is(.report-staff-field,.report-file-field,.report-note-field,.report-staff-list){width:100%!important;min-width:0;max-width:100%;box-sizing:border-box;align-self:stretch;grid-area:auto}
+#report-entry-layout .report-staff-list .table-wrap{height:65px;max-height:65px;overflow:auto}
+#report-entry-layout .report-staff-list #sub-staff__table{width:100%;table-layout:fixed}
+#report-entry-layout .report-staff-list #sub-staff__table th:first-child{width:29px!important}
+#report-entry-layout .report-staff-list #sub-staff__table th:last-child{width:24px!important}
+#report-entry-layout .report-staff-list #sub-staff__table td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+#report-entry-layout .report-notes-col .report-note-field{display:flex;flex-direction:column;flex:1;gap:2px}
+#report-entry-layout #special_note{flex:1;display:block;width:100%;min-height:82px;box-sizing:border-box;padding:5px 6px;border:1px solid #ccc;border-radius:4px;font:inherit;font-size:12px;line-height:17px;resize:none;background:#fff;color:inherit}
+@container (max-width:420px){#report-entry-layout .entry-staff-files>div.report-people-notes{grid-template-columns:minmax(0,1fr)}}
+#pp-cycle[data-setup-warning="yes"] .pp-status{color:#a16207}
+#pp-cycle[data-state="bad"][data-setup-warning="yes"] .pp-status{color:#b42318}
+</style>
+<style>
+/* Fill the available desktop row height with rack and work-length records. */
+@media(min-width:1200px){
+ #report-entry-layout > #rack__card{
+   align-self:stretch;display:flex;flex-direction:column;min-height:0;
+ }
+ #report-entry-layout > #rack__card > .card-header{flex:0 0 auto}
+ #report-entry-layout > #rack__card > .card-body{
+   display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
+ }
+ #report-entry-layout > #rack__card > .card-body > :not(.rack-wrap):not(.worklength-wrap){flex-shrink:0}
+ #report-entry-layout #rack__card .rack-wrap,
+ #report-entry-layout #rack__card .worklength-wrap{
+   flex:1 1 100px;height:auto!important;min-height:100px;max-height:none!important;overflow:auto;
+ }
+ #report-entry-layout #rack__card .table-wrap thead th{position:sticky;top:0;z-index:2}
+ #report-entry-layout #rack__card .work-copy-row{margin-top:4px}
+}
+</style>
+<style>
+#report-entry-layout #pull_no1,#report-entry-layout #cut_no1{background:#eaf0f7;color:#34516c;font-weight:600;text-align:center}
+</style>
+<style>
+#pp-cycle .pp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px;margin:4px 0;font-size:11px}
+#pp-cycle .pp-metrics>div:not(.pp-share-track){min-width:0;display:flex;flex-direction:column;text-align:center;background:#f5f8fb;padding:3px}
+#pp-cycle .pp-metrics small{font-size:10px;color:#607486;line-height:13px}
+#pp-cycle .pp-metrics b{font-size:12px;line-height:16px;color:#294861}
+#pp-cycle .pp-share-track{grid-column:1/-1;position:relative;overflow:hidden;height:15px;background:#f2d6a5;border-radius:3px;text-align:center}
+#pp-cycle #pp-share-fill{display:block;position:absolute;left:0;top:0;bottom:0;background:#a4d6b2}
+#pp-cycle #pp-share{position:relative;font-size:10px;line-height:15px}
+#report-entry-layout .range-feedback{height:27px;min-height:27px;overflow:auto;font-size:11px;line-height:13px;color:#a16207}
+#report-entry-layout .range-feedback[data-level=error]{color:#b42318}
+.input-validation{height:38px;min-height:38px;max-height:38px;box-sizing:border-box;line-height:16px;white-space:normal;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:3px 6px;font-size:12px;color:#24734a;background:#f4f7f9}
+.input-validation[data-level=idle]{color:#64748b;background:transparent}
+.input-validation[data-level=error]{color:#b42318}
+.input-validation[data-level=warn]{color:#a16207}
+</style>
+<style>
+#pp-cycle .pp-metrics .pp-share-legend{grid-column:1/-1;display:flex;flex-direction:row;justify-content:space-between;gap:4px;background:transparent;padding:0;text-align:left;color:#607486;font-size:10px;line-height:14px}
+#pp-cycle .pp-share-legend>span{display:flex;align-items:center;gap:4px}
+#pp-cycle .pp-share-legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+#pp-cycle .pp-green{background:#a4d6b2}
+#pp-cycle .pp-yellow{background:#f2d6a5}
+</style>
+<style>
+/* Flat industrial controls: one-pixel borders, no raised/inset effects.
+   Preserve existing geometry and the validation/auto-fill status colors. */
+body :is(input[type="text"],input[type="date"],input[type="number"],select,textarea){
+  border:1px solid #b8c5d3;
+  border-radius:2px;
+  background-color:#fff;
+  background-image:none;
+  box-shadow:none;
+}
+body :is(input[type="text"],input[type="date"],input[type="number"],textarea){
+  -webkit-appearance:none;
+  appearance:none;
+}
+body :is(input[type="text"],input[type="date"],input[type="number"],select,textarea):focus{
+  border-color:#0078d4;
+  outline:1px solid #0078d4;
+  outline-offset:0;
+  box-shadow:none;
+}
+body :is(button,.btn,.file-label,.mmdd-wrap,.edit-mode-badge){
+  border-radius:2px;
+  box-shadow:none;
+  background-image:none;
+}
+body button{-webkit-appearance:none;appearance:none}
+body button:focus-visible,body .file-label:focus-visible{
+  outline:2px solid #0078d4;
+  outline-offset:1px;
+}
+body :is(input[readonly],input:disabled,select:disabled,textarea:disabled){
+  background-color:#e9edf2;
+  color:#586575;
+}
+body .auto-filled:not(.field-empty):not(.field-invalid){
+  background-color:#eaf3ff;
+  border-color:#b8cbe2;
+}
+body .field-empty{background-color:#fff3cd!important;border-color:#e5b653!important}
+body .field-invalid{background-color:#ffe0e0!important;border-color:#d64b4b!important}
+body .mmdd-wrap{border:1px solid #b8c5d3}
+body .mmdd-wrap input[type="date"]{
+  border:0;background:transparent;outline:none;box-shadow:none;
+}
+body .mmdd-wrap:focus-within{border-color:#0078d4;outline:1px solid #0078d4}
+body .staff-results{border-radius:2px;box-shadow:none}
+#report-entry-layout #special_note,#pp-cycle #pp-reason{
+  border-radius:2px;box-shadow:none;background-image:none;
+}
+#report-entry-layout #special_note{border-color:#b8c5d3}
+#report-entry-layout #special_note:focus,#pp-cycle #pp-reason:focus{outline:1px solid #0078d4;outline-offset:0}
+#report-entry-layout #pull_no1,#report-entry-layout #cut_no1{background-color:#eaf0f7}
+</style>
+<style>
+/* Quiet editable tables: match pull/cut log styling rather than individual boxes. */
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody td{
+ border-left:0;border-right:0;border-top:0;border-bottom:1px solid #edf0f3;
+ background:transparent;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input[type="text"],input[type="number"],select){
+ width:100%;min-width:0;box-sizing:border-box;border:1px solid transparent;
+ border-radius:2px;background-color:transparent;box-shadow:none;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input,select):not(.field-empty):not(.field-invalid):not(.auto-filled):not(:disabled):not([readonly]):hover{
+ background-color:#f4f8fd;border-color:#d6e2f0;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input,select):focus{
+ background-color:#fff;border-color:#0078d4;outline:1px solid #0078d4;outline-offset:-1px;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .auto-filled:not(.field-empty):not(.field-invalid){
+ background-color:#eaf3ff;border-color:transparent;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input[readonly],input:disabled,select:disabled){
+ background-color:#e9edf2;color:#586575;
+}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-empty{background-color:#fff3cd!important;border-color:#e5b653!important}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-invalid{background-color:#ffe0e0!important;border-color:#d64b4b!important}
+#report-entry-layout #ram-values__table tbody tr:nth-child(even){background:#fff}
+#report-entry-layout #ram-values__table tbody tr:hover{background:#f6f9fc}
+#report-entry-layout #ram-values__table tbody td:last-child button:not(:disabled){
+ background:transparent;color:#d45b5b;border:0;font-size:13px;
+}
+#report-entry-layout #ram-values__table tbody td:last-child button:not(:disabled):hover{background:#ffe0e0}
+#report-entry-layout #bundle__table{min-width:0;width:100%;table-layout:fixed}
+#report-entry-layout #bundle__table th:nth-child(1){width:12%!important}
+#report-entry-layout #bundle__table th:nth-child(2){width:11%!important}
+#report-entry-layout #bundle__table th:nth-child(3){width:23%!important}
+#report-entry-layout #bundle__table th:nth-child(4){width:20%!important}
+#report-entry-layout #bundle__table th:nth-child(5){width:15%!important}
+#report-entry-layout #bundle__table th:nth-child(6){width:14%!important}
+#report-entry-layout #bundle__table th:nth-child(7){width:5%!important}
+#report-entry-layout #bundle__table :is(th,td){box-sizing:border-box;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:2px}
+#report-entry-layout #bundle__table tbody :is(input,select){padding-left:2px;padding-right:2px;font-size:11px}
+#report-entry-layout #bundle__table tbody .row-del-btn{padding:0;max-width:100%}
+#pp-cycle .pp-numbers>div{border-right:0}
+#pp-cycle .pp-metrics>div:not(.pp-share-track):not(.pp-share-legend){background:transparent}
+#pp-cycle .pp-metrics>div.pp-share-legend{display:flex;flex-direction:row;justify-content:space-between;align-items:center;background:transparent;padding:0}
+</style>
+<style>
+/* Web Extrusion standard palette: industrial blue, neutral surfaces, semantic status. */
+:root{
+ --ex-blue:#1565c0;--ex-header:#e5edf7;--ex-white:#ffffff;--ex-bg:#f3f5f7;
+ --ex-text:#26384a;--ex-muted:#64748b;--ex-line:#dce3eb;
+ --ex-ok:#24734a;--ex-warn:#a16207;--ex-error:#b42318;
+ --ex-required:#fff3cd;--ex-required-line:#e5b653;
+ --ex-invalid:#fff0ef;--ex-invalid-line:#d98b83;
+ --ex-auto:#eaf3ff;--ex-selected:#dce9f7;
+ --ex-run:#a4d6b2;--ex-stop:#f2d6a5;
+}
+body{background:var(--ex-bg);color:var(--ex-text)}
+h1{border-left-color:var(--ex-blue)}
+.card,.table-wrap{background:var(--ex-white);border-color:var(--ex-line);box-shadow:none}
+.card-header{background:var(--ex-header);color:var(--ex-blue);border-bottom-color:var(--ex-line)}
+.header-total,.card-header-total .header-total{color:var(--ex-blue)}
+th,.history-card #summary__table th,.history-card #summary__table th:first-child{background:var(--ex-header);color:#294861;border-bottom-color:var(--ex-line)}
+.toolbar{background:var(--ex-bg);border-color:var(--ex-line)}
+.btn-add,.lang-buttons button.active{background:var(--ex-blue);color:var(--ex-white)}
+.lang-buttons button,.file-label,.btn-date-nav{border-color:var(--ex-blue);color:var(--ex-blue)}
+.btn-date-nav{background:var(--ex-white)}
+.btn-date-nav:hover,.file-label:hover{background:var(--ex-header)}
+.lang-buttons .btn-back,.btn-back,.btn-test{background:#546575;border-color:#546575;color:var(--ex-white)}
+.btn-save,.btn-csv{background:var(--ex-ok);color:var(--ex-white)}
+.btn-update{background:var(--ex-warn);color:var(--ex-white)}
+.btn-cancel-edit{background:#64748b;color:var(--ex-white)}
+.edit-mode-badge{background:var(--ex-required);border-color:var(--ex-required-line);color:var(--ex-warn)}
+body .field-empty,#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-empty{
+ background-color:var(--ex-required)!important;border-color:var(--ex-required-line)!important
+}
+body .field-invalid,#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody .field-invalid{
+ background-color:var(--ex-invalid)!important;border-color:var(--ex-invalid-line)!important
+}
+#press-directive__select.directive-none{background-color:var(--ex-error)!important;border-color:var(--ex-error)!important;color:var(--ex-white)}
+body .auto-filled:not(.field-empty):not(.field-invalid){background-color:var(--ex-auto)}
+body :is(input[type="text"],input[type="date"],input[type="number"],select,textarea):focus{border-color:var(--ex-blue);outline-color:var(--ex-blue)}
+#report-entry-layout :is(#bundle__table,#work-length__table,#container-temperature__table,#ram-values__table) tbody :is(input,select):focus{border-color:var(--ex-blue);outline-color:var(--ex-blue)}
+.history-card #summary__table tr.selected-record,.history-card #summary__table tr.selected-record td:first-child,.history-card #summary__table tr.selected-record:hover{background:var(--ex-selected)}
+.history-card #summary__table tr.selected-record td{box-shadow:none}
+.save-status.ok,.input-validation[data-level=ok]{color:var(--ex-ok)}
+.save-status.err,.input-validation[data-level=error],#report-entry-layout .range-feedback[data-level=error]{color:var(--ex-error)}
+.input-validation[data-level=warn],#report-entry-layout .range-feedback{color:var(--ex-warn)}
+.input-validation[data-level=idle]{color:var(--ex-muted)}
+#pp-cycle{color:var(--ex-text)}
+#pp-cycle[data-state="ok"] .pp-status{color:var(--ex-ok)}
+#pp-cycle[data-state="ok"][data-trend="slower"] #pp-diff{color:var(--ex-warn)}
+#pp-cycle[data-state="ok"][data-trend="faster"] :is(#pp-diff,#pp-now){color:var(--ex-ok)}
+#pp-cycle[data-state="bad"] :is(#pp-diff,#pp-now,.pp-status,#pp-reason-label){color:var(--ex-error)}
+#pp-cycle[data-state="bad"] #pp-reason{border-color:var(--ex-invalid-line)}
+#pp-cycle #pp-reason-wrap:not([hidden]){height:auto}
+#pp-cycle #pp-causes{display:block;width:100%;height:31px;margin:3px 0 5px;padding:3px 7px;border:1px solid #aabed0;border-radius:4px;background:white;color:#203951;font-size:13px}
+#pp-cycle #pp-cause-hint{display:block;font-size:12px;line-height:1.35;color:#45596c;margin-bottom:5px}
+#pp-cycle #pp-cause-hint:empty{display:none}
+#pp-cycle #pp-reason{height:58px;max-height:none;resize:vertical}
+#pp-cycle[data-explained="yes"] #pp-reason{border-color:#73aa87}
+#pp-cycle .pp-share-track,#pp-cycle .pp-yellow{background:var(--ex-stop)}
+#pp-cycle #pp-share-fill,#pp-cycle .pp-green{background:var(--ex-run)}
+#pp-cycle .pp-share-legend{color:var(--ex-muted)}
+</style>
+<script src="./js/press_productivity.js?v=20261212-select-04"></script>
+<style>
+#daily-guide{width:min(610px,94vw);max-width:94vw;max-height:90vh;box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:12px;color:#18334a;background:#fff;box-shadow:0 16px 65px #00193042;font:14px/1.48 "Segoe UI",Meiryo,sans-serif}
+#daily-guide[open]{display:flex;flex-direction:column}
+#daily-guide::backdrop{background:rgba(9,32,51,.48)}
+#daily-guide header,#daily-guide footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px;flex:none}
+#daily-guide header{background:#075e9c;color:white}
+#daily-guide header strong{font-size:18px}
+#daily-guide button{font:inherit;font-weight:600;cursor:pointer;border-radius:5px;border:1px solid #b7d8ef;background:white;color:#075e9c;padding:5px 12px}
+#daily-guide .dg-body{padding:16px 20px;overflow:auto;min-height:0}
+#daily-guide .dg-body p{margin:4px 0 12px}
+#daily-guide .dg-body p:last-child{margin-bottom:0}
+#daily-guide .dg-limits{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+#daily-guide .dg-limits b{flex:1 1 180px;padding:9px 12px;border-radius:6px;color:#a33024;background:#fff0ec}
+#daily-guide .dg-limits b+b{color:#146243;background:#e7f6ee}
+#daily-guide .dg-step{font-size:15px;color:#075e9c}
+#daily-guide .dg-note{padding:10px 12px;background:#eef6fc;border-left:3px solid #1681c6}
+#daily-guide footer{border-top:1px solid #dce6ee;background:#f8fafc}
+#daily-guide footer{justify-content:flex-end}
+#daily-guide #dg-ok{background:#006bb4;color:#fff;padding:7px 18px}
+#daily-guide [hidden]{display:none!important}
+@media(max-width:1120px){.lang-buttons{position:static;text-align:right}}
+</style>
 </head>
 <body>
   <div class="lang-buttons">
+    <button type="button" id="dg-open" aria-haspopup="dialog">変更点・使い方</button>
     <button id="btnJa" onclick="setLang('ja')">日本語</button>
     <button id="btnVi" onclick="setLang('vi')">Tiếng Việt</button>
     <button class="btn btn-back" onclick="location.href='index.html'" data-key="btn_back">← 戻る</button>
@@ -251,14 +823,14 @@
   <h1 data-key="title">🏭 押出日報入力</h1>
 
   <!-- 基本情報 ＋ 温度・ラム速度測定 -->
-  <div class="layout">
+  <div class="layout" id="report-entry-layout">
     <div class="card basic-card">
       <div class="card-header" data-key="card_press_report">押出日報</div>
       <div class="card-body">
         <div class="form-grid">
-          <div class="form-group full">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:172px; flex-shrink:0;">
+          <div class="form-group full entry-row entry-primary">
+            <div>
+              <div class="form-group compact-date" style="width:172px; flex-shrink:0;">
                 <label data-key="lbl_date">日付</label>
                 <div style="display:flex; gap:3px;">
                   <button type="button" class="btn-date-nav" onclick="shiftDate(-1)" title="前日">◀</button>
@@ -266,7 +838,7 @@
                   <button type="button" class="btn-date-nav" onclick="shiftDate(1)" title="翌日">▶</button>
                 </div>
               </div>
-              <div class="form-group dropdown-anchor" id="die__group" style="width:150px; flex-shrink:0;">
+              <div class="form-group compact-die dropdown-anchor" id="die__group" style="width:150px; flex-shrink:0;">
                 <label data-key="lbl_die">金型番号</label>
                 <input type="text" id="die__input" autocomplete="off" oninput="searchDies()" onfocus="searchDies()" onkeydown="onDieKeydown(event)" style="font-family:'Roboto Mono',monospace; font-size:15px;" />
                 <select id="die__select" style="display:none;"><option value="0">-</option></select>
@@ -276,19 +848,15 @@
                   </table>
                 </div>
               </div>
-              <div class="form-group" style="width:40px; flex-shrink:0;">
+              <div class="form-group compact-plc" style="width:40px; flex-shrink:0;">
                 <label>&nbsp;</label>
                 <button type="button" id="plcLogBtn" class="btn btn-add" title="稼働ログを表示" onclick="openPlcSessionModal()" disabled style="padding:5px 8px; width:100%;">🍓</button>
               </div>
-              <div class="form-group" id="press-directive__group" style="flex:1;">
+              <div class="form-group compact-phi" id="press-directive__group" style="flex:1;">
                 <label data-key="lbl_press_directive">押出指示書</label>
                 <select id="press-directive__select" onchange="onDirectiveChange()"><option value="0">-</option></select>
               </div>
-            </div>
-          </div>
-          <div class="form-group full">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:75px; flex-shrink:0;">
+              <div class="form-group compact-type" style="width:75px; flex-shrink:0;">
                 <label data-key="lbl_press_type">プレス種別</label>
                 <select id="pressing-type__select">
                   <option value="0">-</option>
@@ -297,7 +865,7 @@
                   <option value="3">●</option>
                 </select>
               </div>
-              <div class="form-group" id="directive__group" style="flex:1;">
+              <div class="form-group compact-ctsx" id="directive__group" style="flex:1;">
                 <label data-key="lbl_directive">生産指示書</label>
                 <div class="inline-pair">
                   <input type="text" id="directive__input" readonly style="flex:1; cursor:pointer;" onclick="openDirectiveModal()" />
@@ -305,7 +873,11 @@
                 </div>
                 <select id="directive_input__select" style="display:none;"><option value="0">-</option></select>
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+            </div>
+          </div>
+          <div class="form-group full entry-row entry-process">
+            <div>
+              <div class="form-group compact-wash" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_washed">洗浄済み</label>
                 <select id="is-washed__select">
                   <option value="0">-</option>
@@ -313,7 +885,16 @@
                   <option value="2" data-key="opt_yes">Yes</option>
                 </select>
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+              <div class="form-group compact-size" style="width:80px; flex-shrink:0;">
+                <label data-key="lbl_billet_size">ビレットサイズ</label>
+                <select id="billet-size__select">
+                  <option value="0">-</option>
+                  <option value="9">9</option>
+                  <option value="12">12</option>
+                  <option value="14">14</option>
+                </select>
+              </div>
+              <div class="form-group compact-machine" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_machine">設備番号</label>
                 <select id="machine-number__select">
                   <option value="0">-</option>
@@ -323,36 +904,23 @@
                   <option value="4">4</option>
                 </select>
               </div>
-              <div class="form-group" style="width:80px; flex-shrink:0;">
-                <label data-key="lbl_billet_size">ビレットサイズ</label>
-                <select id="billet-size__select">
-                  <option value="0">-</option>
-                  <option value="9">9</option>
-                  <option value="12">12</option>
-                  <option value="14">14</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="form-group full">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:90px; flex-shrink:0;">
-                <label data-key="lbl_billet_length">ビレット長さ</label>
+              <div class="form-group compact-length" style="width:90px; flex-shrink:0;">
+                <label title="mm" data-key="lbl_billet_length">ビレット長さ</label>
                 <input type="text" list="billet-length__selects" id="billet-length__select" class="num-input" />
                 <datalist id="billet-length__selects">
                   <option value="600">600</option>
                   <option value="1200">1200</option>
                 </datalist>
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+              <div class="form-group compact-plan" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_plan_qty">計画ビレット数</label>
                 <input type="text" id="plan-billet-qty__input" class="num-input" />
               </div>
-              <div class="form-group" style="width:90px; flex-shrink:0;">
+              <div class="form-group compact-actual" style="width:90px; flex-shrink:0;">
                 <label data-key="lbl_actual_qty">実績ビレット数</label>
                 <input type="text" id="actual-billet-qty__input" class="num-input" />
               </div>
-              <div class="form-group" style="width:210px; flex-shrink:0;">
+              <div class="form-group compact-time" style="width:210px; flex-shrink:0;">
                 <label data-key="lbl_press_time">プレス時間（開始 - 終了）</label>
                 <div class="inline-pair">
                   <input type="text" id="press-start__input" maxlength="5" onblur="formatTimeField(this)" />
@@ -360,47 +928,52 @@
                   <input type="text" id="press-finish__input" maxlength="5" onblur="formatTimeField(this)" />
                 </div>
               </div>
-            </div>
-          </div>
-          <div class="form-group full">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:100px; flex-shrink:0;">
-                <label data-key="lbl_ram_speed">ラム速度 (mm/s)</label>
+              <div class="form-group compact-speed" style="width:100px; flex-shrink:0;">
+                <label title="mm/s" data-key="lbl_ram_speed">ラム速度 (mm/s)</label>
                 <input type="text" id="actual-ram-speed__input" />
               </div>
-              <div class="form-group" style="width:145px; flex-shrink:0;">
-                <label data-key="lbl_die_temp">実測金型温度 (℃)</label>
+              <div class="form-group compact-temp" style="width:145px; flex-shrink:0;">
+                <label title="°C" data-key="lbl_die_temp">金型実温 (℃)</label>
                 <input type="text" id="actual-die-temp__input" />
               </div>
-              <div class="form-group" style="width:100px; flex-shrink:0;">
-                <label data-key="lbl_actual_length">実測長さ (SP dài)</label>
+              <div class="form-group compact-work" style="width:100px; flex-shrink:0;">
+                <label title="mm" data-key="lbl_actual_length">実測長さ (SP dài)</label>
                 <input type="text" id="first_actual_length" class="num-input" />
               </div>
-              <div class="form-group" style="width:100px; flex-shrink:0;">
-                <label data-key="lbl_stretch_ratio">ストレッチ</label>
+              <div class="form-group compact-stretch" style="width:100px; flex-shrink:0;">
+                <label title="%" data-key="lbl_stretch_ratio">ストレッチ</label>
                 <input type="text" id="stretch-ratio__input" class="num-input" onblur="formatStretchRatio(this)" />
               </div>
             </div>
           </div>
-          <div class="form-group full">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="width:185px; flex-shrink:0;">
+          <div class="form-group full entry-row entry-staff-files">
+            <div class="report-people-notes">
+              <div class="report-people-col">
+              <div class="form-group report-staff-field" style="width:185px; flex-shrink:0;">
                 <label data-key="lbl_name">担当者</label>
                 <select id="name__select"><option value="0">-</option></select>
+                <div class="sub-staff-entry">
+                  <label><span data-key="lbl_sub_staff">副担当者</span> (<span id="sub-staff-count__value">0</span>) <span class="required-mark" aria-hidden="true">*</span></label>
+                  <select id="sub-staff__select" onchange="addSubStaff(this)" aria-required="true"><option value="0" data-key="opt_add_sub_staff">＋ 追加</option></select>
+                </div>
               </div>
-              <div class="form-group" style="width:185px; flex-shrink:0;">
-                <label><span data-key="lbl_sub_staff">副担当者</span>（<span id="sub-staff-count__value" class="mono">0</span>）</label>
-                <select id="sub-staff__select" onchange="addSubStaff(this)"><option value="0" data-key="opt_add_sub_staff">＋ 追加</option></select>
+              <div class="card staff-card report-staff-list">
+                <div class="card-header card-header-total">
+                  <span data-key="card_sub_staff">副担当者</span>
+                  <span class="header-total"><span data-key="lbl_sub_staff_total">人数</span>: <span id="sub-staff-total__value" class="mono">0</span></span>
+                </div>
+                <div class="card-body">
+                  <div class="table-wrap" style="margin-bottom:0;">
+                    <table id="sub-staff__table">
+                      <thead><tr><th style="width:38px;">No.</th><th data-key="col_staff_name">名前</th><th style="width:22px;"></th></tr></thead>
+                      <tbody><tr><td colspan="3" class="empty-note" data-key="empty_sub_staff">登録データなし</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          <div class="form-group full">
-            <div style="display:flex; gap:10px;">
-              <div class="form-group" style="flex:1;">
-                <label data-key="lbl_special_note">特記事項</label>
-                <input type="text" id="special_note" />
               </div>
-              <div class="form-group" style="width:300px; flex-shrink:0;">
+              <div class="report-notes-col">
+              <div class="form-group report-file-field" style="width:300px; flex-shrink:0;">
                 <label data-key="lbl_file">ファイル</label>
                 <input type="file" id="press-direction_file" accept="image/*,.pdf" onchange="onDrawingFileChange(this)" />
                 <div class="inline-pair">
@@ -409,10 +982,17 @@
                   <button class="btn btn-add" id="preview__button" disabled onclick="openDrawingPreview()" data-key="btn_preview">Preview</button>
                 </div>
               </div>
+              <div class="form-group report-note-field">
+                <label data-key="lbl_special_note">特記事項</label>
+                <textarea id="special_note" rows="4"></textarea>
+              </div>
+              </div>
             </div>
           </div>
         </div>
 
+        <div class="technical-grid">
+        <section class="technical-container">
         <div class="sub-title" data-key="sub_container_temp" style="margin: 6px 0 2px;">コンテナ温度</div>
         <div class="table-wrap" style="margin-bottom: 0;">
           <table id="container-temperature__table">
@@ -434,6 +1014,8 @@
           </table>
         </div>
 
+        </section>
+        <section class="technical-ram">
         <div class="sub-title sub-title-total" style="margin: 6px 0 2px;">
           <span data-key="sub_ram_values">ラム速度・圧力・温度</span>
           <button type="button" class="btn btn-add" id="waveformBtn" title="押出波形を表示" onclick="openWaveformModal()" style="padding:3px 8px;">🍓</button>
@@ -452,30 +1034,20 @@
             <tbody id="ram-values__body"></tbody>
           </table>
         </div>
+        </section>
+        </div>
       </div>
     </div>
 
     <!-- mid__wrapper 相当：ビレット情報 ＋ 副担当者（縦に並べる） -->
     <div class="mid-col">
-    <div class="card mid-card">
+    <div class="card mid-card billet-card">
       <div class="card-header card-header-total">
         <span data-key="card_bundle">ビレット情報</span>
         <span class="header-total"><span data-key="lbl_bundle_total">合計本数</span>: <span id="bundle-total__value" class="mono">0</span></span>
       </div>
       <div class="card-body">
-        <div class="table-wrap">
-          <table id="bundle__table">
-            <thead>
-              <tr>
-                <th data-key="col_bundle" style="width:44px;">Bundle</th><th data-key="col_qty" style="width:34px;">Qty</th>
-                <th data-key="col_lot" style="width:100px;">Lot</th><th data-key="col_mfg" style="width:72px;">Mfg</th>
-                <th data-key="col_insp" style="width:58px;">Insp</th><th data-key="col_note" style="width:52px;">Note</th><th style="width:22px;"></th>
-              </tr>
-            </thead>
-            <tbody><tr><td colspan="7" class="empty-note" data-key="empty_bundle">登録データなし</td></tr></tbody>
-          </table>
-        </div>
-        <div class="add-form-row">
+        <div class="add-form-row bundle-entry">
           <input type="text" id="bundle_no" data-key-ph="ph_bundle" placeholder="Bundle No" />
           <input type="text" id="quantity" data-key-ph="ph_qty" placeholder="Qty" />
           <input type="text" id="lot_no" data-key-ph="ph_lot" placeholder="Lot" />
@@ -490,24 +1062,47 @@
           <input type="text" id="note_billet" data-key-ph="ph_note" placeholder="Note" />
           <button class="btn btn-add" id="add_bundle__button" disabled data-key="btn_save">追加</button>
         </div>
-      </div>
-    </div>
-
-    <!-- 副担当者：押出日報カードの「副担当者」プルダウンで追加した人の一覧 -->
-    <div class="card mid-card">
-      <div class="card-header card-header-total">
-        <span data-key="card_sub_staff">副担当者</span>
-        <span class="header-total"><span data-key="lbl_sub_staff_total">人数</span>: <span id="sub-staff-total__value" class="mono">0</span></span>
-      </div>
-      <div class="card-body">
-        <div class="table-wrap" style="margin-bottom:0;">
-          <table id="sub-staff__table">
-            <thead><tr><th style="width:38px;">No.</th><th data-key="col_staff_name">名前</th><th style="width:22px;"></th></tr></thead>
-            <tbody><tr><td colspan="3" class="empty-note" data-key="empty_sub_staff">登録データなし</td></tr></tbody>
+        <div class="table-wrap">
+          <table id="bundle__table">
+            <thead>
+              <tr>
+                <th data-key="col_bundle" style="width:44px;">Bundle</th><th data-key="col_qty" style="width:34px;">Qty</th>
+                <th data-key="col_lot" style="width:100px;">Lot</th><th data-key="col_mfg" style="width:72px;">Mfg</th>
+                <th data-key="col_insp" style="width:58px;">Insp</th><th data-key="col_note" style="width:52px;">Note</th><th style="width:22px;"></th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="7" class="empty-note" data-key="empty_bundle">登録データなし</td></tr></tbody>
           </table>
         </div>
       </div>
     </div>
+
+    <section id="pp-cycle" class="card mid-card pp-panel" data-state="idle">
+      <div class="card-header pp-heading"><span id="pp-cycle-label">押出サイクル（分/本）</span></div>
+      <div class="card-body pp-body">
+        <div class="pp-numbers">
+          <div><small id="pp-prev-label">前回</small><b id="pp-prev">—</b></div>
+          <div><small id="pp-now-label">今回</small><b id="pp-now">—</b></div>
+          <div><small id="pp-diff-label">差</small><b id="pp-diff">—</b></div>
+        </div>
+        <div class="pp-metrics">
+          <div><small id="pp-gross-label"></small><b id="pp-gross">—</b></div><div><small id="pp-stop-label"></small><b id="pp-stop">—</b></div><div><small id="pp-net-label"></small><b id="pp-net">—</b></div>
+          <div class="pp-share-track"><span id="pp-share-fill"></span><b id="pp-share">—</b></div>
+          <div class="pp-share-legend"><span><i class="pp-green"></i><span id="pp-green-label"></span></span><span><i class="pp-yellow"></i><span id="pp-yellow-label"></span></span></div>
+        </div>
+        <div class="pp-status"><small id="pp-cycle-msg" role="status"></small><button type="button" id="pp-retry" class="btn btn-add" hidden>再取得</button></div>
+        <div id="pp-reason-wrap" hidden>
+        <label for="pp-causes" id="pp-cause-title">主な要因（必須）</label>
+        <select id="pp-causes" aria-required="true" aria-describedby="pp-cause-hint">
+          <option value="" disabled selected>要因を選択</option>
+          <option value="4M-MAN">人（訓練中・機械調整の補助）</option>
+          <option value="4M-MACHINE">設備（設備不具合・切断用ラック不足）</option>
+          <option value="4M-METHOD">方法（減速・押出方法の変更）</option>
+        </select>
+        <small id="pp-cause-hint"></small>
+        <label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
+      </div>
+    </section>
     </div>
 
     <!-- right__wrapper 相当：ラック登録 ＋ 定尺・数量登録 -->
@@ -518,26 +1113,26 @@
       </div>
       <div class="card-body">
         <div class="rack-lock-note" data-key="rack_lock_note">🔒 NG・梱包・時効の記録があるため、ラックは変更できません</div>
+        <div class="add-form-row rack-add-row"><input type="text" id="racknumber__input" data-key-ph="ph_rack" placeholder="Số rack" /><input type="text" id="rackqty__input" data-key-ph="ph_qty" placeholder="SL" /><button class="btn btn-add" id="add-rack__button" disabled data-key="btn_save">Thêm</button></div>
         <div class="table-wrap rack-wrap">
           <table id="rack__table">
             <thead><tr><th data-key="col_order">Order</th><th data-key="col_rack">Rack</th><th data-key="col_qty">Qty</th><th></th></tr></thead>
             <tbody><tr><td colspan="4" class="empty-note" data-key="empty_rack">登録データなし</td></tr></tbody>
           </table>
         </div>
-        <div class="add-form-row rack-add-row"><input type="text" id="racknumber__input" data-key-ph="ph_rack" placeholder="Số rack" /><input type="text" id="rackqty__input" data-key-ph="ph_qty" placeholder="SL" /><button class="btn btn-add" id="add-rack__button" disabled data-key="btn_save">Thêm</button></div>
         <div style="display:none;"><span data-key="lbl_rack_day_total">本日の使用ラック数</span>: <span id="rack-day-total__value" class="mono">0</span></div>
 
         <div class="sub-title sub-title-total">
           <span data-key="card_worklength">切出本数</span>
           <span class="header-total"><span data-key="lbl_worklength_total">合計</span>: <span id="worklength-total__value" class="mono">0</span><span data-key="unit_pieces">本</span></span>
         </div>
+        <div class="work-add-row"><input type="text" id="length_exd" data-key-ph="ph_len" placeholder="Chiều dài" /><input type="text" id="quantity_cut" data-key-ph="ph_qty" placeholder="SL" /><button class="btn btn-add" id="add_row__button" disabled data-key="btn_save">Thêm</button></div>
         <div class="table-wrap worklength-wrap">
           <table id="work-length__table">
             <thead><tr><th style="width:38px;">No.</th><th data-key="col_len" style="width:63px;">len</th><th data-key="col_qty" style="width:63px;">qty</th><th style="width:18px;"></th></tr></thead>
             <tbody><tr><td colspan="4" class="empty-note" data-key="empty_worklength">登録データなし</td></tr></tbody>
           </table>
         </div>
-        <div class="work-add-row"><input type="text" id="length_exd" data-key-ph="ph_len" placeholder="Chiều dài" /><input type="text" id="quantity_cut" data-key-ph="ph_qty" placeholder="SL" /><button class="btn btn-add" id="add_row__button" disabled data-key="btn_save">Thêm</button></div>
         <div class="work-copy-row"><button type="button" class="btn btn-add" id="copy_row__button" disabled data-key="btn_copy" title="Sao chép dòng cuối">Sao chép</button></div>
       </div>
     </div>
@@ -547,29 +1142,23 @@
       <div class="card-header" data-key="card_worktime">作業時間ログ</div>
       <div class="card-body">
         <div class="sub-title" data-key="sub_time_extrusion">押出時間</div>
+        <div class="add-form-row stop-entry">
+          <select id="time_code" style="width:100%;"></select>
+        </div>
+        <div class="add-form-row stop-clock-entry">
+          <input type="text" id="time_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:60px;" />
+          <input type="text" id="time_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:60px;" />
+          <button class="btn btn-add" id="add_time__button" disabled data-key="btn_save">追加</button>
+          <span id="time300-warning" style="display:none;color:#d32f2f;font-size:11px;font-weight:bold;"></span>
+        </div>
         <div class="table-wrap">
           <table id="time__table">
             <thead><tr><th data-key="col_code">停止理由</th><th data-key="col_start">開始</th><th data-key="col_end">終了</th><th></th></tr></thead>
             <tbody><tr><td colspan="4" class="empty-note" data-key="empty_time">登録データなし</td></tr></tbody>
           </table>
         </div>
-        <div class="add-form-row">
-          <select id="time_code" style="width:100%;"></select>
-        </div>
-        <div class="add-form-row">
-          <input type="text" id="time_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:60px;" />
-          <input type="text" id="time_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:60px;" />
-          <button class="btn btn-add" id="add_time__button" disabled data-key="btn_save">追加</button>
-          <span id="time300-warning" style="display:none;color:#d32f2f;font-size:11px;font-weight:bold;">⚠ Thời gian thiết lập quá dài</span>
-        </div>
 
         <div class="sub-title" data-key="sub_time_pull">ストレッチ時間</div>
-        <div class="table-wrap">
-          <table id="pull__table">
-            <thead><tr><th data-key="col_date">日付</th><th>No.1</th><th>No.2</th><th data-key="col_start">開始</th><th data-key="col_end">終了</th><th></th></tr></thead>
-            <tbody><tr><td colspan="6" class="empty-note" data-key="empty_pull">登録データなし</td></tr></tbody>
-          </table>
-        </div>
         <div class="time-add-form">
           <div style="display:flex; gap:3px; align-items:center;">
             <button type="button" class="btn-date-nav" onclick="shiftDate(-1, 'pull_date')" title="前日">◀</button>
@@ -580,21 +1169,22 @@
             <button type="button" class="btn-date-nav" onclick="shiftDate(1, 'pull_date')" title="翌日">▶</button>
           </div>
           <div class="add-form-row" style="gap:3px; margin-top:3px;">
-            <input type="text" id="pull_no1" placeholder="No.1" style="width:55px; min-width:0;" />
+            <input type="text" id="pull_no1" value="1" readonly placeholder="No.1" aria-label="No.1" style="width:55px; min-width:0;" />
             <input type="text" id="pull_no2" placeholder="No.2" style="width:55px; min-width:0;" />
             <input type="text" id="pull_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
             <input type="text" id="pull_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
-          </div>
           <button class="btn btn-add" id="add_pull__button" disabled data-key="btn_save" style="margin-top:3px;">追加</button>
+          </div>
         </div>
-
-        <div class="sub-title" data-key="sub_time_cut">切断時間</div>
         <div class="table-wrap">
-          <table id="cut__table">
+          <table id="pull__table">
             <thead><tr><th data-key="col_date">日付</th><th>No.1</th><th>No.2</th><th data-key="col_start">開始</th><th data-key="col_end">終了</th><th></th></tr></thead>
-            <tbody><tr><td colspan="6" class="empty-note" data-key="empty_cut">登録データなし</td></tr></tbody>
+            <tbody><tr><td colspan="6" class="empty-note" data-key="empty_pull">登録データなし</td></tr></tbody>
           </table>
         </div>
+        <div class="range-feedback" id="pull-feedback" role="status"></div>
+
+        <div class="sub-title" data-key="sub_time_cut">切断時間</div>
         <div class="time-add-form">
           <div style="display:flex; gap:3px; align-items:center;">
             <button type="button" class="btn-date-nav" onclick="shiftDate(-1, 'cut_date')" title="前日">◀</button>
@@ -605,27 +1195,37 @@
             <button type="button" class="btn-date-nav" onclick="shiftDate(1, 'cut_date')" title="翌日">▶</button>
           </div>
           <div class="add-form-row" style="gap:3px; margin-top:3px;">
-            <input type="text" id="cut_no1" placeholder="No.1" style="width:55px; min-width:0;" />
+            <input type="text" id="cut_no1" value="1" readonly placeholder="No.1" aria-label="No.1" style="width:55px; min-width:0;" />
             <input type="text" id="cut_no2" placeholder="No.2" style="width:55px; min-width:0;" />
             <input type="text" id="cut_start" maxlength="5" data-key-ph="col_start" placeholder="開始" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
             <input type="text" id="cut_end" maxlength="5" data-key-ph="col_end" placeholder="終了" onblur="formatTimeField(this)" style="width:55px; min-width:0;" />
-          </div>
           <button class="btn btn-add" id="add_cut__button" disabled data-key="btn_save" style="margin-top:3px;">追加</button>
+          </div>
         </div>
+        <div class="table-wrap">
+          <table id="cut__table">
+            <thead><tr><th data-key="col_date">日付</th><th>No.1</th><th>No.2</th><th data-key="col_start">開始</th><th data-key="col_end">終了</th><th></th></tr></thead>
+            <tbody><tr><td colspan="6" class="empty-note" data-key="empty_cut">登録データなし</td></tr></tbody>
+          </table>
+        </div>
+        <div class="range-feedback" id="cut-feedback" role="status"></div>
       </div>
     </div>
   </div>
 
   <!-- 保存・フィルタ -->
   <div class="toolbar">
+    <div class="report-actions">
     <button class="btn btn-save" id="save__button" disabled data-key="btn_save_record">保存</button>
     <button class="btn btn-update" id="update__button" disabled data-key="btn_update">更新</button>
     <span id="edit-mode__badge" class="edit-mode-badge" style="display:none;">
       <span data-key="lbl_editing">編集中</span>: ID <span id="editing-id__label"></span>
       <button type="button" class="btn btn-cancel-edit" id="cancel-edit__button" data-key="btn_cancel_edit">キャンセル</button>
     </span>
-    <span id="save-status__label" class="save-status"></span>
     <input type="hidden" id="existing_scan_filename" value="" />
+    <button type="button" class="btn history-toggle" id="history-toggle" aria-expanded="true" aria-controls="report-entry-layout">履歴を拡大</button>
+    </div>
+    <div class="history-filters">
     <div class="form-group" style="width:70px;">
       <label data-key="lbl_filter_machine">設備</label>
       <select id="press-machine-filter">
@@ -657,12 +1257,15 @@
       </div>
     </div>
     <button class="btn btn-csv" id="download_data" data-key="btn_download" style="margin-left:8px;">📥 ダウンロード</button>
+    </div>
   </div>
 
+  <div id="input-validation" class="input-validation" data-level="idle" role="status"></div>
+  <div id="save-status__label" class="save-status pp-save-status" role="status"></div>
   <!-- 実績一覧 -->
-  <div class="card">
-    <div class="card-header" data-key="card_summary">実績一覧</div>
-    <div class="card-body" style="padding: 10px;">
+  <div class="card history-card">
+    <div class="card-header history-heading"><span data-key="card_summary">実績一覧</span><span id="history-count" class="history-count" aria-live="polite">0</span></div>
+    <div class="card-body history-body">
       <div class="table-wrap summary-wrap">
         <table id="summary__table">
           <thead>
@@ -682,11 +1285,10 @@
               <th data-key="sc_ram_speed">ラム速度</th>
               <th data-key="sc_die_temp">金型温度</th>
               <th data-key="sc_scan">添付</th>
-              <th data-key="sc_source">入力元</th>
               <th class="sortable" data-sort="inserted"><span data-key="sc_inserted">入力日時</span><span class="sort-mark"></span></th>
             </tr>
           </thead>
-          <tbody><tr><td colspan="17" class="empty-note" data-key="empty_summary">実績データなし</td></tr></tbody>
+          <tbody><tr><td colspan="16" class="empty-note" data-key="empty_summary">実績データなし</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -734,10 +1336,12 @@
   <div class="modal-overlay" id="previewModal" style="display:none;" onclick="if(event.target===this) closeDrawingPreview()">
     <div class="modal-box">
       <h2 data-key="modal_preview_title">🖼 図面プレビュー</h2>
-      <div id="previewContent" style="margin:14px 0;"></div>
       <div class="modal-footer">
-        <button class="btn btn-back" onclick="closeDrawingPreview()" data-key="btn_cancel">キャンセル</button>
+        <a id="previewOpenLink" class="btn btn-add" target="_blank" rel="noopener" data-key="btn_open_file">開く</a>
+        <a id="previewDownloadLink" class="btn btn-csv" data-key="preview_download">ダウンロード</a>
+        <button type="button" id="previewCloseButton" class="btn btn-back" onclick="closeDrawingPreview()" data-key="preview_close">閉じる / ESC</button>
       </div>
+      <div id="previewContent"></div>
     </div>
   </div>
 
@@ -821,15 +1425,15 @@
         dieOption: (dieName, machine) => `${dieName}（${machine}号機）`,
         lbl_delivery_month: "（納期基準）",
         lbl_filter_by_pn: "品番で絞り込む", lbl_no_pn: "（品番が分からないため、納期の月で表示）",
-        lbl_washed: "洗浄済み", opt_no: "No", opt_yes: "Yes",
-        lbl_press_type: "プレス種別", lbl_machine: "設備番号",
-        lbl_billet_size: "ビレットサイズ", lbl_billet_length: "ビレット長さ",
-        lbl_plan_qty: "計画ビレット数", lbl_actual_qty: "実績ビレット数",
-        lbl_press_time: "プレス時間（開始 - 終了）",
-        lbl_ram_speed: "ラム速度 (mm/s)", lbl_die_temp: "実測金型温度 (℃)",
+        lbl_washed: "洗浄", opt_no: "No", opt_yes: "Yes",
+        lbl_press_type: "プレス種別", lbl_machine: "設備",
+        lbl_billet_size: "B/S", lbl_billet_length: "B/L",
+        lbl_plan_qty: "計画数", lbl_actual_qty: "実績数",
+        lbl_press_time: "押出時間",
+        lbl_ram_speed: "速度", lbl_die_temp: "金型温度",
         lbl_name: "担当者", lbl_press_directive: "押出指示書", directive_none: "指示書なし",
         lbl_sub_staff: "副担当者", card_sub_staff: "副担当者", lbl_sub_staff_total: "人数", opt_add_sub_staff: "＋ 追加", col_staff_name: "名前", empty_sub_staff: "登録データなし",
-        lbl_actual_length: "実測長さ (SP dài)", lbl_stretch_ratio: "ストレッチ",
+        lbl_actual_length: "実測長", lbl_stretch_ratio: "矯正率",
         lbl_special_note: "特記事項", lbl_file: "ファイル", btn_preview: "プレビュー",
         btn_choose_file: "File", modal_preview_title: "🖼 図面プレビュー",
         preview_unsupported: "この形式はプレビューできません。「開く」から確認してください。",
@@ -877,8 +1481,6 @@
         `実績ビレット数（${actual}）とバンドル数量合計（${total}）が一致しません。`,
         msg_rack_work_qty_mismatch: (workTotal, rackTotal) =>
          `製品本数合計（${workTotal}本）とラック数量合計（${rackTotal}本）が一致しません。`,
-        msg_time_code_300_required:
-        "押出時間には停止理由コード「300 - 押出段取り」が必要です。",
       },
       vi: {
         title: "🏭 Nhập báo cáo đùn hằng ngày",
@@ -904,15 +1506,15 @@
         dieOption: (dieName, machine) => `${dieName}（Máy ${machine}）`,
         lbl_delivery_month: "（theo ngày giao）",
         lbl_filter_by_pn: "Lọc theo mã SP", lbl_no_pn: "(Không xác định được mã SP, hiển thị theo tháng giao)",
-        lbl_washed: "Đã ngâm", opt_no: "No", opt_yes: "Yes",
-        lbl_press_type: "Kiểu đùn", lbl_machine: "Số máy",
-        lbl_billet_size: "Size billet", lbl_billet_length: "Chiều dài Billet",
-        lbl_plan_qty: "Billet kế hoạch", lbl_actual_qty: "Billet thực tế",
-        lbl_press_time: "Thời gian đùn",
-        lbl_ram_speed: "Tốc độ (mm/s)", lbl_die_temp: "Nhiệt độ khuôn thực tế (℃)",
+        lbl_washed: "Ngâm", opt_no: "No", opt_yes: "Yes",
+        lbl_press_type: "Kiểu đùn", lbl_machine: "Máy",
+        lbl_billet_size: "B/S", lbl_billet_length: "B/L",
+        lbl_plan_qty: "KH Billet", lbl_actual_qty: "TT Billet",
+        lbl_press_time: "TG đùn",
+        lbl_ram_speed: "Tốc độ", lbl_die_temp: "NĐ khuôn",
         lbl_name: "Người phụ trách", lbl_press_directive: "Phiếu đùn", directive_none: "Không có phiếu",
         lbl_sub_staff: "Phụ trách phụ", card_sub_staff: "Phụ trách phụ", lbl_sub_staff_total: "Số người", opt_add_sub_staff: "＋ Thêm", col_staff_name: "Tên", empty_sub_staff: "Chưa có dữ liệu",
-        lbl_actual_length: "Chiều dài thực tế", lbl_stretch_ratio: "Tỉ lệ kéo",
+        lbl_actual_length: "Dài TT", lbl_stretch_ratio: "Kéo (%)",
         lbl_special_note: "Ghi chú", lbl_file: "Tệp đính kèm", btn_preview: "Xem trước",
         btn_choose_file: "File", modal_preview_title: "🖼 Xem trước bản vẽ",
         preview_unsupported: "Không thể xem trước định dạng này. Vui lòng nhấn “Mở” để kiểm tra.",
@@ -927,9 +1529,9 @@
         empty_bundle: "Chưa có dữ liệu",
         ph_bundle: "Số bundle", ph_qty: "Số lượng", ph_lot: "Lot", ph_note: "Ghi chú",
         btn_save: "Thêm",
-        card_rack: "Đăng ký rack", lbl_rack_total: "Tổng số lượng", lbl_rack_day_total: "Số rack đã dùng trong ngày", col_order: "Thứ tự", col_rack: "Rack",
+        card_rack: "Bảng kê rack", lbl_rack_total: "Tổng số lượng", lbl_rack_day_total: "Số rack đã dùng trong ngày", col_order: "Thứ tự", col_rack: "Rack",
         empty_rack: "Chưa có dữ liệu", ph_rack: "Số rack",
-        rack_lock_note: "🔒 Đã có dữ liệu NG / đóng gói / đ nên không thể thay đổi rack",
+        rack_lock_note: "🔒 Đã có dữ liệu NG / đóng gói / hóa già. Không thể sửa rack.",
         card_worklength: "Bảng chiều dài sau đùn", col_len: "Chiều dài", btn_copy: "Sao chép",
         lbl_worklength_total: "Tổng", unit_pieces: "thanh",
         empty_worklength: "Chưa có dữ liệu", ph_len: "Chiều dài",
@@ -960,8 +1562,6 @@
         `Billet thực tế (${actual}) phải bằng tổng số lượng theo bảng Bundle (${total}).`,
         msg_rack_work_qty_mismatch: (workTotal, rackTotal) =>
         `Tổng số lượng thanh (${workTotal}) phải bằng tổng số lượng Rack (${rackTotal}).`,
-        msg_time_code_300_required:
-         "Phần thời gian bắt buộc phải có mã 300 - Thiết lập đùn.",
           },
         };
 
@@ -971,6 +1571,7 @@
       currentLang = lang;
       localStorage.setItem("lang", lang);
       document.documentElement.lang = lang;
+      ppCauseLabels();
       const t = dict[lang];
       document.querySelectorAll("[data-key]").forEach(el => {
         const v = t[el.dataset.key];
@@ -982,7 +1583,12 @@
       });
       document.getElementById("btnJa").classList.toggle("active", lang === "ja");
       document.getElementById("btnVi").classList.toggle("active", lang === "vi");
+      document.getElementById("previewDownloadLink").textContent = lang === "vi" ? "Tải xuống" : "ダウンロード";
+      document.getElementById("previewCloseButton").textContent = lang === "vi" ? "Đóng / ESC" : "閉じる / ESC";
+      refreshStaffSearch();
       if (typeof renderSummaryTable === "function") renderSummaryTable();
+      checkAllRequiredFields();
+      updateHistoryToggle();
     }
 
     /* ラム速度・圧力・温度テーブル：No.1〜No.5 を組み立て */
@@ -1025,6 +1631,10 @@
         sub.appendChild(new Option(row.staff_name, row.id));
       });
       sel.addEventListener("change", renderSubStaff);
+      installStaffSearch(sel);
+      installStaffSearch(sub);
+      renderSubStaff();
+      checkAllRequiredFields();
     }
 
     /* -------------------------
@@ -1033,6 +1643,70 @@
        保存先は t_press_staff（主担当は t_press.staff_id）
     ------------------------- */
     let subStaff = [];   // [{ id, name }]
+
+    function installStaffSearch(sel) {
+      if (sel.staffSearch) return;
+      const isMain = sel.id === "name__select";
+      const wrap = document.createElement("div");
+      wrap.className = "staff-search-wrap";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "staff-search";
+      input.autocomplete = "off";
+      const results = document.createElement("div");
+      results.className = "staff-results";
+      results.hidden = true;
+      wrap.append(input, results);
+      sel.before(wrap);
+      sel.hidden = true;
+      const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi,"d").toLowerCase().trim();
+      let last = null, typing = false;
+      const refresh = () => {
+        input.placeholder = currentLang === "vi" ? (isMain ? "Nhập tên nhân viên..." : "Nhập tên để thêm...") : (isMain ? "担当者名を入力…" : "副担当者名を入力…");
+        input.setAttribute("aria-label", input.placeholder);
+        if (isMain && last !== sel.value && !typing) input.value = sel.value === "0" || !sel.value ? "" : (sel.selectedOptions[0]?.textContent || "");
+        last = sel.value;
+        if (isMain) for (const cls of ["field-empty","field-invalid"]) input.classList.toggle(cls,sel.classList.contains(cls));
+        else { input.classList.toggle("field-empty", subStaff.length === 0); input.setAttribute("aria-required","true"); input.setAttribute("aria-invalid",String(subStaff.length === 0)); }
+      };
+      const matches = () => [...sel.options].filter(o => o.value !== "0" && !o.disabled && norm(input.value).split(/\s+/).every(token => norm(o.textContent).includes(token)));
+      const close = () => {results.hidden=true;};
+      const choose = opt => {
+        typing=false;
+        sel.value=opt.value;
+        if (isMain) input.value=opt.textContent; else input.value="";
+        sel.dispatchEvent(new Event("change",{bubbles:true}));
+        refresh(); close(); input.focus(); close();
+      };
+      const draw = () => {
+        results.replaceChildren();
+        const list=matches();
+        if (!list.length) {const msg=document.createElement("div");msg.className="staff-empty";msg.textContent=currentLang==="vi"?"Không tìm thấy nhân viên":"該当者なし";results.append(msg);}
+        for (const opt of list) {const btn=document.createElement("button");btn.type="button";btn.textContent=opt.textContent;btn.addEventListener("click",()=>choose(opt));results.append(btn);}
+        results.hidden=false;
+      };
+      input.addEventListener("focus", draw);
+      input.addEventListener("input", () => {
+        typing=true;
+        if(isMain && sel.value!=="0") {sel.value="0";sel.dispatchEvent(new Event("change",{bubbles:true}));}
+        typing=false; refresh(); draw();
+      });
+      input.addEventListener("keydown", e=>{
+        if(e.isComposing)return;
+        if(e.key==="Escape"){close();return;}
+        if(e.key==="ArrowDown"){e.preventDefault();draw();results.querySelector("button")?.focus();}
+        if(e.key==="Enter"){e.preventDefault();const list=matches();if(list.length===1)choose(list[0]);else draw();}
+      });
+      wrap.addEventListener("focusout", e=>{if(!wrap.contains(e.relatedTarget))close();});
+      document.addEventListener("click",e=>{if(!wrap.contains(e.target))close();});
+      sel.addEventListener("change",refresh);
+      sel.staffSearch={refresh,reset:()=>{typing=false;last=null;input.value="";refresh();close();}};
+      refresh();
+    }
+
+    function refreshStaffSearch() {
+      for(const id of ["name__select","sub-staff__select"]) document.getElementById(id)?.staffSearch?.refresh();
+    }
 
     function addSubStaff(sel) {
       const id = sel.value;
@@ -1067,6 +1741,7 @@
       const body = document.querySelector("#sub-staff__table tbody");
       if (subStaff.length === 0) {
         body.innerHTML = `<tr><td colspan="3" class="empty-note">${dict[currentLang].empty_sub_staff}</td></tr>`;
+        checkAllRequiredFields();
         return;
       }
       body.innerHTML = subStaff.map((s, i) => `
@@ -1075,6 +1750,7 @@
           <td class="left">${s.name}</td>
           <td><button type="button" class="row-del-btn" onclick="removeSubStaff('${s.id}')">✕</button></td>
         </tr>`).join("");
+      checkAllRequiredFields();
     }
 
     async function setDefaultDate() {
@@ -1095,13 +1771,14 @@
 
     // ストレッチ時間／切断時間の日付は、押出日をデフォルトとして入れておく
     // （まだ未入力の場合のみ。ユーザーが個別に変えた値は上書きしない）
-    function syncSubDatesToPressDate() {
+    function syncSubDatesToPressDate(force = false) {
       const pressDate = document.getElementById("date__input").value;
       refreshRackDayTotal();
       if (!pressDate) return;
       ["pull_date", "cut_date"].forEach(id => {
         const el = document.getElementById(id);
-        if (!el.value) {
+        el.min = pressDate;
+        if (force === true || !el.value || el.value < pressDate) {
           el.value = pressDate;
           el.dispatchEvent(new Event("change"));
         }
@@ -1121,7 +1798,9 @@
       const yyyy = base.getFullYear();
       const mm   = String(base.getMonth() + 1).padStart(2, "0");
       const dd   = String(base.getDate()).padStart(2, "0");
-      input.value = `${yyyy}-${mm}-${dd}`;
+      const next = `${yyyy}-${mm}-${dd}`;
+      if(inputId!=="date__input"&&input.min&&next<input.min)return;
+      input.value = next;
       input.dispatchEvent(new Event("change"));
     }
 
@@ -1383,23 +2062,44 @@
     // 押出指示書は、左の日付（押出日）と計画日が同じものだけを出す（2026-11-25）。日付が空なら直近5件
     async function loadDirectivesForDie(dieId) {
       const date = document.getElementById("date__input").value;
-      const res = await fetch("./php/press_daily_report/get_directives.php?die_id=" + encodeURIComponent(dieId)
-        + (date ? "&date=" + encodeURIComponent(date) : ""));
-      directiveList = await res.json();
-
+      const seq = ++ppDirectiveSerial;
       const sel = document.getElementById("press-directive__select");
-      sel.innerHTML = "";
-      // 日付を入れているのに、その日の指示書が無い → 赤くして「指示書なし」
-      const none = !directiveList.length && !!date;
-      sel.classList.toggle("directive-none", none);
-      sel.title = none ? dict[currentLang].directive_none + " (" + date + ")" : "";
-      if (!directiveList.length) {
-        sel.appendChild(new Option(none ? dict[currentLang].directive_none : "-", "0"));
-        return;
+      ppDirectivePending = true;
+      sel.innerHTML = '<option value="0">…</option>';
+      directiveList = [];
+      sel.classList.remove("directive-none");
+      checkAllRequiredFields();
+      try {
+        if (!date) { sel.innerHTML = '<option value="0">-</option>'; return; }
+        const res = await fetch("./php/press_daily_report/get_directives.php?die_id=" + encodeURIComponent(dieId) + "&date=" + encodeURIComponent(date));
+        if (!res.ok) throw Error("HTTP " + res.status);
+        const list = await res.json();
+        if (!Array.isArray(list)) throw Error("Invalid response");
+        if (seq !== ppDirectiveSerial || String(dieId) !== document.getElementById("die__select").value || date !== document.getElementById("date__input").value) return;
+        directiveList = list;
+        sel.replaceChildren();
+        if (!list.length) {
+          sel.appendChild(new Option(dict[currentLang].directive_none, "0"));
+          sel.classList.add("directive-none");
+          document.querySelector(".layout").inert = true;
+          document.getElementById("save__button").disabled = true;
+          document.getElementById("update__button").disabled = true;
+          if (!editingPressId) {
+            alert(ppTr("指示書がありません。入力できません。画面を再読み込みします。", "Không có phiếu đùn. Không được nhập báo cáo. Trang sẽ tải lại."));
+            location.reload();
+          }
+          return;
+        }
+        list.forEach(d => sel.appendChild(new Option(d.plan_date_at, d.id)));
+        sel.value = list[0].id;
+        applyDirective(list[0]);
+      } catch (e) {
+        if (seq !== ppDirectiveSerial) return;
+        sel.innerHTML = '<option value="0">!</option>';
+        showSaveStatus(ppTr("指示書取得エラー", "Không tải được phiếu đùn. Chọn lại khuôn."), true);
+      } finally {
+        if (seq === ppDirectiveSerial) { ppDirectivePending = false; checkAllRequiredFields(); }
       }
-      directiveList.forEach(d => sel.appendChild(new Option(d.plan_date_at, d.id)));
-      sel.value = directiveList[0].id;
-      applyDirective(directiveList[0]);
     }
 
     function onDirectiveChange() {
@@ -1415,6 +2115,8 @@
       document.getElementById("plan-billet-qty__input").value = d.billet_input_quantity ?? "";
       document.getElementById("actual-ram-speed__input").value = d.ram_speed ?? "";
       document.getElementById("stretch-ratio__input").value    = d.stretch_ratio ?? "";
+      checkMachineBillet(true);
+      for (const id of ["pressing-type__select","billet-size__select","billet-length__select","plan-billet-qty__input","actual-ram-speed__input","stretch-ratio__input"]) document.getElementById(id).classList.add("auto-filled");
       checkAllRequiredFields();
     }
 
@@ -1931,14 +2633,33 @@
       STOP_CODES.forEach(([val, label]) => sel.appendChild(new Option(label, val)));
     }
     function prepare300Input() { if(document.querySelector('#time__table td[data-code="300"]')) return; document.getElementById("time_code").value="300"; sync300Input(); }  
-    function sync300Input() { const is300=document.getElementById("time_code").value==="300"; const start=document.getElementById("time_start"); if(is300) start.value=document.getElementById("press-start__input").value.trim(); start.readOnly=is300; start.style.background=is300?"#eeeeee":""; checkTimeCodeInputs(); }
+    function sync300Input() {
+      const is300=document.getElementById("time_code").value==="300";
+      const start=document.getElementById("time_start");
+      if(is300&&!start.value.trim())start.value=document.getElementById("press-start__input").value.trim();
+      start.readOnly=false;start.style.background="";
+      checkTimeCodeInputs();
+    }
     document.getElementById("time_code").addEventListener("change",sync300Input);
     document.getElementById("press-start__input").addEventListener("input",sync300Input);
     document.getElementById("press-finish__input").addEventListener("input",checkTimeCodeInputs);
     document.getElementById("press-finish__input").addEventListener("change",checkTimeCodeInputs);
     
     /* ---- 押出時間（time__table） ---- */
-    function checkTimeCodeInputs() { const code=document.getElementById("time_code").value,startVal=document.getElementById("time_start").value.trim(),endVal=document.getElementById("time_end").value.trim(),pressFinish=document.getElementById("press-finish__input").value.trim(),warn=document.getElementById("time300-warning"); let timeOk=TIME_RE_LOG.test(startVal)&&TIME_RE_LOG.test(endVal)&&endVal>startVal,msg=""; if(timeOk&&code==="300"){ const [sh,sm]=startVal.split(":").map(Number),[eh,em]=endVal.split(":").map(Number),mins=(eh*60+em)-(sh*60+sm); if(mins>10){ timeOk=false; msg="⚠ 300 tối đa 10 phút"; } else if(TIME_RE_LOG.test(pressFinish)&&endVal>pressFinish){ timeOk=false; msg="⚠ Kết thúc 300 không được vượt thời gian kết thúc đùn"; } } warn.textContent=msg; warn.style.display=msg?"inline":"none"; document.getElementById("time_end").classList.toggle("field-invalid",!!msg); document.getElementById("add_time__button").disabled=!(code!=="0"&&timeOk); }
+    function checkTimeCodeInputs() {
+      const code=document.getElementById("time_code").value;
+      const startVal=document.getElementById("time_start").value.trim(),endVal=document.getElementById("time_end").value.trim();
+      const pressStart=document.getElementById("press-start__input").value.trim(),pressFinish=document.getElementById("press-finish__input").value.trim();
+      const warn=document.getElementById("time300-warning");
+      let timeOk=TIME_RE_LOG.test(startVal)&&TIME_RE_LOG.test(endVal)&&endVal>startVal,msg="";
+      if(timeOk&&((TIME_RE_LOG.test(pressStart)&&startVal<pressStart)||(TIME_RE_LOG.test(pressFinish)&&endVal>pressFinish))){
+        timeOk=false;msg=ppTr("停止時間は押出時間内に入力してください","Thời gian dừng phải nằm trong Start–End đùn");
+      }
+      if(timeOk&&code!=="0"){const overlap=stopOverlap([...collectTimeRows(),{code,time_start:startVal,time_end:endVal}]);if(overlap){timeOk=false;msg=overlap;}}
+      warn.textContent=msg;warn.style.display=msg?"inline":"none";
+      document.getElementById("time_end").classList.toggle("field-invalid",!!msg);
+      document.getElementById("add_time__button").disabled=!(code!=="0"&&timeOk);
+    }
     ["time_code", "time_start", "time_end"].forEach(id => {
       document.getElementById(id).addEventListener("input", checkTimeCodeInputs);
       document.getElementById(id).addEventListener("change", checkTimeCodeInputs);
@@ -1950,6 +2671,7 @@
       if (!tbody.querySelector("tr")) {
         tbody.innerHTML = `<tr><td colspan="4" class="empty-note">${dict[currentLang].empty_time}</td></tr>`;
       }
+      checkTimeCodeInputs();
     }
 
     function stopCodeLabel(code) {
@@ -2023,7 +2745,31 @@
       const startEl = document.getElementById(`${prefix}_start`);
       const endEl   = document.getElementById(`${prefix}_end`);
       const addBtn  = document.getElementById(`add_${prefix}__button`);
-      const isPosInt = val => /^[1-9]\d*$/.test(val);
+      const isPosInt = val => /^[1-9]\d*$/.test(val) && Number.isSafeInteger(Number(val));
+      // Inclusive ranges: find the first unrecorded bar; never restart at a new date.
+      function nextRange() {
+        const ranges=collect().map(r=>[Number(r.no1),Number(r.no2)])
+          .filter(([lo,hi])=>Number.isSafeInteger(lo)&&Number.isSafeInteger(hi)&&lo>=1&&hi>=lo)
+          .sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+        let next=1,limit=Infinity;
+        for(const [lo,hi] of ranges){
+          if(hi<next)continue;
+          if(lo>next){limit=lo-1;break;}
+          next=hi+1;
+        }
+        return {next,limit};
+      }
+      function syncNext() {
+        const {next,limit}=nextRange();
+        no1El.value=String(next);
+        no1El.title=currentLang==="vi"?"Tự động: cây tiếp theo":"次の本数を自動入力";
+        no2El.title=Number.isFinite(limit)?(currentLang==="vi"?"Tối đa "+limit+" để không trùng cây":"重複防止：最大 "+limit):"";
+        check();
+      }
+      function resetInputs(){
+        no2El.value="";startEl.value="";endEl.value="";
+        syncNext();
+      }
 
       function syncDateText() {
         if (dateEl.value) {
@@ -2039,14 +2785,31 @@
       dateEl.addEventListener("change", syncDateText);
 
       function check() {
-        const dateOk = dateEl.value !== "";
+        const pressDate=document.getElementById("date__input").value;
+        const dateOk = dateEl.value !== "" && (!pressDate||dateEl.value>=pressDate);
         const no1Val = no1El.value.trim();
         const no2Val = no2El.value.trim();
-        const noOk = isPosInt(no1Val) && isPosInt(no2Val) && Number(no2Val) >= Number(no1Val);
+        const {next,limit}=nextRange();
+        const noOk = isPosInt(no1Val) && isPosInt(no2Val) && Number(no1Val)===next && Number(no2Val) >= next && Number(no2Val)<=limit;
+        no2El.classList.toggle("field-invalid",no2Val!==""&&!noOk);
         const startVal = startEl.value.trim();
         const endVal   = endEl.value.trim();
         const timeOk = TIME_RE_LOG.test(startVal) && TIME_RE_LOG.test(endVal) && endVal > startVal;
-        addBtn.disabled = !(dateOk && noOk && timeOk);
+        let candidateError="";
+        if(dateOk&&noOk&&timeOk){
+          const candidate={date:dateEl.value,no1:no1Val,no2:no2Val,start:startVal,end:endVal};
+          // Check the new row against existing related rows, without blocking unrelated legacy warnings.
+          const own=collect();
+          const other=prefix==="pull"?readRangeRows("cut__table"):readRangeRows("pull__table");
+          const p={press_date_at:pressDate,press_start_at:document.getElementById("press-start__input").value};
+          const before=ppRangeReport(p,prefix==="pull"?own:other,prefix==="cut"?own:other);
+          const after=ppRangeReport(p,prefix==="pull"?[...own,candidate]:other,prefix==="cut"?[...own,candidate]:other);
+          candidateError=after.errors.find(e=>!before.errors.includes(e))||"";
+        }
+        const feedback=document.getElementById(prefix+"-feedback");
+        feedback.dataset.candidate=candidateError||(!dateOk&&dateEl.value?ppTr("押出日より前です","Ngày trước ngày đùn"):"");
+        addBtn.disabled = !(dateOk && noOk && timeOk&&!candidateError);
+        if(feedback.dataset.candidate){feedback.textContent=feedback.dataset.candidate;feedback.dataset.level="error";}
       }
       [dateEl, no1El, no2El, startEl, endEl].forEach(el => {
         el.addEventListener("input", check);
@@ -2059,6 +2822,7 @@
         if (!tbody.querySelector("tr")) {
           tbody.innerHTML = `<tr><td colspan="6" class="empty-note">${dict[currentLang][emptyKey]}</td></tr>`;
         }
+        resetInputs();
       }
 
       function appendRow(dateVal, no1Val, no2Val, startVal, endVal) {
@@ -2092,16 +2856,15 @@
         tr.appendChild(delTd);
 
         tbody.appendChild(tr);
+        syncNext();
       }
 
       addBtn.addEventListener("click", function () {
-        appendRow(dateEl.value, no1El.value, no2El.value, startEl.value, endEl.value);
-        no1El.value = "";
-        no2El.value = "";
-        startEl.value = "";
-        endEl.value = "";
         check();
-        no1El.focus();   // 続けて次の記録を入力できるように
+        if(addBtn.disabled)return;
+        appendRow(dateEl.value, no1El.value, no2El.value, startEl.value, endEl.value);
+        resetInputs();
+        no2El.focus();
       });
 
       function collect() {
@@ -2120,13 +2883,14 @@
         return rows;
       }
 
-      return { collect, appendRow };
+      syncNext();
+      return { collect, appendRow, resetInputs, check };
     }
 
     const pullHandlers = makeRangeTimeTableHandlers("pull", "pull__table", "empty_pull");
     bindEnterNext(["time_code", "time_start", "time_end", "add_time__button"]);
-    bindEnterNext(["pull_no1", "pull_no2", "pull_start", "pull_end", "add_pull__button"]);
-    bindEnterNext(["cut_no1", "cut_no2", "cut_start", "cut_end", "add_cut__button"]);
+    bindEnterNext(["pull_no2", "pull_start", "pull_end", "add_pull__button"]);
+    bindEnterNext(["cut_no2", "cut_start", "cut_end", "add_cut__button"]);
     const cutHandlers  = makeRangeTimeTableHandlers("cut", "cut__table", "empty_cut");
 
     /* -------------------------
@@ -2211,8 +2975,8 @@
     function applyPlcSession(row) {
       const startHm = (row.start_time ?? "").split(" ")[1] ?? "";
       const endHm   = (row.end_time ?? "").split(" ")[1] ?? "";
-      document.getElementById("press-start__input").value  = startHm;
-      document.getElementById("press-finish__input").value = endHm;
+      // document.getElementById("press-start__input").value  = startHm;
+      // document.getElementById("press-finish__input").value = endHm;
       document.getElementById("container_upside_dieside").value    = row.tempdieup ?? "";
       document.getElementById("container_downside_dieside").value  = row.tempdiedown ?? "";
       document.getElementById("container_upside_stemside").value   = row.tempstemup ?? "";
@@ -2233,7 +2997,8 @@
 
     function onDrawingFileChange(input) {
       const file = input.files[0];
-      document.getElementById("drawingFileName").textContent = file ? file.name : (savedScanFileName() || "未選択");
+      document.getElementById("drawingFileName").textContent = file ? file.name : (savedScanFileName() || (currentLang==="vi"?"Chưa chọn":"未選択"));
+      document.getElementById("drawingFileName").title = document.getElementById("drawingFileName").textContent;
       document.getElementById("preview__button").disabled = !file && !savedScanFileName();
       if (drawingFileURL) URL.revokeObjectURL(drawingFileURL);
       drawingFileURL = file ? URL.createObjectURL(file) : null;
@@ -2257,26 +3022,41 @@
       }
 
       const content = document.getElementById("previewContent");
-      content.innerHTML = "";
+      content.replaceChildren();
       if (kind === "image") {
         const img = document.createElement("img");
         img.src = url;
         img.alt = name;
+        img.addEventListener("click", () => img.classList.toggle("zoomed"));
         content.appendChild(img);
       } else if (kind === "pdf") {
-        content.innerHTML = `<embed src="${url}" type="application/pdf" width="100%" height="500px" />`;
+        const embed = document.createElement("embed");
+        embed.src = url;
+        embed.type = "application/pdf";
+        content.appendChild(embed);
       } else {
-        content.innerHTML = `
-          <p style="font-size:13px; color:#666; margin-bottom:10px;">${dict[currentLang].preview_unsupported}</p>
-          <a class="btn btn-add" href="${url}" target="_blank" rel="noopener">${dict[currentLang].btn_open_file}</a>
-        `;
+        const msg = document.createElement("p");
+        msg.textContent = dict[currentLang].preview_unsupported;
+        msg.style.color = "white";
+        content.appendChild(msg);
       }
+      document.getElementById("previewOpenLink").href = url;
+      document.getElementById("previewDownloadLink").href = url;
+      document.getElementById("previewDownloadLink").download = name;
       document.getElementById("previewModal").style.display = "flex";
+      document.body.classList.add("preview-open");
+      document.getElementById("previewCloseButton").focus();
     }
 
     function closeDrawingPreview() {
       document.getElementById("previewModal").style.display = "none";
+      document.getElementById("previewContent").replaceChildren();
+      document.body.classList.remove("preview-open");
+      document.getElementById("preview__button").focus();
     }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.getElementById("previewModal").style.display === "flex") closeDrawingPreview();
+    });
 
     /* -------------------------
        押出波形（ラムログ）モーダル
@@ -2451,11 +3231,25 @@
       return d ? String(d).slice(5) : "-";
     }
 
+    function updateHistoryToggle() {
+      const btn = document.getElementById("history-toggle");
+      const expanded = document.body.classList.contains("history-expanded");
+      btn.textContent = currentLang === "vi" ? (expanded ? "Hiện nhập liệu" : "Mở rộng lịch sử") : (expanded ? "入力画面を表示" : "履歴を拡大");
+      btn.setAttribute("aria-expanded", String(!expanded));
+    }
+    function setHistoryExpanded(expanded) {
+      document.body.classList.toggle("history-expanded", expanded);
+      updateHistoryToggle();
+      if (expanded) document.querySelector(".toolbar").scrollIntoView({block:"start"});
+    }
+    document.getElementById("history-toggle").addEventListener("click", () => setHistoryExpanded(!document.body.classList.contains("history-expanded")));
+
     function renderSummaryTable() {
       const tbody = document.querySelector("#summary__table tbody");
       updateSortMarks();
+      document.getElementById("history-count").textContent = summaryRows.length.toLocaleString() + (currentLang === "vi" ? " báo cáo" : " 件");
       if (!summaryRows.length) {
-        tbody.innerHTML = `<tr><td colspan="17" class="empty-note">${dict[currentLang].empty_summary}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="16" class="empty-note">${dict[currentLang].empty_summary}</td></tr>`;
         return;
       }
       tbody.innerHTML = [...summaryRows].sort(compareSummaryRows).map(r => {
@@ -2480,7 +3274,6 @@
             <td class="mono right">${r.actual_ram_speed ?? "-"}</td>
             <td class="mono right">${r.actual_die_temperature ?? "-"}</td>
             <td>${scan}</td>
-            <td class="left">${sourceLabel(r.entry_source, true)}</td>
             <td class="mono left">${r.inserted_at ?? "-"}</td>
           </tr>`;
       }).join("");
@@ -2616,11 +3409,64 @@
       }
     }
 
+
+    function readRangeRows(tableId){
+      return Array.from(document.querySelectorAll("#"+tableId+" tbody tr")).filter(tr=>!tr.querySelector(".empty-note")).map(tr=>{
+        const t=tr.children;return {date:t[0].dataset.fullDate,no1:t[1].textContent,no2:t[2].textContent,start:t[3].textContent,end:t[4].textContent};
+      });
+    }
+    function renderRangeFeedback(report){
+      for(const [prefix,word] of [["pull",ppTr("矯正","Kéo")],["cut",ppTr("切断","Cắt")]]){
+        const el=document.getElementById(prefix+"-feedback");
+        const messages=report.errors.filter(t=>t.includes(word)||t.includes(ppTr("矯正完了前","Cắt trước")));
+        const warnings=report.warnings.filter(t=>t.includes(word)||t.includes(ppTr("矯正記録未確認","Chưa có bản ghi kéo")));
+        const content=[...new Set([el.dataset.candidate||"",...messages,...warnings].filter(Boolean))];
+        el.textContent=content.join(" · ");el.title=el.textContent;el.dataset.level=el.dataset.candidate||messages.length?"error":warnings.length?"warn":"";
+      }
+    }
+    function getSaveIssues(cycleOk,cardBody,range){
+      const issues=[];
+      const add=t=>{if(t&&!issues.includes(t))issues.push(t);};
+      if(!cycleOk)add(document.getElementById("pp-cycle-msg").textContent.split("\n")[0]||ppTr("押出条件を確認","Kiểm tra điều kiện đùn"));
+      if(subStaff.length===0)add(ppTr("副担当者を選択","Chọn phụ trách phụ"));
+      const invalid=Array.from(cardBody.querySelectorAll(".field-empty,.field-invalid")).filter(el=>el.type!=="hidden"&&el.style.display!=="none");
+      const names=invalid.map(el=>el.closest(".form-group")?.querySelector("label")?.textContent.trim()||((el.id||"").startsWith("no")?ppTr("ラム測定値","Thông số máy"):el.id)).filter(Boolean);
+      if(names.length)add(ppTr("入力確認：","Kiểm tra: ")+[...new Set(names)].join(", "));
+      for(const check of [validateBilletBundle,validateRackWorkLength]){
+        try{check();}catch(e){add(e.message);}
+      }
+      for(const error of range.errors)add(error);
+      return issues;
+    }
+
+    // Do not present a blank or still-incomplete new form as a failed report.
+    function inputNoticeState(p,editing,issues,warnings,rangeErrors){
+      const selectedDie=Number(p.dies_id)>0;
+      const started=selectedDie||Boolean(String(p.press_start_at??"").trim()||String(p.press_finish_at??"").trim()||String(p.actual_billet_quantities??"").trim());
+      const ready=selectedDie&&Number(p.press_directive_id)>0&&Boolean(p.press_date_at)&&Number(p.actual_billet_quantities)>0&&Number.isFinite(ppSeconds(p.press_start_at))&&Number.isFinite(ppSeconds(p.press_finish_at));
+      if(!editing&&!ready&&!rangeErrors.length){
+        return {level:"idle",message:started?ppTr("入力中… 必須項目を入力してください。","Đang nhập báo cáo — hoàn thành các mục bắt buộc."):""};
+      }
+      return {level:issues.length?"error":warnings.length?"warn":"ok",message:issues.length?ppTr("保存不可：","Chưa thể lưu: ")+issues.join(" · "):ppTr("入力チェックOK","Đạt kiểm tra đầu vào")+(warnings.length?" · "+warnings.join(" · "):"")};
+    }
+
     function checkAllRequiredFields() {
       REQUIRED_FIELD_IDS.forEach(checkRequiredField);
       validateAllFields();
+      checkMachineBillet();
+      refreshStaffSearch();
       const cardBody = document.querySelector(".basic-card .card-body");
-      const valid = !cardBody.querySelector(".field-empty, .field-invalid");
+      const cycleOk = ppRender();
+      pullHandlers.check();cutHandlers.check();
+      const range=ppRangeReport(collectPressData(null),pullHandlers.collect(),cutHandlers.collect());
+      renderRangeFeedback(range);
+      const issues=getSaveIssues(cycleOk,cardBody,range);
+      const notice=document.getElementById("input-validation");
+      const display=inputNoticeState(collectPressData(null),Boolean(editingPressId),issues,range.warnings,range.errors);
+      notice.dataset.level=display.level;
+      notice.textContent=display.message;
+      notice.title=display.message;
+      const valid=!ppBusy&&cycleOk&&subStaff.length>0&&!cardBody.querySelector(".field-empty,.field-invalid")&&issues.length===0;
       if (editingPressId) {
         document.getElementById("save__button").disabled = true;
         document.getElementById("update__button").disabled = !valid;
@@ -2709,6 +3555,8 @@
         cardBody.addEventListener(evt, checkAllRequiredFields);
       });
       cardBody.addEventListener("blur", checkAllRequiredFields, true);
+      const observer=new MutationObserver(()=>checkAllRequiredFields());
+      for(const id of ["bundle__table","rack__table","work-length__table","pull__table","cut__table"]){const tbody=document.querySelector("#"+id+" tbody");observer.observe(tbody,{childList:true,subtree:true});tbody.addEventListener("input",checkAllRequiredFields);tbody.addEventListener("change",checkAllRequiredFields);}
       checkAllRequiredFields();
     }
 
@@ -2851,30 +3699,52 @@
           );
         }
       }
-      function validateRequiredTimeCode300() {
-        const code300Count = collectTimeRows().filter(
-          row => String(row.code).trim() === "300"
-        ).length;
+    // Billet size is the source of machine selection.
+    function checkMachineBillet(autoSelect = false) {
+      const size = document.getElementById("billet-size__select").value;
+      const machine = document.getElementById("machine-number__select");
+      const allowed = {"9":["1","3"],"12":["2"],"14":["2"]}[size] || [];
+      for (const option of machine.options) {
+        option.disabled = option.value !== "0" && !allowed.includes(option.value);
+        option.hidden = option.disabled && option.value !== machine.value;
+      }
+      machine.disabled = !allowed.length;
+      if (autoSelect) {
+        if (allowed.length === 1) machine.value = allowed[0];
+        else if (!allowed.includes(machine.value)) machine.value = "0";
+        for (const option of machine.options) option.hidden = option.disabled && option.value !== machine.value;
+      }
+      const valid = machine.value === "0" || allowed.includes(machine.value);
+      machine.classList.toggle("field-invalid", !valid);
+      machine.title = valid ? "" : (currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
+      return valid;
+    }
 
-        const t = dict[currentLang] ?? dict.ja;
-
-        if (code300Count === 0) {
-          throw new Error(t.msg_time_code_300_required);
-        }
-
-        if (code300Count > 1) {
-          throw new Error(
-            currentLang === "vi"
-              ? "Mã 300 - Thiết lập đùn chỉ được nhập một lần."
-              : "停止理由コード300は1回のみ登録できます。"
-          );
+    function stopOverlap(rows) {
+      const intervals = rows; // Stop 401 is billet jam, not NG 401.
+      const sec = t => {
+        const m = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(String(t).trim());
+        return m ? Number(m[1])*3600+Number(m[2])*60+Number(m[3]||0) : NaN;
+      };
+      for (let i=0;i<intervals.length;i++) for (let j=i+1;j<intervals.length;j++) {
+        const a=intervals[i], b=intervals[j];
+        if (sec(a.time_start)<sec(b.time_end) && sec(a.time_end)>sec(b.time_start)) {
+          return (currentLang === "vi" ? "Thời gian dừng chồng lấn: " : "停止時間重複: ") + a.code+" / "+b.code;
         }
       }
+      return "";
+    }
 
     function validateBeforeSave() {
+      const range=ppRangeReport(collectPressData(null),pullHandlers.collect(),cutHandlers.collect());
+      if(range.errors.length)throw new Error(range.errors.join(" · "));
+      if (subStaff.length === 0) throw new Error(ppTr("副担当者を1名以上選択してください", "Bắt buộc chọn ít nhất một người phụ trách phụ"));
+      if (!ppRender()) throw new Error(ppTr("指示書・サイクル・停止時間を確認してください", "Kiểm tra phiếu đùn, chu kỳ và thời gian dừng"));
+      if (!checkMachineBillet() || !["1","2","3"].includes(v("machine-number__select"))) throw new Error(currentLang === "vi" ? "Số máy không phù hợp với Billet Size" : "ビレットサイズと設備が不一致");
+      const overlap = stopOverlap(collectTimeRows());
+      if (overlap) throw new Error(overlap);
       validateBilletBundle();
       validateRackWorkLength();
-      validateRequiredTimeCode300();
       // validateRamData();
       // validateProductionTime();
     }
@@ -2927,7 +3797,8 @@
     function showSaveStatus(msg, isError) {
       const el = document.getElementById("save-status__label");
       el.textContent = msg;
-      el.className = "save-status " + (isError ? "err" : "ok");
+      el.className = "save-status pp-save-status " + (isError ? "err" : "ok");
+      el.title = msg;
     }
 
     function clearSubTables() {
@@ -2937,6 +3808,8 @@
       document.querySelector("#time__table tbody").innerHTML = `<tr><td colspan="4" class="empty-note">${dict[currentLang].empty_time}</td></tr>`;
       document.querySelector("#pull__table tbody").innerHTML = `<tr><td colspan="6" class="empty-note">${dict[currentLang].empty_pull}</td></tr>`;
       document.querySelector("#cut__table tbody").innerHTML = `<tr><td colspan="6" class="empty-note">${dict[currentLang].empty_cut}</td></tr>`;
+      pullHandlers.resetInputs();
+      cutHandlers.resetInputs();
       updateBundleTotal();
       updateRackTotal();
       updateWorkLengthTotal();
@@ -2944,7 +3817,9 @@
     }
 
     function resetPressForm() {
-      document.querySelectorAll(".basic-card .card-body input[type=text], .basic-card .card-body input[type=date]").forEach(el => {
+      ppReset();
+      document.querySelectorAll(".auto-filled").forEach(el=>el.classList.remove("auto-filled"));
+      document.querySelectorAll(".basic-card .card-body input[type=text], .basic-card .card-body input[type=date], #special_note").forEach(el => {
         el.value = "";
       });
       document.querySelectorAll(".basic-card .card-body select").forEach(el => {
@@ -2958,11 +3833,13 @@
       document.getElementById("directive__group").classList.remove("required");
 
       document.getElementById("press-direction_file").value = "";
-      document.getElementById("drawingFileName").textContent = "未選択";
+      document.getElementById("drawingFileName").textContent = currentLang==="vi"?"Chưa chọn":"未選択";
+      document.getElementById("drawingFileName").title = "";
       document.getElementById("preview__button").disabled = true;
       if (drawingFileURL) { URL.revokeObjectURL(drawingFileURL); drawingFileURL = null; }
 
       clearSubTables();
+      for(const id of ["name__select","sub-staff__select"]) document.getElementById(id)?.staffSearch?.reset();
       ["pull_date", "cut_date"].forEach(id => {
         document.getElementById(id).value = "";
         document.getElementById(id).dispatchEvent(new Event("input"));
@@ -2977,7 +3854,7 @@
 
       setDefaultDate().then(checkAllRequiredFields);
       checkAllRequiredFields();
-      ensure300Row();
+      prepare300Input();
     }
 
     /* -------------------------
@@ -2991,17 +3868,19 @@
     }
 
     async function loadPressForEdit(id) {
+      setHistoryExpanded(false);
       showSaveStatus("読込中...", false);
       try {
         const res = await fetch("./php/press_daily_report/get_press_detail.php?id=" + encodeURIComponent(id));
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || "読み込みに失敗しました");
 
+        ppReset();
         const p = data.press;
 
         // 基本情報
         document.getElementById("date__input").value = p.press_date_at;
-        syncSubDatesToPressDate();
+        syncSubDatesToPressDate(true);
         document.getElementById("die__input").value = p.die_number ?? "";
         document.getElementById("die__select").innerHTML =
           `<option value="${p.dies_id}">${p.die_number ?? ""}</option>`;
@@ -3028,6 +3907,7 @@
         document.getElementById("first_actual_length").value = p.first_actual_length ?? "";
         document.getElementById("stretch-ratio__input").value = p.stretch_ratio ?? "";
         document.getElementById("special_note").value = p.special_note ?? "";
+        ppLoadNote();
 
         const staffSel = document.getElementById("name__select");
         if (p.staff_id && !staffSel.querySelector(`option[value="${p.staff_id}"]`)) {
@@ -3052,7 +3932,8 @@
         // ファイル：新規選択がなければ既存ファイル名を保持する
         document.getElementById("press-direction_file").value = "";
         document.getElementById("existing_scan_filename").value = p.press_directive_scan_file_name ?? "";
-        document.getElementById("drawingFileName").textContent = p.press_directive_scan_file_name ?? "未選択";
+        document.getElementById("drawingFileName").textContent = p.press_directive_scan_file_name ?? (currentLang==="vi"?"Chưa chọn":"未選択");
+        document.getElementById("drawingFileName").title = p.press_directive_scan_file_name ?? "";
         document.getElementById("preview__button").disabled = !p.press_directive_scan_file_name;
 
         // サブテーブル
@@ -3073,7 +3954,7 @@
         const lk = data.locks || { quality: 0, packing: 0, aging: 0 };
         setRackLocked(lk.quality + lk.packing + lk.aging > 0);
         showSaveStatus(rackLocked
-          ? `🔒 品質記録(NG) ${lk.quality}件・梱包 ${lk.packing}件・時効 ${lk.aging}件 の記録があるため、ラックは変更できません（ラック以外は更新できます）`
+          ? ppTr(`🔒 品質記録(NG) ${lk.quality}件・梱包 ${lk.packing}件・時効 ${lk.aging}件：ラック変更不可（他の項目は更新可）`, `🔒 NG: ${lk.quality} · Đóng gói: ${lk.packing} · Hóa già: ${lk.aging} — Khóa sửa rack; vẫn cập nhật được mục khác.`)
           : "", rackLocked);
         checkAllRequiredFields();
       } catch (err) {
@@ -3095,8 +3976,11 @@
     });
 
     document.getElementById("update__button").addEventListener("click", async function () {
+      if (ppBusy) return;
+      ppBusy = true;
       const btn = this;
       btn.disabled = true;
+      checkAllRequiredFields();
       showSaveStatus("更新中...", false);
       try {
          validateBeforeSave();
@@ -3112,6 +3996,7 @@
           pull: pullHandlers.collect(),
           cut: cutHandlers.collect(),
           subStaff: subStaff.map(st => st.id),
+          cycle_reason: ppReasonValue(),
         };
         const data = await postPressWithDuplicateCheck("./php/press_daily_report/update_press.php", payload, "更新に失敗しました");
 
@@ -3120,13 +4005,18 @@
         loadSummary();
       } catch (err) {
         showSaveStatus("❌ " + err.message, true);
+      } finally {
+        ppBusy = false;
         checkAllRequiredFields();
       }
     });
 
     document.getElementById("save__button").addEventListener("click", async function () {
+      if (ppBusy) return;
+      ppBusy = true;
       const btn = this;
       btn.disabled = true;
+      checkAllRequiredFields();
       showSaveStatus("保存中...", false);
       try {
         validateBeforeSave();
@@ -3140,6 +4030,7 @@
           pull: pullHandlers.collect(),
           cut: cutHandlers.collect(),
           subStaff: subStaff.map(st => st.id),
+          cycle_reason: ppReasonValue(),
         };
         const data = await postPressWithDuplicateCheck("./php/press_daily_report/save_press.php", payload, "保存に失敗しました");
 
@@ -3148,6 +4039,8 @@
         loadSummary();
       } catch (err) {
         showSaveStatus("❌ " + err.message, true);
+      } finally {
+        ppBusy = false;
         checkAllRequiredFields();
       }
     });
@@ -3158,8 +4051,84 @@
           setLang(currentLang);
           setDefaultDate().then(checkAllRequiredFields);
           loadStaffList();
+          document.getElementById("billet-size__select").addEventListener("change", () => {checkMachineBillet(true);checkAllRequiredFields();});
+          document.querySelector(".basic-card").addEventListener("input", e=>e.target.classList.remove("auto-filled"));
+          ppInit();
           initRequiredFieldChecks();
           loadSummary();
+  </script>
+  <dialog id="daily-guide" aria-labelledby="dg-title">
+    <header><strong id="dg-title"></strong><button type="button" id="dg-lang"></button></header>
+    <div class="dg-body" tabindex="0" autofocus>
+      <div lang="vi" hidden>
+        <strong class="dg-step">Giao diện mới có gì thay đổi?</strong>
+        <p>Trong mục <b>Thời gian đùn 1 Billet</b>, so sánh Lần này với Lần trước. Hệ thống lấy tổng thời gian trừ thời gian dừng rồi chia cho số billet thực tế.</p>
+        <div class="dg-limits"><b>Chậm hơn 5%</b><b>Nhanh hơn 20%</b></div>
+        <strong class="dg-step">1. Kiểm tra giờ đùn và số billet</strong>
+        <p>Đối chiếu giờ bắt đầu, giờ kết thúc và số billet thực tế. Sửa số liệu sai trước khi giải thích.</p>
+        <strong class="dg-step">2. Bổ sung giờ dừng máy còn thiếu</strong>
+        <p>Ở <b>Thời gian thao tác → Thời gian đùn</b>, chọn mã dừng, nhập giờ bắt đầu và kết thúc rồi bấm <b>Thêm</b>. Kiểm tra dòng vừa thêm trong bảng. Các khoảng dừng phải nằm trong giờ đùn và không được chồng lấn.</p>
+        <p>Chỉ ghi thời gian máy thực sự dừng. Nếu máy vẫn chạy ở tốc độ thấp, ghi lý do giảm tốc ở bước 3 khi còn cảnh báo.</p>
+        <strong class="dg-step">3. Giải thích nếu vẫn vượt ngưỡng</strong>
+        <p>Trong danh sách <b>Nguyên nhân chính</b>, chọn <b>Con người</b>, <b>Máy móc</b> hoặc <b>Phương pháp</b>. Ví dụ nằm trong ngoặc bên cạnh từng mục. Nhập hiện tượng, billet bị ảnh hưởng và thay đổi thực tế vào <b>Giải thích chi tiết</b>.</p>
+        <p class="dg-note"><b>Điều kiện lưu</b><br>Nếu vẫn vượt ngưỡng, phải chọn nguyên nhân và nhập giải thích mới có thể <b>Lưu</b> hoặc <b>Cập nhật</b>. Nếu đã về trong ngưỡng, không cần giải thích. Các mục bắt buộc khác vẫn phải hợp lệ.</p>
+      </div>
+      <div lang="ja" hidden>
+        <strong class="dg-step">画面の変更点</strong>
+        <p>「ビレット1本当たりの押出時間」で前回と今回を比較します。総押出時間から停止時間を引き、実績ビレット本数で割った値です。</p>
+        <div class="dg-limits"><b>前回より5%超長い</b><b>前回より20%超短い</b></div>
+        <strong class="dg-step">1. 押出時刻とビレット本数を確認</strong>
+        <p>押出開始・終了時刻と実績本数を確認し、入力ミスがあれば先に修正してください。</p>
+        <strong class="dg-step">2. 未入力の停止時間を追加</strong>
+        <p>「作業時間ログ → 押出時間」で停止理由を選び、開始・終了時刻を入力して「追加」を押します。一覧への反映を確認してください。停止区間は押出時間内とし、重複しないようにしてください。</p>
+        <p>実際に停止した時間だけを登録してください。減速運転中は停止に含めず、警告が残る場合は手順3で理由を記入します。</p>
+        <strong class="dg-step">3. 基準を超える場合は理由を記入</strong>
+        <p>「主な要因」のプルダウンから「人」「設備」「方法」のいずれかを選びます。各項目の括弧内に例を表示しています。「詳細」に現象、対象ビレットNo.、変更内容を記入してください。</p>
+        <p class="dg-note"><b>保存条件</b><br>基準を超える場合は、要因の選択と詳細の入力が「保存」「更新」に必要です。基準内に戻った場合は理由の入力は不要です。他の必須項目も確認してください。</p>
+      </div>
+    </div>
+    <footer><button type="button" id="dg-ok"></button></footer>
+  </dialog>
+  <script>
+    (() => {
+      // Start once on this browser, even when the previous notice was dismissed.
+      const key = 'pressDaily.guide.20261212.firstShown.v2';
+      const now = Date.now();
+      let firstShown = now;
+      try {
+        const saved = Number(localStorage.getItem(key));
+        if (Number.isFinite(saved) && saved > 0 && saved <= now) firstShown = saved;
+        else localStorage.setItem(key, String(now));
+      } catch {}
+      const autoShow = now - firstShown < 7 * 24 * 60 * 60 * 1000;
+      const byId = id => document.getElementById(id);
+      const dialog = byId('daily-guide');
+      const launch = byId('dg-open');
+      function translate(lang) {
+        const vi = lang === 'vi';
+        launch.textContent = vi ? 'Hướng dẫn mới' : '変更点・使い方';
+        dialog.lang = vi ? 'vi' : 'ja';
+        byId('dg-title').textContent = vi ? 'Cập nhật báo cáo đùn' : '押出日報の変更点';
+        byId('dg-lang').textContent = vi ? '日本語' : 'Tiếng Việt';
+        byId('dg-ok').textContent = vi ? 'Đã hiểu' : '確認しました';
+        dialog.querySelectorAll('.dg-body > div').forEach(el => el.hidden = el.lang !== dialog.lang);
+        dialog.querySelector('.dg-body').scrollTop = 0;
+      }
+      function openGuide() {
+        if (!dialog.open) dialog.showModal();
+        dialog.querySelector('.dg-body').scrollTop = 0;
+      }
+      translate(document.documentElement.lang);
+      new MutationObserver(() => translate(document.documentElement.lang))
+        .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+      launch.addEventListener('click',openGuide);
+      byId('dg-lang').addEventListener('click',() => setLang(dialog.lang === 'vi' ? 'ja' : 'vi'));
+      byId('dg-ok').addEventListener('click',() => dialog.close());
+      if (autoShow) {
+        dialog.addEventListener('cancel', event => event.preventDefault());
+        openGuide();
+      }
+    })();
   </script>
 </body>
 </html>
