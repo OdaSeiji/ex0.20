@@ -1031,7 +1031,8 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
 			/* =====================================================
        編集モーダル
     ===================================================== */
-			function openEditModal() {
+			async function openEditModal() {
+ try{if(!staffMaster.length)await loadInspectorStaff();}catch(e){alert(currentLang==='vi'?'Không tải được danh sách nhân viên':'担当者一覧の取得に失敗しました');return;}
 				if (checkedIds.size === 0) return;
 				noticeUnlocked = false;
 				const selected = allData.filter((r) =>
@@ -1109,6 +1110,7 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
        一括保存
     ===================================================== */
 			async function saveAll() {
+ const allowed=staffNames();for(const el of document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]')){const original=allData.find(r=>String(r.die_id)===el.dataset.dieId)?.dimensional_inspection_by??'';if(el.value.trim()&&el.value!==original&&!allowed.includes(el.value.trim())){alert(currentLang==='vi'?'Vui lòng chọn nhân viên trong danh sách':'一覧から担当者を選択してください');el.focus();return;}}
  const btn=document.querySelector('.modal-footer .btn-save');if(btn.disabled)return;btn.disabled=true;try{
 				const payloadMap = {};
 				document
@@ -1259,15 +1261,19 @@ function renderMonthly(){const vi=currentLang==='vi',m=monthInput.value;document
 }
 function exportMonthly(){const m=monthInput.value;const lines=[['Month','Stage','Die','Product','Date'],...monthFields.flatMap(([f,k])=>monthlyRows(f,m).map(r=>[m,dict[currentLang][k],r.die_number,r.production_number,rawDate(r[f])]))];const csv=lines.map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='kataken-'+m+'.csv';a.click();URL.revokeObjectURL(url);}
 
-function openInspectorPicker(button,row){
+let staffMaster=[];
+async function loadInspectorStaff(){const res=await fetch('./php/press_daily_report/get_staff.php');if(!res.ok)throw new Error('Staff HTTP '+res.status);const data=await res.json();if(!Array.isArray(data))throw new Error('Invalid staff list');staffMaster=data;}
+function staffNames(){const names=[...new Set(staffMaster.map(r=>String(r.staff_name??'').trim()).filter(Boolean))];return [...new Set([...recentInspectors().filter(n=>names.includes(n)),...names])];}
+async function openInspectorPicker(button,row){
+ try{if(!staffMaster.length)await loadInspectorStaff();}catch(e){alert(currentLang==='vi'?'Không tải được danh sách nhân viên':'担当者一覧の取得に失敗しました');return;}
  document.getElementById('inlineInspectorPicker')?.remove();
  const panel=document.createElement('div');panel.id='inlineInspectorPicker';panel.className='inspector-picker';
  const input=document.createElement('input');input.placeholder=currentLang==='vi'?'Tìm hoặc nhập tên...':'担当者検索・入力';input.value=row.dimensional_inspection_by||'';
  const list=document.createElement('div');list.className='inspector-options';
- const names=[...new Set([...recentInspectors(),...allData.map(r=>String(r.dimensional_inspection_by??'').trim()).filter(Boolean)])];
+ const names=staffNames();
  const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
  let busy=false;
- async function save(name){if(busy)return;busy=true;panel.querySelectorAll('button,input').forEach(e=>e.disabled=true);button.textContent=currentLang==='vi'?'Đang lưu…':'保存中…';try{const res=await fetch('./php/die_handover_progress_php/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([{die_id:Number(row.die_id),id:row.id?Number(row.id):null,dimensional_inspection_by:name.trim()||null}])});const result=await res.json();if(!res.ok||result.status!=='ok')throw new Error(result.message||'Save failed');row.dimensional_inspection_by=name.trim();try{if(name.trim())localStorage.setItem('katakenInspectors',JSON.stringify([...new Set([name.trim(),...recentInspectors()])].slice(0,5)));}catch(e){}panel.remove();await loadData();}catch(e){alert(dict[currentLang].save_err);button.textContent=(row.dimensional_inspection_by||(currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';panel.remove();}}
+ async function save(name){if(busy)return;if(name.trim()&&!names.includes(name.trim())){alert(currentLang==='vi'?'Vui lòng chọn nhân viên trong danh sách':'一覧から担当者を選択してください');return;}busy=true;panel.querySelectorAll('button,input').forEach(e=>e.disabled=true);button.textContent=currentLang==='vi'?'Đang lưu…':'保存中…';try{const res=await fetch('./php/die_handover_progress_php/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([{die_id:Number(row.die_id),id:row.id?Number(row.id):null,dimensional_inspection_by:name.trim()||null}])});const result=await res.json();if(!res.ok||result.status!=='ok')throw new Error(result.message||'Save failed');row.dimensional_inspection_by=name.trim();try{if(name.trim())localStorage.setItem('katakenInspectors',JSON.stringify([...new Set([name.trim(),...recentInspectors()])].slice(0,5)));}catch(e){}panel.remove();await loadData();}catch(e){alert(dict[currentLang].save_err);button.textContent=(row.dimensional_inspection_by||(currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';panel.remove();}}
  function draw(){list.replaceChildren();for(const name of names.filter(n=>norm(n).includes(norm(input.value))).slice(0,30)){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>save(name);list.append(b);}}
  const actions=document.createElement('div');actions.className='inspector-actions';for(const [label,fn] of [[currentLang==='vi'?'Lưu':'保存',()=>save(input.value)],[currentLang==='vi'?'Bỏ trống':'クリア',()=>save('')],[currentLang==='vi'?'Đóng':'閉じる',()=>panel.remove()]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);}
  panel.append(input,list,actions);document.body.append(panel);const rect=button.getBoundingClientRect();panel.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-288))+'px';panel.style.top=Math.max(8,Math.min(rect.bottom+4,window.innerHeight-panel.offsetHeight-8))+'px';input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save(input.value);}if(e.key==='Escape'&&!busy)panel.remove();});input.focus();input.select();draw();input.value='';draw();input.value=row.dimensional_inspection_by||'';input.select();
@@ -1276,11 +1282,12 @@ document.addEventListener('pointerdown',e=>{const p=document.getElementById('inl
 
 function recentInspectors(){try{return JSON.parse(localStorage.getItem('katakenInspectors')||'[]');}catch(e){return [];}}
 function rememberInspectors(){const vals=Array.from(document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]')).map(e=>e.value.trim()).filter(Boolean);localStorage.setItem('katakenInspectors',JSON.stringify([...new Set([...vals,...recentInspectors()])].slice(0,5)));}
-function addQuickInspectors(){const names=[...new Set([...recentInspectors(),...allData.map(r=>String(r.dimensional_inspection_by??'').trim()).filter(Boolean)])];const list=document.createElement('datalist');list.id='katakenPeople';document.getElementById(list.id)?.remove();for(const n of names){const o=document.createElement('option');o.value=n;list.append(o);}document.body.append(list);document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]').forEach(inp=>{inp.setAttribute('list',list.id);const wrap=document.createElement('div');wrap.className='quick-person';for(const n of names.slice(0,5)){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{inp.value=n;};wrap.append(b);}const b=document.createElement('button');b.type='button';b.textContent=currentLang==='vi'?'Gán tất cả':'全件適用';b.onclick=()=>{if(inp.value.trim())document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]').forEach(e=>e.value=inp.value);};wrap.append(b);inp.after(wrap);});}
+function addQuickInspectors(){const names=staffNames();const list=document.createElement('datalist');list.id='katakenPeople';document.getElementById(list.id)?.remove();for(const n of names){const o=document.createElement('option');o.value=n;list.append(o);}document.body.append(list);document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]').forEach(inp=>{inp.setAttribute('list',list.id);const wrap=document.createElement('div');wrap.className='quick-person';for(const n of names.slice(0,5)){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{inp.value=n;};wrap.append(b);}const b=document.createElement('button');b.type='button';b.textContent=currentLang==='vi'?'Gán tất cả':'全件適用';b.onclick=()=>{if(inp.value.trim())document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]').forEach(e=>e.value=inp.value);};wrap.append(b);inp.after(wrap);});}
 
 window.onload = async () => {
 				setLang(currentLang);
 				await loadData();
+ loadInspectorStaff().catch(()=>{});
 
 				// インライン日付編集
 				const mainTable = document.getElementById('mainTable');
