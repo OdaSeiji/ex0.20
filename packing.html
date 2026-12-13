@@ -456,7 +456,8 @@
 		
 @media(max-width:1000px){.layout{flex-wrap:wrap}.layout>.left,.layout>.right{width:100%}.layout.fit>.left,.layout.fit>.right>.card{height:auto}.grid2{grid-template-columns:1fr}.list-wrap{max-height:320px}}
 .card{box-shadow:none;border:1px solid #d6e2f0}.card-body{padding:9px}.panel{padding:8px}.grid2{gap:8px;margin-bottom:8px}.toolbar{margin-bottom:8px}
-</style>
+.recent-total td { background:#eef4fb; font-weight:700; border-top:2px solid #b7cce2; position:sticky; bottom:0; z-index:2; }
+		</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
 	</head>
 	<body>
@@ -951,6 +952,15 @@
 				if (!state.orderId) renderRight();
 			}
 
+			function selectRecentDay(day) {
+				if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < '2000-01-01') return;
+				state.from = day;
+				state.to = day;
+				state.recent = null;
+				renderRight();
+				return loadRecent().catch((err) => showMsg(err.message, true));
+			}
+
 			function renderRecent() {
 				const rows = state.recent;
 				const body =
@@ -971,22 +981,30 @@
           </tr>`,
 									)
 									.join('');
-				const month = state.from ? state.from.slice(0, 7) : '';
+				const total = (key) => (rows || []).reduce((sum, r) => sum + Number(r[key] || 0), 0);
+				const vi = currentLang === 'vi';
+				const footer = rows === null ? '' : `<tfoot><tr class="recent-total">
+				  <td colspan="4">${vi ? 'Tổng' : '合計'} (${fmt(rows.length)} ${vi ? 'dòng' : '件'})${rows.length >= 1000 ? (vi ? ' — giới hạn 1000 dòng' : ' — 最大1000件') : ''}</td>
+				  <td class="r mono" title="${vi ? 'Tổng lượt người theo công việc, không phải số người riêng biệt' : '作業別の延べ人数'}">${fmt(total('worker_count'))}</td>
+				  <td class="r mono" title="${vi ? 'Tổng lượt thùng theo công việc' : '作業別の延べ箱数'}">${fmt(total('box_count'))}</td>
+				  <td class="r mono">${fmt(total('packed_qty'))}</td>
+				</tr></tfoot>`;
 				return `
         <div class="card">
           <div class="card-header"><span>${t('recent_title')}</span></div>
           <div class="card-body">
             <div class="muted" style="margin-bottom:10px">${t('recent_hint')}</div>
             <div class="form-row" style="margin:0 0 10px">
-              <label>${t('lbl_from')}</label>
-              <input type="date" id="fFrom" value="${esc(state.from)}" /> 〜 <input type="date" id="fTo" value="${esc(state.to)}" />
-              <label>${t('lbl_month')}</label><input type="month" id="fMonth" value="${esc(month)}" />
+              <button class="btn btn-sub btn-sm" id="btnPrevDay" title="${vi ? 'Ngày trước' : '前日'}">◀</button>
+              <input type="date" id="fDay" min="2000-01-01" value="${esc(state.from)}" />
+              <button class="btn btn-sub btn-sm" id="btnNextDay" title="${vi ? 'Ngày sau' : '翌日'}">▶</button>
+              <button class="btn btn-sub btn-sm" id="btnToday">${vi ? 'Hôm nay' : '今日'}</button>
               <button class="btn btn-csv btn-sm" id="btnCsv">${t('btn_csv')}</button>
             </div>
             <table>
               <thead><tr><th>${t('col_date')}</th><th>${t('col_time')}</th><th>${t('col_order')}</th><th>${t('col_pn')}</th>
                 <th class="r">${t('col_workers')}</th><th class="r">${t('col_boxes')}</th><th class="r">${t('col_pqty')}</th></tr></thead>
-              <tbody id="recentBody">${body}</tbody>
+              <tbody id="recentBody">${body}</tbody>${footer}
             </table>
           </div>
         </div>`;
@@ -1339,6 +1357,12 @@
 					renderRight();
 					return;
 				}
+				if (['btnPrevDay', 'btnNextDay', 'btnToday'].includes(el.id)) {
+					if (el.id === 'btnToday') return selectRecentDay(today());
+					const day = new Date((state.from || today()) + 'T12:00:00');
+					day.setDate(day.getDate() + (el.id === 'btnPrevDay' ? -1 : 1));
+					return selectRecentDay(ymd(day));
+				}
 				if (el.id === 'btnCsv') {
 					const q = new URLSearchParams({ from: state.from, to: state.to });
 					location.href = `${API}download.php?${q}`;
@@ -1492,21 +1516,9 @@
 					const v = normTime(el.value);
 					if (v) el.value = v;
 				}
-				if (el.id === 'fFrom' || el.id === 'fTo') {
-					state.from = document.getElementById('fFrom').value;
-					state.to = document.getElementById('fTo').value;
-					return loadRecent().catch((err) => showMsg(err.message, true));
-				}
-				if (el.id === 'fMonth') {
-					if (!el.value) {
-						state.from = '';
-						state.to = '';
-					} else {
-						const [y, m] = el.value.split('-').map(Number);
-						state.from = ymd(new Date(y, m - 1, 1));
-						state.to = ymd(new Date(y, m, 0));
-					}
-					return loadRecent().catch((err) => showMsg(err.message, true));
+				if (el.id === 'fDay') {
+					if (!el.value) { el.value = state.from; return; }
+					return selectRecentDay(el.value);
 				}
 			});
 
