@@ -19,6 +19,7 @@ function workFields(array $b): array {
     $end   = pkTime($b["end"] ?? "");
     if (!pkIsDate($date)) pkFail(400, "梱包日が不正です");
     if ($start === null || $end === null) pkFail(400, "時刻は 8:30 のように入れてください");
+    if ($start === $end) pkFail(400, "Start and end must differ / Giờ bắt đầu và kết thúc phải khác nhau");
     return [$date, $start, $end];
 }
 
@@ -28,6 +29,20 @@ function setPressPackingDate(PDO $pdo, $pressId, int $orderId, string $date): vo
     if ($pressId <= 0) return;
     $stmt = $pdo->prepare("UPDATE t_press SET packing_check_date = :d WHERE id = :id AND ordersheet_id = :o");
     $stmt->execute([":d" => $date, ":id" => $pressId, ":o" => $orderId]);
+}
+
+function pkCheckWorkerOverlap(PDO $pdo, int $staff, int $job, string $date, string $start, string $end): void {
+    $a = new DateTimeImmutable($date . ' ' . $start);
+    $z = new DateTimeImmutable($date . ' ' . $end);
+    if ($z < $a) $z = $z->modify('+1 day');
+    $q = $pdo->prepare('SELECT k.packing_date,k.packing_start,k.packing_end FROM t_packing k JOIN t_packing_worker w ON w.t_packing_id=k.id WHERE w.m_staff_id=:s AND k.id<>:j AND k.packing_date BETWEEN :lo AND :hi');
+    $q->execute([':s'=>$staff,':j'=>$job,':lo'=>$a->modify('-1 day')->format('Y-m-d'),':hi'=>$z->format('Y-m-d')]);
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $x=new DateTimeImmutable($row['packing_date'].' '.$row['packing_start']);
+        $y=new DateTimeImmutable($row['packing_date'].' '.$row['packing_end']);
+        if ($y<$x) $y=$y->modify('+1 day');
+        if ($a<$y && $x<$z) pkFail(400,'Worker time overlap / Trùng thời gian nhân viên');
+    }
 }
 
 try {
@@ -53,6 +68,9 @@ try {
         $orderId = $stmt->fetchColumn();
         if ($orderId === false) pkFail(404, "梱包作業が見つかりません");
         $pdo->beginTransaction();
+        $check=$pdo->prepare("SELECT DISTINCT m_staff_id FROM t_packing_worker WHERE t_packing_id=:id");
+        $check->execute([":id"=>$id]);
+        foreach($check->fetchAll(PDO::FETCH_COLUMN) as $staff) pkCheckWorkerOverlap($pdo,(int)$staff,$id,$date,$start,$end);
         $stmt = $pdo->prepare("UPDATE t_packing SET packing_date = :d, packing_start = :s, packing_end = :e WHERE id = :id");
         $stmt->execute([":d" => $date, ":s" => $start, ":e" => $end, ":id" => $id]);
         setPressPackingDate($pdo, $b["press_id"] ?? 0, (int)$orderId, $date);
@@ -80,6 +98,9 @@ try {
         $stmt = $pdo->prepare("SELECT 1 FROM t_packing_worker WHERE t_packing_id = :p AND m_staff_id = :s");
         $stmt->execute([":p" => $packingId, ":s" => $staffId]);
         if ($stmt->fetch()) pkFail(400, "この作業者はもう入っています");
+        $check=$pdo->prepare("SELECT packing_date,packing_start,packing_end FROM t_packing WHERE id=:id");
+        $check->execute([":id"=>$packingId]); $job=$check->fetch(PDO::FETCH_ASSOC);
+        pkCheckWorkerOverlap($pdo,$staffId,$packingId,$job['packing_date'],$job['packing_start'],$job['packing_end']);
         $stmt = $pdo->prepare("INSERT INTO t_packing_worker (t_packing_id, m_staff_id, created_at) VALUES (:p, :s, CURDATE())");
         $stmt->execute([":p" => $packingId, ":s" => $staffId]);
         echo json_encode(["success" => true]);

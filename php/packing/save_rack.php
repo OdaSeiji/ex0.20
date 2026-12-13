@@ -59,7 +59,12 @@ try {
     } elseif ($action === "box_add") {
         $packingId = pkInt($b["packing_id"] ?? 0);
         $boxId     = pkInt($b["box_number_id"] ?? 0);
-        $rack      = pkRackQty($pdo, pkInt($b["rack_id"] ?? 0));
+        $pdo->beginTransaction();
+        $lock=$pdo->prepare("SELECT id FROM t_using_aging_rack WHERE id=:id FOR UPDATE");
+        $lock->execute([":id"=>pkInt($b["rack_id"]??0)]);
+        $lock=$pdo->prepare("SELECT id FROM t_packing_box_number WHERE id=:id FOR UPDATE");
+        $lock->execute([":id"=>$boxId]);
+        $rack = pkRackQty($pdo, pkInt($b["rack_id"] ?? 0));
         $qty       = $b["qty"] ?? "";
         if (!$rack) pkFail(404, "ラックが見つかりません");
         $stmt = $pdo->prepare("SELECT 1 FROM t_packing WHERE id = :id");
@@ -68,11 +73,18 @@ try {
         $stmt = $pdo->prepare("SELECT 1 FROM t_packing_box_number WHERE id = :id");
         $stmt->execute([":id" => $boxId]);
         if (!$stmt->fetch()) pkFail(400, "箱番号を選んでください");
+        $check=$pdo->prepare("SELECT ko.production_numbers_id AS job_pn, ro.production_numbers_id AS rack_pn, bo.production_numbers_id AS box_pn, k.m_ordersheet_id AS job_order, p.ordersheet_id AS rack_order, pn.packing_quantity AS capacity, (SELECT COUNT(*) FROM t_packing_worker WHERE t_packing_id=k.id) AS workers, (SELECT COALESCE(SUM(work_quantity),0) FROM t_packing_box WHERE box_number_id=bn.id) AS used_qty FROM t_packing k JOIN m_ordersheet ko ON ko.id=k.m_ordersheet_id JOIN t_using_aging_rack ar ON ar.id=:r JOIN t_press p ON p.id=ar.t_press_id JOIN m_ordersheet ro ON ro.id=p.ordersheet_id JOIN t_packing_box_number bn ON bn.id=:b JOIN m_ordersheet bo ON bo.id=bn.m_ordersheet_id LEFT JOIN m_production_numbers pn ON pn.id=bo.production_numbers_id WHERE k.id=:k");
+        $check->execute([":r"=>$rack["id"],":b"=>$boxId,":k"=>$packingId]);$c=$check->fetch(PDO::FETCH_ASSOC);
+        if(!$c || !$c['job_pn'] || $c['job_order']!=$c['rack_order'] || $c['job_pn']!=$c['rack_pn'] || $c['job_pn']!=$c['box_pn']) pkFail(400,"Rack/order/product mismatch / Sai CTSX hoặc mã SP");
+        if(!(int)$c['workers']) pkFail(400,"Register workers first / Chưa đăng ký nhân viên");
+        if((int)$c['capacity']<=0) pkFail(400,"Missing box capacity / Thiếu quy cách thùng");
+        if((int)$qty+(int)$c['used_qty']>(int)$c['capacity']) pkFail(400,"Box capacity exceeded / Vượt quy cách thùng");
         $room = $rack["ok_qty"] - $rack["packed_qty"];
         if (!preg_match('/^\d+$/', (string)$qty) || (int)$qty < 1) pkFail(400, "本数は 1 以上の数字で入れてください");
         if ((int)$qty > $room) pkFail(400, "本数が、このラックのまだ梱包していない本数（{$room}本）を超えます");
         $stmt = $pdo->prepare("INSERT INTO t_packing_box (packing_id, box_number_id, using_aging_rack_id, work_quantity, created_at) VALUES (:p, :b, :r, :q, CURDATE())");
         $stmt->execute([":p" => $packingId, ":b" => $boxId, ":r" => $rack["id"], ":q" => (int)$qty]);
+        $pdo->commit();
         echo json_encode(["success" => true]);
 
     } elseif ($action === "box_delete") {
@@ -84,5 +96,6 @@ try {
         pkFail(400, "action が不正です");
     }
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     pkFail(500, $e->getMessage());
 }

@@ -111,7 +111,7 @@ try {
 
     // 作業者の候補：在籍中の全員（ex0.11 と同じ並び）
     $staff = array_map(fn($s) => ["id" => (int)$s["id"], "name" => $s["staff_name"]], $pdo->query("
-        SELECT id, staff_name FROM m_staff
+        SELECT id, CONCAT(COALESCE(emploee_number,''), ' - ', staff_name) AS staff_name FROM m_staff
         WHERE leave_at IS NULL OR leave_at > CURDATE()
         ORDER BY position_id DESC, emploee_number
     ")->fetchAll());
