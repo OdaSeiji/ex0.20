@@ -379,7 +379,9 @@
 			}
 		</style>
 	  <link rel="stylesheet" href="./css/lang_buttons.css" />
-	</head>
+	<style>
+body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26364a}h1{font-size:19px;margin-bottom:10px;border-color:#294b70}.toolbar,.filter-bar{gap:6px;margin-bottom:8px}.btn,.filter-btn{border-radius:4px;font-size:12px}.btn-edit,.filter-btn.active{background:#294b70;border-color:#294b70}.table-wrap{max-height:calc(100vh - 255px);box-shadow:none;border:1px solid #dce2e9;border-radius:5px}#mainTable th,#mainTable td{border:0;border-bottom:1px solid #e2e7ed;padding:6px;font-size:12px}#mainTable th{background:#e5edf5}#mainTable td.date-cell[data-value=""]{background:#fff9e8}#mainTable td.date-cell:not([data-value=""]){color:#236846}#mainTable td:nth-child(3),#mainTable th:nth-child(3){position:sticky;left:176px;background:#f4f7fa;z-index:3;min-width:110px}#mainTable th:nth-child(3){z-index:6}#mainTable td:nth-child(2),#mainTable th:nth-child(2){width:144px;min-width:144px;max-width:144px;overflow:hidden;text-overflow:ellipsis}#mainTable td:first-child,#mainTable th:first-child{width:32px;min-width:32px;max-width:32px}#searchDie{width:240px}.monthly{background:white;border:1px solid #dce2e9;padding:8px 12px;margin:0 0 8px;border-radius:5px}.monthly-head,.monthly-metrics{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.monthly-metrics{margin-top:6px}.metric{flex:1;min-width:130px;background:#f3f6fa;border:1px solid #dce2e9;padding:6px;text-align:left;cursor:pointer;color:#294b70}.metric strong{font-size:20px;margin-left:8px}.metric small{display:block}.modal-overlay{align-items:center}.modal-box{padding:16px}.modal-footer{position:sticky;bottom:0;background:white;padding:8px}.compare-table input,.compare-table textarea{background:white!important}.quick-person{display:flex;flex-wrap:wrap;gap:3px;max-width:220px}.quick-person button{font-size:11px;padding:3px;cursor:pointer}
+</style></head>
 	<body>
 		<div class="lang-buttons">
 			<button id="btnJa" onclick="setLang('ja')">日本語</button>
@@ -457,7 +459,7 @@
 			</button>
 		</div>
 
-		<div class="table-wrap">
+		<section class="monthly"><div class="monthly-head"><strong id="monthTitle"></strong><button type="button" onclick="moveMonth(-1)">‹</button><input type="month" id="monthPick" onchange="monthChanged()"><button type="button" onclick="moveMonth(1)">›</button><button type="button" onclick="clearMonthFilter()" id="monthReset"></button><button type="button" onclick="exportMonthly()" id="monthCSV">CSV</button><span id="saveStatus" role="status"></span></div><div class="monthly-metrics" id="monthMetrics"></div><details><summary id="yearTitle"></summary><div id="yearStats"></div></details></section><div class="table-wrap">
 			<table id="mainTable">
 				<thead>
 					<tr>
@@ -525,15 +527,11 @@
 						<th data-col="anodizing_quality_check_at" data-key="col_anodize_at">
 							アルマイト確認日 <span class="sort-icon"></span>
 						</th>
-						<th data-col="mass_production_trial_at" data-key="col_trial">
-							量産トライ日 <span class="sort-icon"></span>
-						</th>
+						
 						<th data-col="die_handover_at" data-key="col_handover">
 							金型移管日 <span class="sort-icon"></span>
 						</th>
-						<th data-col="mass_production_start_at" data-key="col_prod_start">
-							量産開始日 <span class="sort-icon"></span>
-						</th>
+						
 						<th data-col="production_site_change_notice" data-key="col_notice">
 							切替業連 No. <span class="sort-icon"></span>
 						</th>
@@ -541,7 +539,7 @@
 							寸法検査担当者 <span class="sort-icon"></span>
 						</th>
 						<th class="no-sort" data-key="col_bcp">BCP</th>
-						<th class="no-sort" data-key="col_ready">移管準備完了</th>
+						
 						<th data-col="memo" data-key="col_memo">
 							メモ <span class="sort-icon"></span>
 						</th>
@@ -589,7 +587,7 @@
 				ja: {
 					title: '🔄 型検進捗管理',
 					btn_back: '← 戻る',
-					search_ph: '型番で絞り込み…',
+					search_ph: '型番・品番で検索…',
 					btn_edit: '✏️ 選択を編集',
 					btn_csv: '📥 CSV出力',
 					zzz_hide: '-ZZZ 非表示',
@@ -648,7 +646,7 @@
 				vi: {
 					title: '🔄 QUẢN LÝ TIẾN ĐỘ SET UP KHUÔN',
 					btn_back: '← Quay lại',
-					search_ph: 'Lọc theo số khuôn…',
+					search_ph: 'Tìm mã khuôn / mã SP…',
 					btn_edit: '✏️ Chỉnh sửa đã chọn',
 					btn_csv: '📥 Xuất CSV',
 					zzz_hide: '-ZZZ Ẩn',
@@ -745,6 +743,7 @@
 
 				// 再描画（バッジ・件数テキスト更新）
 				if (filteredData.length) renderTable(filteredData);
+ renderMonthly();
 				updateCheckedCount();
 			}
 
@@ -807,13 +806,7 @@
 					labelKey: 'f_anodize_at',
 					type: 'date',
 				},
-				{ key: 'mass_production_trial_at', labelKey: 'f_trial', type: 'date' },
 				{ key: 'die_handover_at', labelKey: 'f_handover', type: 'date' },
-				{
-					key: 'mass_production_start_at',
-					labelKey: 'f_prod_start',
-					type: 'date',
-				},
 				{
 					key: 'production_site_change_notice',
 					labelKey: 'f_notice',
@@ -825,7 +818,6 @@
 					type: 'text',
 				},
 				{ key: 'bcp_flag', labelKey: 'f_bcp', type: 'check' },
-				{ key: 'die_transfer_ready_flag', labelKey: 'f_ready', type: 'check' },
 				{ key: 'memo', labelKey: 'f_memo', type: 'textarea' },
 			];
 
@@ -849,6 +841,7 @@
 			async function loadData() {
 				const res = await fetch('./php/die_handover_progress_php/get_list.php');
 				allData = await res.json();
+ renderMonthly();
 				updateFilterCounts();
 				applyFilters();
 			}
@@ -883,7 +876,7 @@
 					const tr = document.createElement('tr');
 					const dieId = String(row.die_id);
 					tr.dataset.dieId = dieId;
-					const noticeSet = !!row.production_site_change_notice;
+					const noticeSet = false;
 					if (noticeSet) checkedIds.delete(dieId);
 					const checked = checkedIds.has(dieId);
 					if (checked) tr.classList.add('checked-row');
@@ -891,8 +884,8 @@
 					const flag = (v) => (v ? `<span class="flag-on">●</span>` : '');
 
 					tr.innerHTML = `
-          <td class="sticky-check"${noticeSet ? ` onclick="unlockCheckbox(event,'${dieId}')" style="cursor:pointer"` : ''}>
-            <input type="checkbox" ${checked ? 'checked' : ''} ${noticeSet ? 'disabled' : ''}
+          <td class="sticky-check">
+            <input type="checkbox" ${checked ? 'checked' : ''} 
               onchange="toggleCheck('${dieId}', this.checked)" />
           </td>
           <td class="die-num sticky-die">${row.die_number ?? ''}</td>
@@ -903,13 +896,10 @@
           ${makeDateCell('jp_dimensional_inspection_at', dieId, row.id, row.jp_dimensional_inspection_at)}
           <td>${flag(row.anodizing_quality_check_required_flag)}</td>
           ${makeDateCell('anodizing_quality_check_at', dieId, row.id, row.anodizing_quality_check_at)}
-          ${makeDateCell('mass_production_trial_at', dieId, row.id, row.mass_production_trial_at)}
           ${makeDateCell('die_handover_at', dieId, row.id, row.die_handover_at)}
-          ${makeDateCell('mass_production_start_at', dieId, row.id, row.mass_production_start_at)}
           <td class="mono">${row.production_site_change_notice ?? ''}</td>
           <td class="mono">${row.dimensional_inspection_by ?? ''}</td>
           <td>${flag(row.bcp_flag)}</td>
-          <td>${flag(row.die_transfer_ready_flag)}</td>
           <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;">${row.memo ?? ''}</td>
         `;
 					tbody.appendChild(tr);
@@ -992,8 +982,9 @@
 				filteredData = allData.filter((r) => {
 					const dn = (r.die_number ?? '').toUpperCase();
 					if (!showZZZ && dn.endsWith('-ZZZ')) return false;
-					if (!matchDie(dn)) return false;
+					if (!matchDie(dn) && !matchDie(String(r.production_number ?? '').toUpperCase())) return false;
 					if (statusFn && !statusFn(r)) return false;
+ if(monthFilter && rawDate(r[monthFilter]).slice(0,7)!==monthInput.value) return false;
 					return true;
 				});
 				renderTable(filteredData);
@@ -1005,6 +996,7 @@
 
 			function toggleZZZ() {
 				showZZZ = !showZZZ;
+ renderMonthly();
 				const btn = document.getElementById('zzzBtn');
 				const t = dict[currentLang];
 				btn.textContent = showZZZ ? t.zzz_show : t.zzz_hide;
@@ -1044,6 +1036,7 @@
 					checkedIds.has(String(r.die_id)),
 				);
 				buildCompareTable(selected);
+ addQuickInspectors();
 				document.getElementById('editModal').style.display = 'flex';
 			}
 
@@ -1051,22 +1044,7 @@
 				document.getElementById('editModal').style.display = 'none';
 			}
 
-			function handleNoticeFocus(input) {
-				if (noticeUnlocked) return;
-				input.blur();
-				const pw = prompt(
-					'切替業連 No. を編集するにはパスワードを入力してください',
-				);
-				if (pw === '1031') {
-					noticeUnlocked = true;
-					document
-						.querySelectorAll('.notice-field')
-						.forEach((el) => el.removeAttribute('readonly'));
-					input.focus();
-				} else if (pw !== null) {
-					alert('パスワードが違います');
-				}
-			}
+			
 
 			// 切替業連 No. は品番ごと（m_production_numbers）：同じ品番の金型の欄も同じ値にする
 			function syncNotice(input) {
@@ -1077,24 +1055,7 @@
 				});
 			}
 
-			function unlockCheckbox(event, dieId) {
-				const inp = event.currentTarget.querySelector('input[type=checkbox]');
-				if (!inp || !inp.disabled) return;
-				const pw = prompt(
-					'チェックボックスを有効にするにはパスワードを入力してください',
-				);
-				if (pw === '1031') {
-					inp.disabled = false;
-					inp.checked = true;
-					event.currentTarget.removeAttribute('onclick');
-					event.currentTarget.style.cursor = '';
-					toggleCheck(dieId, true);
-					const tr = event.currentTarget.closest('tr');
-					if (tr) tr.classList.add('checked-row');
-				} else if (pw !== null) {
-					alert('パスワードが違います');
-				}
-			}
+			
 
 			function onOverlayClick(e) {
 				if (e.target === document.getElementById('editModal')) closeEditModal();
@@ -1133,7 +1094,7 @@
 							const isNotice = f.key === 'production_site_change_notice';
 							html += `<td><input type="${f.type}" name="${f.key}"
                        data-die-id="${dieId}" data-hp-id="${hpId}" value="${v}"
-                       ${isNotice ? `class="notice-field" readonly onfocus="handleNoticeFocus(this)" data-pn="${r.production_number ?? ''}" oninput="syncNotice(this)" title="${t.notice_per_pn}"` : ''} /></td>`;
+                       ${isNotice ? `class="notice-field" data-pn="${r.production_number ?? ''}" oninput="syncNotice(this)" title="${t.notice_per_pn}"` : ''} /></td>`;
 						}
 					});
 
@@ -1146,6 +1107,7 @@
        一括保存
     ===================================================== */
 			async function saveAll() {
+ const btn=document.querySelector('.modal-footer .btn-save');if(btn.disabled)return;btn.disabled=true;try{
 				const payloadMap = {};
 				document
 					.querySelectorAll('#compareTable [data-die-id]')
@@ -1171,13 +1133,15 @@
 				const result = await res.json();
 
 				if (result.status === 'ok') {
-					closeEditModal();
+					rememberInspectors();
+ closeEditModal();
 					checkedIds.clear();
 					await loadData();
 					updateCheckedCount();
 				} else {
 					alert(dict[currentLang].save_err + ': ' + (result.message ?? ''));
 				}
+ }catch(e){alert(dict[currentLang].save_err);}finally{btn.disabled=false;}
 			}
 
 			/* =====================================================
@@ -1215,13 +1179,13 @@
 					'日本型検送付',
 					'アルマイト確認要否',
 					'アルマイト確認日',
-					'量産トライ日',
+
 					'金型移管日',
-					'量産開始日',
+
 					'切替業連 No.',
 					'寸法検査担当者',
 					'BCP',
-					'移管準備完了',
+
 					'メモ',
 				];
 				const headersVi = [
@@ -1233,13 +1197,13 @@
 					'Ngày KT JP',
 					'Cần XN anodize',
 					'Ngày XN anodize',
-					'Ngày thử SX',
+
 					'Ngày bàn giao',
-					'Ngày bắt đầu SX',
+
 					'Số VOL',
 					'Người KT KT',
 					'BCP',
-					'Hoàn tất CB BG',
+
 					'Ghi chú',
 				];
 				const rows = filteredData.map((r) => [
@@ -1251,13 +1215,10 @@
 					fmtDateCSV(r.jp_dimensional_inspection_at),
 					r.anodizing_quality_check_required_flag ? '●' : '',
 					fmtDateCSV(r.anodizing_quality_check_at),
-					fmtDateCSV(r.mass_production_trial_at),
 					fmtDateCSV(r.die_handover_at),
-					fmtDateCSV(r.mass_production_start_at),
 					r.production_site_change_notice ?? '',
 					r.dimensional_inspection_by ?? '',
 					r.bcp_flag ? '●' : '',
-					r.die_transfer_ready_flag ? '●' : '',
 					r.memo ?? '',
 				]);
 
@@ -1280,7 +1241,26 @@
 			/* =====================================================
        初期化
     ===================================================== */
-			window.onload = async () => {
+			
+let monthFilter = '';
+const monthFields = [['vn_production_dimensional_inspection_at','col_vn_prod'],['vn_qa_dimensional_inspection_at','col_vn_qa'],['jp_dimensional_inspection_at','col_jp_insp'],['die_handover_at','col_handover']];
+const monthInput = document.getElementById('monthPick');
+const now = new Date();
+monthInput.value = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+function shiftMonth(v,n){const [y,m]=v.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function moveMonth(n){monthInput.value=shiftMonth(monthInput.value,n);monthChanged();}
+function monthChanged(){if(!monthInput.value)return;renderMonthly();applyFilters();}
+function clearMonthFilter(){monthFilter='';document.getElementById('searchDie').value='';setStatusFilter('');renderMonthly();}
+function monthlyRows(field,m){return allData.filter(r=>(showZZZ||!String(r.die_number??'').toUpperCase().endsWith('-ZZZ'))&&rawDate(r[field]).slice(0,7)===m);}
+function monthCount(f,m){return new Set(monthlyRows(f,m).map(r=>r.die_id)).size;}
+function renderMonthly(){const vi=currentLang==='vi',m=monthInput.value;document.getElementById('monthTitle').textContent=vi?'Thực tích tháng':'月間実績';document.getElementById('monthReset').textContent=vi?'Tất cả / bỏ lọc':'絞り込み解除';document.getElementById('yearTitle').textContent=vi?'Thực tích 12 tháng':'年間実績';const root=document.getElementById('monthMetrics');root.replaceChildren();for(const [f,k] of monthFields){const b=document.createElement('button');b.className='metric';b.type='button';const n=monthCount(f,m),p=monthCount(f,shiftMonth(m,-1));b.textContent=dict[currentLang][k];const st=document.createElement('strong');st.textContent=n;b.append(st);const sm=document.createElement('small');sm.textContent=(vi?'Tháng trước: ':'前月: ')+p+' ('+(n-p>=0?'+':'')+(n-p)+')';b.append(sm);b.onclick=()=>{monthFilter=f;document.getElementById('searchDie').value='';setStatusFilter('');};root.append(b);}
+const year=document.getElementById('yearStats');year.innerHTML='<table><thead><tr><th></th>'+Array.from({length:12},(_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+monthFields.map(([f,k])=>'<tr><td>'+dict[currentLang][k]+'</td>'+Array.from({length:12},(_,i)=>{const n=monthCount(f,m.slice(0,4)+'-'+String(i+1).padStart(2,'0'));return '<td><div style="background:#dce9f4;width:'+Math.min(100,n*3)+'%;height:4px"></div>'+n+'</td>';}).join('')+'</tr>').join('')+'</tbody></table>';}
+function exportMonthly(){const m=monthInput.value;const lines=[['Month','Stage','Die','Product','Date'],...monthFields.flatMap(([f,k])=>monthlyRows(f,m).map(r=>[m,dict[currentLang][k],r.die_number,r.production_number,rawDate(r[f])]))];const csv=lines.map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='kataken-'+m+'.csv';a.click();URL.revokeObjectURL(url);}
+function recentInspectors(){try{return JSON.parse(localStorage.getItem('katakenInspectors')||'[]');}catch(e){return [];}}
+function rememberInspectors(){const vals=Array.from(document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]')).map(e=>e.value.trim()).filter(Boolean);localStorage.setItem('katakenInspectors',JSON.stringify([...new Set([...vals,...recentInspectors()])].slice(0,5)));}
+function addQuickInspectors(){const names=[...new Set([...recentInspectors(),...allData.map(r=>String(r.dimensional_inspection_by??'').trim()).filter(Boolean)])];const list=document.createElement('datalist');list.id='katakenPeople';document.getElementById(list.id)?.remove();for(const n of names){const o=document.createElement('option');o.value=n;list.append(o);}document.body.append(list);document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]').forEach(inp=>{inp.setAttribute('list',list.id);const wrap=document.createElement('div');wrap.className='quick-person';for(const n of names.slice(0,5)){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{inp.value=n;};wrap.append(b);}const b=document.createElement('button');b.type='button';b.textContent=currentLang==='vi'?'Gán tất cả':'全件適用';b.onclick=()=>{if(inp.value.trim())document.querySelectorAll('#compareTable input[name="dimensional_inspection_by"]').forEach(e=>e.value=inp.value);};wrap.append(b);inp.after(wrap);});}
+
+window.onload = async () => {
 				setLang(currentLang);
 				await loadData();
 
@@ -1296,7 +1276,7 @@
 						return;
 					}
 					if (cell.querySelector('.date-input')) return; // 編集中
-					if (cell.classList.contains('cell-selected')) {
+					if (true) {
 						// 2回目クリック：編集モード（入力欄をここで作る）
 						document
 							.querySelectorAll('td.date-cell.cell-selected')
@@ -1374,7 +1354,7 @@
 							(r) => String(r.die_id) === String(dieId),
 						);
 						if (frow) frow[field] = newVal;
-						if (needsInsert) await loadData();
+						await loadData();
 					} else {
 						alert(dict[currentLang].save_err + ': ' + (result.message ?? ''));
 						const row = allData.find((r) => String(r.die_id) === String(dieId));
