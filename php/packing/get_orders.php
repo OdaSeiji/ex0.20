@@ -2,12 +2,12 @@
 require_once __DIR__ . "/common.php";
 
 // 梱包入力：発注書の一覧（exd11 DailiReport_OrderSheet の SelSummarySub.php の移植。数え方は order_sheet/list.php と同じ）
-//   GET q = 発注番号・品番（部分一致, 省略可）, status = open | all（open = 押出があり、梱包の残りがある）
+//   GET q = 発注番号・品番・型番（部分一致, 省略可）, status = open | all（open = 押出があり、梱包の残りがある）
 
 $q      = trim($_GET["q"] ?? "");
 $status = ($_GET["status"] ?? "") === "all" ? "all" : "open";
 
-$where = ["(o.ordersheet_number LIKE :q1 OR pn.production_number LIKE :q2)"];
+$where = ["(o.ordersheet_number LIKE :q1 OR pn.production_number LIKE :q2 OR EXISTS (SELECT 1 FROM t_press ps JOIN m_dies md ON md.id = ps.dies_id WHERE ps.ordersheet_id = o.id AND md.die_number LIKE :q3))"];
 if ($status === "open") $where[] = "IFNULL(t10.press_count, 0) > 0 AND o.production_quantity - IFNULL(t20.packed_quantity, 0) > 0";
 $whereSql = implode(" AND ", $where);
 
@@ -49,7 +49,7 @@ try {
         ORDER BY o.issue_date_at DESC, o.delivery_date_at DESC, o.ordersheet_number DESC
         LIMIT 400
     ");
-    $stmt->execute([":q1" => "%{$q}%", ":q2" => "%{$q}%"]);
+    $stmt->execute([":q1" => "%{$q}%", ":q2" => "%{$q}%", ":q3" => "%{$q}%"]);
     $rows = array_map(function ($r) {
         foreach (["id", "order_qty", "ok_qty", "packed_qty", "press_count"] as $k) $r[$k] = (int)$r[$k];
         return $r;
