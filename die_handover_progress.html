@@ -387,7 +387,7 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
 #mainTable th,#mainTable td{border:1px solid #d0d9e3}
 #mainTable th{border-bottom:1px solid #aebdcd}
 #mainTable td.sticky-die,#mainTable th:nth-child(2),#mainTable td:nth-child(3),#mainTable th:nth-child(3){box-shadow:1px 0 0 #b8c6d4}
-</style></head>
+</style><style>.inline-anod,.inline-vol{font:inherit;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#294b70;padding:4px 8px;cursor:pointer}.inline-anod{min-width:34px}.inline-anod[aria-pressed="true"]{background:#e4f3e9;color:#23764b;border-color:#91c6a5;font-weight:bold}.inline-vol:hover,.inline-anod:hover{border-color:#557b9f;background:#eaf1f8}.inline-vol-input{width:100px;padding:4px;border:1px solid #557b9f;border-radius:3px;font:inherit}.inline-vol[hidden]{display:none}</style></head>
 	<body>
 		<div class="lang-buttons">
 			<button id="btnJa" onclick="setLang('ja')">日本語</button>
@@ -900,15 +900,19 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
           ${makeDateCell('vn_production_dimensional_inspection_at', dieId, row.id, row.vn_production_dimensional_inspection_at)}
           ${makeDateCell('vn_qa_dimensional_inspection_at', dieId, row.id, row.vn_qa_dimensional_inspection_at)}
           ${makeDateCell('jp_dimensional_inspection_at', dieId, row.id, row.jp_dimensional_inspection_at)}
-          <td>${flag(row.anodizing_quality_check_required_flag)}</td>
+          <td><button type="button" class="inline-anod"></button></td>
           ${makeDateCell('anodizing_quality_check_at', dieId, row.id, row.anodizing_quality_check_at)}
           ${makeDateCell('die_handover_at', dieId, row.id, row.die_handover_at)}
-          <td class="mono">${row.production_site_change_notice ?? ''}</td>
+          <td><button type="button" class="inline-vol"></button></td>
           <td class="inspector-cell"><button type="button" class="inspector-trigger" data-inspector-die="${dieId}"></button></td>
           <td>${flag(row.bcp_flag)}</td>
           <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;">${row.memo ?? ''}</td>
         `;
-					const inspectorButton=tr.querySelector('.inspector-trigger');if(inspectorButton){inspectorButton.textContent=(row.dimensional_inspection_by|| (currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';inspectorButton.addEventListener('click',()=>openInspectorPicker(inspectorButton,row));}tbody.appendChild(tr);
+					const anod=tr.querySelector('.inline-anod'),vol=tr.querySelector('.inline-vol');
+ const required=Number(row.anodizing_quality_check_required_flag)===1;
+ anod.textContent=required?'✓':'—';anod.setAttribute('aria-pressed',String(required));anod.title=currentLang==='vi'?'Bấm để đổi yêu cầu Anodizing':'アルマイト確認要否を変更';anod.onclick=()=>saveInlineField(anod,row,'anodizing_quality_check_required_flag',required?0:1);
+ vol.textContent=row.production_site_change_notice|| (currentLang==='vi'?'Nhập VOL':'入力');vol.onclick=()=>editInlineVol(vol,row);
+ const inspectorButton=tr.querySelector('.inspector-trigger');if(inspectorButton){inspectorButton.textContent=(row.dimensional_inspection_by|| (currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';inspectorButton.addEventListener('click',()=>openInspectorPicker(inspectorButton,row));}tbody.appendChild(tr);
 				});
 			}
 
@@ -1265,6 +1269,24 @@ function renderMonthly(){const vi=currentLang==='vi',m=monthInput.value;document
 }
 function exportMonthly(){const m=monthInput.value;const lines=[['Month','Stage','Die','Product','Date'],...monthFields.flatMap(([f,k])=>monthlyRows(f,m).map(r=>[m,dict[currentLang][k],r.die_number,r.production_number,rawDate(r[f])]))];const csv=lines.map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='kataken-'+m+'.csv';a.click();URL.revokeObjectURL(url);}
 
+let inlineFieldBusy=false;
+async function saveInlineField(button,row,field,value){
+ if(inlineFieldBusy)return false;inlineFieldBusy=true;button.disabled=true;try{
+ const res=await fetch('./php/die_handover_progress_php/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([{die_id:Number(row.die_id),id:row.id?Number(row.id):null,[field]:value}])});
+ const result=await res.json();if(!res.ok||result.status!=='ok')throw new Error('Save failed');
+ await loadData();return true;
+ }catch(e){alert(dict[currentLang].save_err);return false;}finally{inlineFieldBusy=false;button.disabled=false;}
+}
+function editInlineVol(button,row){
+ const cell=button.parentElement;if(cell.querySelector('input'))return;
+ const input=document.createElement('input');input.className='inline-vol-input';input.value=row.production_site_change_notice??'';input.type='text';
+ const ok=document.createElement('button');ok.type='button';ok.className='inline-vol';ok.textContent='✓';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='inline-vol';cancel.textContent='×';
+ button.hidden=true;cell.append(input,ok,cancel);input.focus();input.select();
+ const close=()=>{input.remove();ok.remove();cancel.remove();button.hidden=false;};
+ let busy=false;const save=async()=>{if(busy)return;const v=input.value.trim();if(v===String(row.production_site_change_notice??'')){close();return;}if(!row.production_number){alert(currentLang==='vi'?'Khuôn chưa có mã SP':'品番がありません');return;}busy=true;input.disabled=ok.disabled=cancel.disabled=true;const success=await saveInlineField(ok,row,'production_site_change_notice',v||null);if(!success){busy=false;input.disabled=ok.disabled=cancel.disabled=false;}};
+ ok.onclick=save;cancel.onclick=()=>{if(!busy)close();};input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}if(e.key==='Escape'&&!busy)close();};
+}
 let staffMaster=[];
 async function loadInspectorStaff(){const res=await fetch('./php/press_daily_report/get_staff.php');if(!res.ok)throw new Error('Staff HTTP '+res.status);const data=await res.json();if(!Array.isArray(data))throw new Error('Invalid staff list');staffMaster=data;}
 function staffNames(){const names=[...new Set(staffMaster.map(r=>String(r.staff_name??'').trim()).filter(Boolean))];return [...new Set([...recentInspectors().filter(n=>names.includes(n)),...names])];}
