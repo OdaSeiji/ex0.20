@@ -875,7 +875,7 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
 				}
 
 				const tbody = document.querySelector('#mainTable tbody');
-				tbody.innerHTML = '';
+				const fragment=document.createDocumentFragment();
 				const t = dict[currentLang];
 
 				sorted.forEach((row) => {
@@ -910,10 +910,11 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
         `;
 					const anod=tr.querySelector('.inline-anod'),vol=tr.querySelector('.inline-vol');
  const required=Number(row.anodizing_quality_check_required_flag)===1;
- anod.textContent=required?'✓':'—';anod.setAttribute('aria-pressed',String(required));anod.title=currentLang==='vi'?'Bấm để đổi yêu cầu Anodizing':'アルマイト確認要否を変更';anod.onclick=()=>saveInlineField(anod,row,'anodizing_quality_check_required_flag',required?0:1);
+ anod.textContent=required?'✓':'—';anod.setAttribute('aria-pressed',String(required));anod.title=currentLang==='vi'?'Bấm để đổi yêu cầu Anodizing':'アルマイト確認要否を変更';anod.onclick=()=>saveInlineField(anod,row,'anodizing_quality_check_required_flag',Number(row.anodizing_quality_check_required_flag)===1?0:1);
  vol.textContent=row.production_site_change_notice|| (currentLang==='vi'?'Nhập VOL':'入力');vol.onclick=()=>editInlineVol(vol,row);
- const inspectorButton=tr.querySelector('.inspector-trigger');if(inspectorButton){inspectorButton.textContent=(row.dimensional_inspection_by|| (currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';inspectorButton.addEventListener('click',()=>openInspectorPicker(inspectorButton,row));}tbody.appendChild(tr);
+ const inspectorButton=tr.querySelector('.inspector-trigger');if(inspectorButton){inspectorButton.textContent=(row.dimensional_inspection_by|| (currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';inspectorButton.addEventListener('click',()=>openInspectorPicker(inspectorButton,row));}fragment.appendChild(tr);
 				});
+ tbody.replaceChildren(fragment);
 			}
 
 			/* =====================================================
@@ -1000,9 +1001,7 @@ body{font:13px Arial,Meiryo,sans-serif;padding:12px;background:#f5f6f8;color:#26
 				renderTable(filteredData);
 			}
 
-			function filterTable() {
-				applyFilters();
-			}
+			let searchTimer;function filterTable(){clearTimeout(searchTimer);searchTimer=setTimeout(applyFilters,160);}
 
 			function toggleZZZ() {
 				showZZZ = !showZZZ;
@@ -1269,12 +1268,28 @@ function renderMonthly(){const vi=currentLang==='vi',m=monthInput.value;document
 }
 function exportMonthly(){const m=monthInput.value;const lines=[['Month','Stage','Die','Product','Date'],...monthFields.flatMap(([f,k])=>monthlyRows(f,m).map(r=>[m,dict[currentLang][k],r.die_number,r.production_number,rawDate(r[f])]))];const csv=lines.map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='kataken-'+m+'.csv';a.click();URL.revokeObjectURL(url);}
 
+async function refreshSavedField(row,field,value){
+ if(!row.id){await loadData();return;}
+ const affected=field==='production_site_change_notice'?allData.filter(r=>r.production_number===row.production_number):[row];
+ const ids=new Set(affected.map(r=>String(r.die_id)));
+ affected.forEach(r=>r[field]=value);
+ if(sortCol===field||activeFilter||monthFilter){applyFilters();}
+ else{
+ for(const tr of document.querySelectorAll('#mainTable tbody tr')){
+ if(!ids.has(tr.dataset.dieId))continue;
+ const a=field==='anodizing_quality_check_required_flag'?tr.querySelector('.inline-anod'):field==='production_site_change_notice'?tr.querySelector('.inline-vol'):field==='dimensional_inspection_by'?tr.querySelector('.inspector-trigger'):null;
+ if(a){if(field==='anodizing_quality_check_required_flag'){a.textContent=Number(value)===1?'✓':'—';a.setAttribute('aria-pressed',String(Number(value)===1));}else if(field==='production_site_change_notice'){a.textContent=value||(currentLang==='vi'?'Nhập VOL':'入力');a.hidden=false;tr.querySelector('.inline-vol-input')?.remove();a.parentElement.querySelectorAll('button').forEach(b=>{if(b!==a)b.remove();});}else a.textContent=(value||(currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';}
+ else{const cell=tr.querySelector('td.date-cell[data-field="'+field+'"]');if(cell){cell.dataset.value=rawDate(value);cell.querySelector('.date-text').textContent=fmtDate(value);}}
+ }
+ }
+ if(field.endsWith('_at')||field==='anodizing_quality_check_required_flag'){renderMonthly();updateFilterCounts();}
+}
 let inlineFieldBusy=false;
 async function saveInlineField(button,row,field,value){
  if(inlineFieldBusy)return false;inlineFieldBusy=true;button.disabled=true;try{
  const res=await fetch('./php/die_handover_progress_php/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([{die_id:Number(row.die_id),id:row.id?Number(row.id):null,[field]:value}])});
  const result=await res.json();if(!res.ok||result.status!=='ok')throw new Error('Save failed');
- await loadData();return true;
+ await refreshSavedField(row,field,value);return true;
  }catch(e){alert(dict[currentLang].save_err);return false;}finally{inlineFieldBusy=false;button.disabled=false;}
 }
 function editInlineVol(button,row){
@@ -1299,10 +1314,10 @@ async function openInspectorPicker(button,row){
  const names=staffNames();
  const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
  let busy=false;
- async function save(name){if(busy)return;if(name.trim()&&!names.includes(name.trim())){alert(currentLang==='vi'?'Vui lòng chọn nhân viên trong danh sách':'一覧から担当者を選択してください');return;}busy=true;panel.querySelectorAll('button,input').forEach(e=>e.disabled=true);button.textContent=currentLang==='vi'?'Đang lưu…':'保存中…';try{const res=await fetch('./php/die_handover_progress_php/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([{die_id:Number(row.die_id),id:row.id?Number(row.id):null,dimensional_inspection_by:name.trim()||null}])});const result=await res.json();if(!res.ok||result.status!=='ok')throw new Error(result.message||'Save failed');row.dimensional_inspection_by=name.trim();try{if(name.trim())localStorage.setItem('katakenInspectors',JSON.stringify([...new Set([name.trim(),...recentInspectors()])].slice(0,5)));}catch(e){}panel.remove();await loadData();}catch(e){alert(dict[currentLang].save_err);button.textContent=(row.dimensional_inspection_by||(currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';panel.remove();}}
+ async function save(name){if(busy)return;if(name.trim()&&!names.includes(name.trim())){alert(currentLang==='vi'?'Vui lòng chọn nhân viên trong danh sách':'一覧から担当者を選択してください');return;}busy=true;panel.querySelectorAll('button,input').forEach(e=>e.disabled=true);button.textContent=currentLang==='vi'?'Đang lưu…':'保存中…';try{const res=await fetch('./php/die_handover_progress_php/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([{die_id:Number(row.die_id),id:row.id?Number(row.id):null,dimensional_inspection_by:name.trim()||null}])});const result=await res.json();if(!res.ok||result.status!=='ok')throw new Error(result.message||'Save failed');try{if(name.trim())localStorage.setItem('katakenInspectors',JSON.stringify([...new Set([name.trim(),...recentInspectors()])].slice(0,5)));}catch(e){}panel.remove();await refreshSavedField(row,'dimensional_inspection_by',name.trim()||null);}catch(e){alert(dict[currentLang].save_err);button.textContent=(row.dimensional_inspection_by||(currentLang==='vi'?'Chọn người KT':'担当者を選択'))+' ▾';panel.remove();}}
  function draw(){list.replaceChildren();for(const name of names.filter(n=>norm(n).includes(norm(input.value))).slice(0,30)){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>save(name);list.append(b);}}
  const actions=document.createElement('div');actions.className='inspector-actions';for(const [label,fn] of [[currentLang==='vi'?'Lưu':'保存',()=>save(input.value)],[currentLang==='vi'?'Bỏ trống':'クリア',()=>save('')],[currentLang==='vi'?'Đóng':'閉じる',()=>panel.remove()]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);}
- panel.append(input,list,actions);document.body.append(panel);const rect=button.getBoundingClientRect();panel.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-288))+'px';panel.style.top=Math.max(8,Math.min(rect.bottom+4,window.innerHeight-panel.offsetHeight-8))+'px';input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save(input.value);}if(e.key==='Escape'&&!busy)panel.remove();});input.focus();input.select();draw();input.value='';draw();input.value=row.dimensional_inspection_by||'';input.select();
+ panel.append(input,list,actions);document.body.append(panel);const rect=button.getBoundingClientRect();panel.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-288))+'px';panel.style.top=Math.max(8,Math.min(rect.bottom+4,window.innerHeight-panel.offsetHeight-8))+'px';input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save(input.value);}if(e.key==='Escape'&&!busy)panel.remove();});input.value='';draw();input.focus();
 }
 document.addEventListener('pointerdown',e=>{const p=document.getElementById('inlineInspectorPicker');if(p&&!p.contains(e.target)&&!e.target.closest('.inspector-trigger')&&!p.querySelector('input:disabled'))p.remove();});
 
@@ -1384,34 +1399,9 @@ window.onload = async () => {
 					if ((newVal ?? '') === (inp.dataset.original ?? '')) return; // 変わっていなければ保存しない
 					cell.dataset.value = newVal ?? '';
 					span.textContent = fmtDate(newVal);
-					const needsInsert = !hpId;
-					const payload = [
-						{
-							die_id: Number(dieId),
-							id: hpId ? Number(hpId) : null,
-							[field]: newVal,
-						},
-					];
-					const res = await fetch('./php/die_handover_progress_php/save.php', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify(payload),
-					});
-					const result = await res.json();
-					if (result.status === 'ok') {
-						const row = allData.find((r) => String(r.die_id) === String(dieId));
-						if (row) row[field] = newVal;
-						const frow = filteredData.find(
-							(r) => String(r.die_id) === String(dieId),
-						);
-						if (frow) frow[field] = newVal;
-						await loadData();
-					} else {
-						alert(dict[currentLang].save_err + ': ' + (result.message ?? ''));
-						const row = allData.find((r) => String(r.die_id) === String(dieId));
-						span.textContent = fmtDate(row ? row[field] : null);
-						cell.dataset.value = rawDate(row ? row[field] : null);
-					}
+const row=allData.find(r=>String(r.die_id)===String(dieId));
+ if(!row)return;
+ if(!await saveInlineField(cell,row,field,newVal)){span.textContent=fmtDate(row[field]);cell.dataset.value=rawDate(row[field]);}
 				});
 
 				const input = document.getElementById('searchDie');
