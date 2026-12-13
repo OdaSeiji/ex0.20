@@ -484,7 +484,6 @@
 			<span class="status-msg" id="statusMsg"></span>
 		</div>
 
-		<section id="dailyPacking" class="card" style="margin-bottom:12px"></section>
 		<div class="layout" id="layout">
 			<!-- 左：発注書の一覧 -->
 			<div class="left card">
@@ -979,7 +978,9 @@
           <div class="card-body">
             <div class="muted" style="margin-bottom:10px">${t('recent_hint')}</div>
             <div class="form-row" style="margin:0 0 10px">
-              <span>${esc(state.from)}</span>
+              <label>${t('lbl_from')}</label>
+              <input type="date" id="fFrom" value="${esc(state.from)}" /> 〜 <input type="date" id="fTo" value="${esc(state.to)}" />
+              <label>${t('lbl_month')}</label><input type="month" id="fMonth" value="${esc(month)}" />
               <button class="btn btn-csv btn-sm" id="btnCsv">${t('btn_csv')}</button>
             </div>
             <table>
@@ -1044,7 +1045,7 @@
 			async function reloadAll() {
 				await loadOrder();
 				loadList().catch(() => {});
-				document.dispatchEvent(new Event("packing-saved"));
+				loadRecent().catch((err) => showMsg(err.message, true));
 			}
 
 			const allBoxes = () => {
@@ -1626,6 +1627,6 @@
 			loadList().catch((err) => showMsg(err.message, true));
 			loadRecent().catch((err) => showMsg(err.message, true));
 		</script>
-	<script src="./js/packing_daily.js"></script>
+
 </body>
 </html>
