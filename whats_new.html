@@ -86,7 +86,64 @@
         </div>
       </div>
 
-      <!-- 2026-11-26 (最新) -->
+      <!-- 2026-12-10 (最新) -->
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-badge badge-update" data-key="badge_update">改善</span>
+          <span class="entry-date">2026-12-10</span>
+        </div>
+        <div class="entry-title" data-key="im_title">品番別 良品実績：良品長さ（m）の切り替えと「保有型数」の列</div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_purpose">目的:</span><span data-key="im_purpose">品番ごとの長さも見たい。品番ごとに型が何本あるかも一緒に見たい。</span>
+        </div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_content">内容:</span><span data-key="im_content">上のボタンで「良品重量（kg）」と「良品長さ（m）」を切り替えられる（長さはカテゴリ別と同じ計算）。品番の右に「保有型数」（使えない印の付いていない型の数）。CSV は表示中のほうで出る。</span>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-badge badge-update" data-key="badge_update">改善</span>
+          <span class="entry-date">2026-12-10</span>
+        </div>
+        <div class="entry-title" data-key="il_title">カテゴリ別 良品実績：Excel 出力</div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_purpose">目的:</span><span data-key="il_purpose">CSV だと開いたあとに数字の書式を直す手間があった。</span>
+        </div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_content">内容:</span><span data-key="il_content">「📊 Excel出力」ボタンを追加。1 ファイルに「良品重量(t)」「良品長さ(m)」の 2 シート。いま表示している形のまま（カテゴリ1/2、年度平均か月別か）で、数字は数値のセル。</span>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-badge badge-new" data-key="badge_new">新規</span>
+          <span class="entry-date">2026-12-09</span>
+        </div>
+        <div class="entry-title" data-key="ik_title">梱包実績一覧（新規）</div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_purpose">目的:</span><span data-key="ik_purpose">期間を決めて、OS ごとの梱包数や梱包にかかった時間を見たい。</span>
+        </div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_content">内容:</span><span data-key="ik_content">メニューの「📈 実績」→「梱包実績一覧」。期間を選んで OS ごとに梱包数・梱包時間・人・分・本/人・時を集計。今月・先月・今年度のボタン、OS・品番の絞り込み、CSV。時間がおかしい梱包（終了が開始より前、600 分より長い）は時間に入れず、一覧で出す。</span>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-badge badge-new" data-key="badge_new">新規</span>
+          <span class="entry-date">2026-12-05</span>
+        </div>
+        <div class="entry-title" data-key="ij_title">旧 押出日報 V30（ex0.11）を表示だけで使えるように</div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_purpose">目的:</span><span data-key="ij_purpose">ex0.11 が使えなくなり、V30 の画面から vnsystem へ値を写すツールが使えなくなった。</span>
+        </div>
+        <div class="entry-purpose">
+          <span class="label" data-key="lbl_content">内容:</span><span data-key="ij_content">メニューの「（表示だけ）旧 押出日報 V30」。画面・id は ex0.11 と同じで、データは ex0.20 のもの。保存・更新・削除はできない。ダウンロードは CSV。</span>
+        </div>
+      </div>
+
+      <!-- 2026-11-26 -->
       <div class="entry">
         <div class="entry-top">
           <span class="entry-badge badge-update" data-key="badge_update">改善</span>
@@ -2346,6 +2403,18 @@
           hs_title: "全画面：日本語・ベトナム語の切り替えボタンの大きさをそろえた",
           hs_purpose: "「日本語」と「Tiếng Việt」のボタンの高さや幅が違って見えたため。",
           hs_content: "言語の切り替えボタンがある全43画面で、2つのボタンを同じ大きさ（幅 96px・高さ 30px）にした。大きさは共通の css/lang_buttons.css で決めている。在庫不足の抽出では、品番の列を 180px、ほかの列を 90px にそろえ、月の基準を「当月までの納期（過去未納分含む）」と「当月回答納期」の2つにした。",
+          im_title: "品番別 良品実績：良品長さ（m）の切り替えと「保有型数」の列",
+          im_purpose: "品番ごとの長さも見たい。品番ごとに型が何本あるかも一緒に見たい。",
+          im_content: "上のボタンで「良品重量（kg）」と「良品長さ（m）」を切り替えられる（長さはカテゴリ別と同じ計算）。品番の右に「保有型数」（使えない印の付いていない型の数）。CSV は表示中のほうで出る。",
+          il_title: "カテゴリ別 良品実績：Excel 出力",
+          il_purpose: "CSV だと開いたあとに数字の書式を直す手間があった。",
+          il_content: "「📊 Excel出力」ボタンを追加。1 ファイルに「良品重量(t)」「良品長さ(m)」の 2 シート。いま表示している形のまま（カテゴリ1/2、年度平均か月別か）で、数字は数値のセル。",
+          ik_title: "梱包実績一覧（新規）",
+          ik_purpose: "期間を決めて、OS ごとの梱包数や梱包にかかった時間を見たい。",
+          ik_content: "メニューの「📈 実績」→「梱包実績一覧」。期間を選んで OS ごとに梱包数・梱包時間・人・分・本/人・時を集計。今月・先月・今年度のボタン、OS・品番の絞り込み、CSV。時間がおかしい梱包（終了が開始より前、600 分より長い）は時間に入れず、一覧で出す。",
+          ij_title: "旧 押出日報 V30（ex0.11）を表示だけで使えるように",
+          ij_purpose: "ex0.11 が使えなくなり、V30 の画面から vnsystem へ値を写すツールが使えなくなった。",
+          ij_content: "メニューの「（表示だけ）旧 押出日報 V30」。画面・id は ex0.11 と同じで、データは ex0.20 のもの。保存・更新・削除はできない。ダウンロードは CSV。",
           ih_title: "押出指示書の印刷：ビレット温度に「flat」と公差 ±10°C",
           ih_purpose: "テーパー加熱が 0 のとき「0°C/m」と出ていて分かりにくかった。ビレット温度の公差も紙に書いておきたい。",
           ih_content: "テーパー加熱が 0 のときは「flat」と出す（例：501°C-flat）。ビレット温度の最後に、いつも公差 ±10°C を付ける（例：482°C-103°C/m ±10°C）。枠に収まるように、このマスだけ文字を少し小さくした。",
@@ -2704,6 +2773,18 @@
           hs_title: "Tất cả màn hình: thống nhất kích thước nút chuyển tiếng Nhật / tiếng Việt",
           hs_purpose: "Vì nút \"日本語\" và \"Tiếng Việt\" trông khác nhau về chiều cao và chiều rộng.",
           hs_content: "Ở cả 43 màn hình có nút chuyển ngôn ngữ, 2 nút có cùng kích thước (rộng 96px, cao 30px). Kích thước được quy định chung trong css/lang_buttons.css. Ở màn hình trích xuất thiếu tồn kho, cột mã SP rộng 180px, các cột khác 90px, và điều kiện tháng còn 2 loại: 「Hạn xuất đến hết tháng (gồm cả đơn quá hạn chưa xuất)」 và 「Ngày giao đã trả lời trong tháng」.",
+          im_title: "Thực tế hàng tốt theo mã SP: chuyển sang chiều dài tốt (m) và cột 「Số khuôn」",
+          im_purpose: "Muốn xem cả chiều dài theo mã SP, và số khuôn của từng mã SP.",
+          im_content: "Nút phía trên để chuyển giữa 「Trọng lượng tốt (kg)」 và 「Chiều dài tốt (m)」 (chiều dài tính giống trang theo danh mục). Bên phải mã SP có cột 「Số khuôn」 (số khuôn không bị đánh dấu không dùng được). CSV xuất theo cái đang hiển thị.",
+          il_title: "Thực tế hàng tốt theo danh mục: xuất Excel",
+          il_purpose: "Với CSV phải chỉnh định dạng số sau khi mở.",
+          il_content: "Thêm nút 「📊 Xuất Excel」. 1 file có 2 sheet: trọng lượng tốt (t) và chiều dài tốt (m). Giữ nguyên cách đang hiển thị (danh mục 1/2, TB năm hoặc theo tháng), số là ô kiểu số.",
+          ik_title: "Danh sách thực tế đóng gói (mới)",
+          ik_purpose: "Muốn xem số lượng đóng gói và thời gian đóng gói theo OS trong một khoảng thời gian.",
+          ik_content: "Menu 「📈 Thực tế」 → 「Thực tế đóng gói」. Chọn khoảng ngày, tổng hợp theo OS: số cây, thời gian, người·phút, cây/người·giờ. Nút tháng này / tháng trước / năm nay, lọc OS và mã SP, CSV. Lần đóng gói có thời gian sai (kết thúc trước bắt đầu, dài hơn 600 phút) không tính vào thời gian và được liệt kê riêng.",
+          ij_title: "Báo cáo đùn cũ V30 (ex0.11) dùng được ở chế độ chỉ xem",
+          ij_purpose: "Sau khi ex0.11 ngừng, công cụ chép dữ liệu từ màn hình V30 sang vnsystem không dùng được.",
+          ij_content: "Menu 「(Chỉ xem) Báo cáo đùn cũ V30」. Màn hình và id giống ex0.11, dữ liệu lấy từ ex0.20. Không lưu / sửa / xóa được. Tải về dạng CSV.",
           ih_title: "In phiếu chỉ thị đùn: Nhiệt độ billet hiển thị 「flat」 và dung sai ±10°C",
           ih_purpose: "Khi gia nhiệt taper là 0 thì hiện 「0°C/m」, khó hiểu. Muốn ghi cả dung sai nhiệt độ billet lên phiếu.",
           ih_content: "Khi gia nhiệt taper là 0 thì hiện 「flat」 (ví dụ: 501°C-flat). Luôn thêm dung sai ±10°C vào cuối nhiệt độ billet (ví dụ: 482°C-103°C/m ±10°C). Chữ ở ô này nhỏ hơn một chút để vừa khung.",

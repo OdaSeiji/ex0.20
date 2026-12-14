@@ -7927,3 +7927,64 @@ ORDER BY
 - pn_good_report.html の上に切り替え「✅ 良品重量（kg）／📏 良品長さ（m）」。長さはカテゴリ別と同じ計算（良品本数 × 1本の長さ）。CSV は表示中のほう。
 - 品番の右に「保有型数」の列：m_dies でその品番の型のうち is_disable = 1 でないものの数（型選びの画面と同じ条件）。廃棄（die_lifecycle_status 8）はいまは全部 NULL なので見ていない。
 - PHP：get_pn_good_monthly.php に length と dies を足した。合計はカテゴリ別と一致（21年度 月平均 36,167kg）。
+
+## TODO：本番の ex0.20 と ex0.20-review を一つにする（12/14）
+- 本番サーバーに ex0.20 と ex0.20-review の 2 つがあって、どっちを見ているか間違えやすい（12/14、pull したのに反映されないと思ったら review 側を見ていた）。
+- いつか一つにまとめる。まとめる前に確かめること：review 側は誰が何に使っているか（Hiệu さんの確認用？）、どのブランチを pull しているか、DB は同じか。
+
+## 型別の押出長さ・押出回数の実績 SQL（Claude、12/15）
+- 期間は先頭の @from（この日から）・@to（この日の前日まで）で変える。下の例は 2026 年 4 月〜11 月。
+- 押出回数 ＝ 押出（t_press）の件数。ビレット本数 ＝ actual_billet_quantities の合計。
+- 押出長さ ＝ 時効ラックの本数 × 1本の長さ（NG 込み）。良品長さ ＝ NG を引いた本数 × 1本の長さ（カテゴリ別・品番別の良品実績と同じ計算）。
+- 1本の長さ ＝ 実測の長さ first_actual_length（mm）、無ければ品番の製品長 × 1000。
+- 型は使えない印（is_disable = 1）の付いていないものを全部出す（期間中に押出の無い型は 0 回）。0 回の型が要らなければ、最後の ORDER BY の前に `HAVING 押出回数 > 0` を足す。
+- 手元の DB で確かめた：押出回数の合計 1,892 回は、期間内の押出の件数と同じ。良品長さの合計 614,487 m も、良品実績と同じ計算で出した合計と合う（差は四捨五入の 1 m だけ）。期間中に押出の無い型は 910 型。
+
+```sql
+SET @from = '2026-04-01';
+SET @to   = '2026-12-01';
+
+SELECT
+    d.die_number                                   AS 型番号,
+    pn.production_number                           AS 品番,
+    COUNT(x.press_id)                              AS 押出回数,
+    IFNULL(SUM(x.billet_qty), 0)                   AS ビレット本数,
+    IFNULL(SUM(x.work_qty), 0)                     AS 押出本数,
+    IFNULL(SUM(x.ng_qty), 0)                       AS NG本数,
+    ROUND(IFNULL(SUM(x.work_qty * x.len_mm), 0) / 1000, 1)                AS 押出長さ_m,
+    ROUND(IFNULL(SUM((x.work_qty - x.ng_qty) * x.len_mm), 0) / 1000, 1)   AS 良品長さ_m,
+    MIN(x.press_date_at)                           AS 最初の押出日,
+    MAX(x.press_date_at)                           AS 最後の押出日
+FROM m_dies d
+LEFT JOIN m_production_numbers pn ON pn.id = d.production_number_id
+LEFT JOIN (
+    SELECT
+        p.id                                       AS press_id,
+        p.dies_id,
+        p.press_date_at,
+        IFNULL(p.actual_billet_quantities, 0)      AS billet_qty,
+        IFNULL(r.work_qty, 0)                      AS work_qty,
+        IFNULL(q.ng_qty, 0)                        AS ng_qty,
+        COALESCE(p.first_actual_length, mpn.production_length * 1000, 0) AS len_mm
+    FROM t_press p
+    LEFT JOIN m_dies md ON md.id = p.dies_id
+    LEFT JOIN m_production_numbers mpn ON mpn.id = md.production_number_id
+    LEFT JOIN (
+        SELECT t_press_id, SUM(work_quantity) AS work_qty
+        FROM t_using_aging_rack
+        GROUP BY t_press_id
+    ) r ON r.t_press_id = p.id
+    LEFT JOIN (
+        SELECT ur.t_press_id, SUM(pq.ng_quantities) AS ng_qty
+        FROM t_using_aging_rack ur
+        JOIN t_press_quality pq ON pq.using_aging_rack_id = ur.id
+        GROUP BY ur.t_press_id
+    ) q ON q.t_press_id = p.id
+    WHERE p.press_date_at >= @from
+      AND p.press_date_at <  @to
+      AND p.billet_size > 0
+) x ON x.dies_id = d.id
+WHERE IFNULL(d.is_disable, 0) = 0
+GROUP BY d.id, d.die_number, pn.production_number
+ORDER BY 押出長さ_m DESC, d.die_number;
+```
