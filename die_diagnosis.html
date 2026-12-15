@@ -195,6 +195,55 @@
         padding: 60px 20px 20px;
       }
     </style>
+  
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      body{font-family:"Segoe UI",Arial,sans-serif;background:#eef2f6;color:#22394f;margin:0;padding:12px;font-size:13px;line-height:1.45}
+      .container{max-width:1120px;margin:0 auto;padding:16px 18px;border-radius:8px;border:1px solid #dce4ed;box-shadow:none;background:white}
+      h1{font-size:21px;margin:0 0 12px;padding-left:9px;border-left:4px solid #1676c1}
+      h2,.section-title{font-size:15px;margin:0 0 12px;color:#244966}
+      h3{font-size:13px;margin:12px 0 6px;color:#244966}
+      label{font-size:12px;color:#425b72;font-weight:600}
+      input:not([type=radio]):not([type=checkbox]):not([type=hidden]),select,textarea{width:100%;max-width:100%;border:1px solid #bfcddd;border-radius:5px;padding:7px 9px;margin:3px 0;background:#fff;font:inherit;color:#21384d}
+      input[type=date],select{min-height:34px}
+      input:focus,select:focus,textarea:focus{outline:2px solid #b4d9fa;outline-offset:0;border-color:#1876c8}
+      input:disabled,select:disabled,textarea:disabled{background:#f1f4f8;color:#667787}
+      textarea{min-height:65px;resize:vertical}
+      .card{padding:12px 14px;margin-bottom:12px;background:#fff;border:1px solid #dce4ed;border-radius:6px;box-shadow:none}
+      .row{gap:10px;margin-bottom:8px;align-items:flex-start;flex-wrap:wrap}
+      .row>label:first-child{flex:0 0 155px;width:155px}
+      .row>input:not([type=radio]):not([type=checkbox]),.row>select,.row>textarea{flex:1;min-width:150px;width:auto;margin:0}
+      .row label:has(input[type=radio]){display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;padding:5px 10px;border:1px solid #d8e2eb;border-radius:5px;background:#f6f9fc;cursor:pointer}
+      .row label:has(input[type=radio]:checked){background:#e6f2ff;border-color:#2380c6;color:#105f9c}
+      input[type=radio],input[type=checkbox]{accent-color:#1876c8;width:auto;margin:0}
+      .btn,.btn-back{font-size:13px;padding:8px 14px;border-radius:5px;line-height:1.4;margin:0;cursor:pointer}
+      .btn:disabled{opacity:.5;cursor:default}
+      .button-area,#buttonArea,.die-form-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #dce4ed;padding:10px 0 4px;margin-top:12px;z-index:10;text-align:right}
+      .header-fixed{position:sticky;top:0;width:auto;padding:8px 12px;margin-bottom:12px;border:1px solid #dce4ed;border-radius:6px;background:#fff;z-index:50}
+      .header-fixed h1{margin:0}
+      .sub-bar{margin-top:6px}
+      .content-area{margin-top:0}
+      .lang-buttons{position:static;display:flex;justify-content:flex-end;gap:5px;margin-bottom:8px}
+      .lang-buttons button{font-size:12px;padding:5px 10px}
+      .die-card{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;background:#f5f8fc;border:1px solid #d7e2ed;padding:10px 12px;margin:0 0 12px;border-radius:6px;font-family:inherit}
+      .die-row{margin:0;min-width:0}.die-label{display:block;font-size:11px;color:#55718a}.die-value{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+      .die-form-section{border:1px solid #dce4ed;border-radius:6px;padding:12px 14px;margin:10px 0;background:#fff}
+      .die-fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 12px}
+      .die-field{grid-column:span 2;min-width:0}.die-field.half{grid-column:span 3}.die-field.full{grid-column:1/-1}
+      .die-field label{display:block;margin:0 0 2px}
+      .die-field textarea{min-height:58px}
+      .die-field select[data-result=NG]{border-color:#d87979;color:#a92323;background:#fff1f1}
+      .die-field select[data-result=OK]{border-color:#8cbd9d;color:#17683b;background:#f1faf3}
+      .preview-area,.file-list{gap:7px;margin-top:6px}
+      .preview-item img,.thumb{max-width:110px;max-height:90px;object-fit:contain}
+      html.die-embedded body{padding:10px;background:#f1f5f9}
+      html.die-embedded .container{max-width:none;margin:0;padding:12px;box-shadow:none}
+      html.die-embedded .lang-buttons,html.die-embedded .die-form-back{display:none!important}
+      html.die-embedded .header-fixed{position:static}
+      html.die-embedded .header-fixed .top-bar{display:none}
+      @media(max-width:620px){body{padding:5px}.container{padding:10px}.die-card{grid-template-columns:repeat(2,minmax(0,1fr))}.die-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.die-field,.die-field.half{grid-column:span 1}.die-field.full{grid-column:1/-1}.row>label:first-child{flex-basis:100%;width:auto}.row>select,.row>textarea,.row>input:not([type=radio]){min-width:0}.header-fixed{position:static}}
+    </style>
+    <script>if(new URLSearchParams(location.search).get("embedded")==="1"&&window.parent!==window)document.documentElement.classList.add("die-embedded");</script>
   </head>
 
   <body>
@@ -1181,7 +1230,7 @@
 
             if (result.status === "ok") {
               alert("診断を保存しました");
-              location.href = "die_progress_list.html";
+              dieFormReturn(true);
             } else {
               alert("保存に失敗しました: " + result.message);
             }
@@ -1369,7 +1418,8 @@
           .then((data) => {
             // ③ PHP が返した redirect に移動
             if (data.redirect) {
-              window.location.href = data.redirect;
+              if(document.documentElement.classList.contains("die-embedded")&&data.status==="success")dieFormReturn(true);
+              else window.location.href = data.redirect;
             }
           })
           .catch((error) => {
@@ -1429,7 +1479,7 @@
           .then((data) => {
             if (data.status === "success") {
               alert("却下しました。");
-              location.href = "die_progress_list.html";
+              dieFormReturn(true);
             } else {
               alert("却下処理に失敗しました。");
             }
@@ -1458,9 +1508,21 @@
         戻るボタンの処理
       ------------------------------ */
       function goBackToList() {
-        location.href = "ex0.20/die_progress_list.html";
-        location.href = "die_progress_list.html";
+        dieFormReturn(false);
       }
+    </script>
+  
+    <script>
+      function dieFormReturn(saved){
+        if(document.documentElement.classList.contains("die-embedded")&&window.parent!==window){
+          window.parent.postMessage({kind:"die-form-return",saved:!!saved},location.origin);
+        }else{location.href="die_progress_list.html";}
+      }
+      document.addEventListener("DOMContentLoaded",()=>{
+        if(document.documentElement.classList.contains("die-embedded")){
+          for(const b of document.querySelectorAll(".back-btn,.btn-back,button[onclick='history.back()']"))b.classList.add("die-form-back");
+        }
+      });
     </script>
   </body>
 </html>

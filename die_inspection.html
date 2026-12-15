@@ -213,6 +213,55 @@
       }
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
+  
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      body{font-family:"Segoe UI",Arial,sans-serif;background:#eef2f6;color:#22394f;margin:0;padding:12px;font-size:13px;line-height:1.45}
+      .container{max-width:1120px;margin:0 auto;padding:16px 18px;border-radius:8px;border:1px solid #dce4ed;box-shadow:none;background:white}
+      h1{font-size:21px;margin:0 0 12px;padding-left:9px;border-left:4px solid #1676c1}
+      h2,.section-title{font-size:15px;margin:0 0 12px;color:#244966}
+      h3{font-size:13px;margin:12px 0 6px;color:#244966}
+      label{font-size:12px;color:#425b72;font-weight:600}
+      input:not([type=radio]):not([type=checkbox]):not([type=hidden]),select,textarea{width:100%;max-width:100%;border:1px solid #bfcddd;border-radius:5px;padding:7px 9px;margin:3px 0;background:#fff;font:inherit;color:#21384d}
+      input[type=date],select{min-height:34px}
+      input:focus,select:focus,textarea:focus{outline:2px solid #b4d9fa;outline-offset:0;border-color:#1876c8}
+      input:disabled,select:disabled,textarea:disabled{background:#f1f4f8;color:#667787}
+      textarea{min-height:65px;resize:vertical}
+      .card{padding:12px 14px;margin-bottom:12px;background:#fff;border:1px solid #dce4ed;border-radius:6px;box-shadow:none}
+      .row{gap:10px;margin-bottom:8px;align-items:flex-start;flex-wrap:wrap}
+      .row>label:first-child{flex:0 0 155px;width:155px}
+      .row>input:not([type=radio]):not([type=checkbox]),.row>select,.row>textarea{flex:1;min-width:150px;width:auto;margin:0}
+      .row label:has(input[type=radio]){display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;padding:5px 10px;border:1px solid #d8e2eb;border-radius:5px;background:#f6f9fc;cursor:pointer}
+      .row label:has(input[type=radio]:checked){background:#e6f2ff;border-color:#2380c6;color:#105f9c}
+      input[type=radio],input[type=checkbox]{accent-color:#1876c8;width:auto;margin:0}
+      .btn,.btn-back{font-size:13px;padding:8px 14px;border-radius:5px;line-height:1.4;margin:0;cursor:pointer}
+      .btn:disabled{opacity:.5;cursor:default}
+      .button-area,#buttonArea,.die-form-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #dce4ed;padding:10px 0 4px;margin-top:12px;z-index:10;text-align:right}
+      .header-fixed{position:sticky;top:0;width:auto;padding:8px 12px;margin-bottom:12px;border:1px solid #dce4ed;border-radius:6px;background:#fff;z-index:50}
+      .header-fixed h1{margin:0}
+      .sub-bar{margin-top:6px}
+      .content-area{margin-top:0}
+      .lang-buttons{position:static;display:flex;justify-content:flex-end;gap:5px;margin-bottom:8px}
+      .lang-buttons button{font-size:12px;padding:5px 10px}
+      .die-card{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;background:#f5f8fc;border:1px solid #d7e2ed;padding:10px 12px;margin:0 0 12px;border-radius:6px;font-family:inherit}
+      .die-row{margin:0;min-width:0}.die-label{display:block;font-size:11px;color:#55718a}.die-value{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+      .die-form-section{border:1px solid #dce4ed;border-radius:6px;padding:12px 14px;margin:10px 0;background:#fff}
+      .die-fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 12px}
+      .die-field{grid-column:span 2;min-width:0}.die-field.half{grid-column:span 3}.die-field.full{grid-column:1/-1}
+      .die-field label{display:block;margin:0 0 2px}
+      .die-field textarea{min-height:58px}
+      .die-field select[data-result=NG]{border-color:#d87979;color:#a92323;background:#fff1f1}
+      .die-field select[data-result=OK]{border-color:#8cbd9d;color:#17683b;background:#f1faf3}
+      .preview-area,.file-list{gap:7px;margin-top:6px}
+      .preview-item img,.thumb{max-width:110px;max-height:90px;object-fit:contain}
+      html.die-embedded body{padding:10px;background:#f1f5f9}
+      html.die-embedded .container{max-width:none;margin:0;padding:12px;box-shadow:none}
+      html.die-embedded .lang-buttons,html.die-embedded .die-form-back{display:none!important}
+      html.die-embedded .header-fixed{position:static}
+      html.die-embedded .header-fixed .top-bar{display:none}
+      @media(max-width:620px){body{padding:5px}.container{padding:10px}.die-card{grid-template-columns:repeat(2,minmax(0,1fr))}.die-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.die-field,.die-field.half{grid-column:span 1}.die-field.full{grid-column:1/-1}.row>label:first-child{flex-basis:100%;width:auto}.row>select,.row>textarea,.row>input:not([type=radio]){min-width:0}.header-fixed{position:static}}
+    </style>
+    <script>if(new URLSearchParams(location.search).get("embedded")==="1"&&window.parent!==window)document.documentElement.classList.add("die-embedded");</script>
   </head>
 
   <body>
@@ -227,7 +276,7 @@
       <div style="text-align: right">
         <button
           class="btn back-btn"
-          onclick="location.href = 'die_progress_list.html'"
+          onclick="dieFormReturn(false)"
           data-key="btn_back_menu"
         >
           ← メニューへ戻る
@@ -239,27 +288,27 @@
       <!-- 金型情報カード -->
       <div class="die-card">
         <div class="die-row">
-          <span class="die-label">金型番号：</span>
+          <span class="die-label" data-key="die_label">金型番号：</span>
           <span id="die_number_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押出日：</span>
+          <span class="die-label" data-key="press_date_label">押出日：</span>
           <span id="press_date_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押出種類：</span>
+          <span class="die-label" data-key="press_type_label">押出種類：</span>
           <span id="pressing_type_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押し出し本数：</span>
+          <span class="die-label" data-key="billet_label">押し出し本数：</span>
           <span id="billet_qty_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押出時間：</span>
+          <span class="die-label" data-key="press_hours_label">押出時間：</span>
           <span id="press_hours_display" class="die-value"></span>
         </div>
 
@@ -267,65 +316,25 @@
         <input type="hidden" id="dies_id" />
       </div>
 
-      <!-- 測定情報 -->
-      <div>
-        <div class="section-title" data-key="sec_inspection">■ 測定情報</div>
-
-        <label data-key="lbl_date">測定日</label>
-        <input type="date" id="inspection_date" />
-
-        <label data-key="lbl_staff">測定者</label>
-        <select id="inspection_staff_id"></select>
-
-        <label data-key="lbl_dim">寸法判定</label>
-        <select id="dimension_result">
-          <option value="OK">OK</option>
-          <option value="NG">NG</option>
-        </select>
-
-        <label data-key="lbl_shape">形状判定</label>
-        <select id="shape_result">
-          <option value="OK">OK</option>
-          <option value="NG">NG</option>
-        </select>
-
-        <label data-key="lbl_overall">総合判定</label>
-        <select id="overall_result">
-          <option value="OK">OK</option>
-          <option value="NG">NG</option>
-        </select>
-
-        <label data-key="lbl_cmm">CMM</label>
-        <textarea id="cmm" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_lm_im">LM/IM</label>
-        <textarea id="lm_im" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_gage">Gage</label>
-        <textarea id="gage" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_surface_roughness">表面粗さ</label>
-        <textarea id="surface_roughness" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_diesmark">Diesmark</label>
-        <textarea id="diesmark" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_memo">メモ</label>
-        <textarea id="memo" rows="4"></textarea>
-
-        <label data-key="lbl_files">添付ファイル（必須）</label>
-
-        <!-- 保存済みファイル表示エリア -->
-        <div id="preview_area" class="preview-area"></div>
-        <input type="file" id="inspection_files" multiple />
-
-        <!-- 新規選択ファイルプレビューエリア -->
-        <div id="preview_area_new" class="preview-area" style="margin-top:8px;"></div>
-      </div>
-
-      <button class="btn" id="saveBtn" data-key="btn_save" type="button">
-        保存して一覧へ戻る
-      </button>
+      <section class="die-form-section"><h2 data-key="sec_inspection">測定情報</h2><div class="die-fields">
+<div class="die-field half"><label for="inspection_date" data-key="lbl_date">測定日</label><input type="date" id="inspection_date" /></div>
+<div class="die-field half"><label for="inspection_staff_id" data-key="lbl_staff">測定者</label><select id="inspection_staff_id"></select></div>
+<div class="die-field "><label for="dimension_result" data-key="lbl_dim">寸法判定</label><select id="dimension_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
+<div class="die-field "><label for="shape_result" data-key="lbl_shape">形状判定</label><select id="shape_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
+<div class="die-field "><label for="overall_result" data-key="lbl_overall">総合判定</label><select id="overall_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
+      </div></section>
+      <section class="die-form-section"><h2 data-key="sec_measure">測定項目</h2><div class="die-fields">
+<div class="die-field "><label for="cmm" data-key="lbl_cmm">CMM</label><textarea id="cmm" rows="2" maxlength="200"></textarea></div>
+<div class="die-field "><label for="lm_im" data-key="lbl_lm_im">LM/IM</label><textarea id="lm_im" rows="2" maxlength="200"></textarea></div>
+<div class="die-field "><label for="gage" data-key="lbl_gage">Gage</label><textarea id="gage" rows="2" maxlength="200"></textarea></div>
+<div class="die-field half"><label for="surface_roughness" data-key="lbl_surface_roughness">表面粗さ</label><textarea id="surface_roughness" rows="2" maxlength="200"></textarea></div>
+<div class="die-field half"><label for="diesmark" data-key="lbl_diesmark">Diesmark</label><textarea id="diesmark" rows="2" maxlength="200"></textarea></div>
+      </div></section>
+      <section class="die-form-section"><h2 data-key="sec_files">メモ・添付ファイル</h2><div class="die-fields">
+<div class="die-field full"><label for="memo" data-key="lbl_memo">メモ</label><textarea id="memo" rows="3"></textarea></div>
+<div class="die-field full"><label for="inspection_files" data-key="lbl_files">添付ファイル（必須）</label><div id="preview_area" class="preview-area"></div><input type="file" id="inspection_files" multiple /><div id="preview_area_new" class="preview-area"></div></div>
+      </div></section>
+      <div class="die-form-actions"><button class="btn" id="saveBtn" data-key="btn_save" type="button">保存して一覧へ戻る</button></div>
       <!-- ★ 画像モーダル -->
       <div id="imgModal" class="img-modal">
         <span id="modalClose" class="modal-close">&times;</span>
@@ -536,6 +545,7 @@
           lbl_diesmark: "Diesmark",
           lbl_files: "添付ファイル（必須）",
           btn_save: "保存して一覧へ戻る",
+          die_label:"金型番号",press_date_label:"押出日",press_type_label:"押出種類",billet_label:"ビレット本数",press_hours_label:"押出時間 (h)",sec_measure:"測定項目",sec_files:"メモ・添付ファイル",
         },
         vi: {
           btn_back_menu: "← Về menu",
@@ -556,6 +566,7 @@
           lbl_diesmark: "Diesmark",
           lbl_files: "Tệp đính kèm (bắt buộc)",
           btn_save: "Lưu và quay lại danh sách",
+          die_label:"Mã khuôn",press_date_label:"Ngày ép",press_type_label:"Loại ép",billet_label:"Số billet",press_hours_label:"Thời gian ép (h)",sec_measure:"Hạng mục đo kiểm",sec_files:"Ghi chú và đính kèm",
         },
       };
 
@@ -636,7 +647,7 @@
               data.press_finish_at,
             );
             document.getElementById("press_hours_display").textContent =
-              hours + " 時間";
+              hours;
           })
           .catch((err) => console.error("押出情報の取得に失敗:", err));
       }
@@ -661,7 +672,7 @@
       /* --------------------------------------------------
         保存処理
       -------------------------------------------------- */
-      document.getElementById("saveBtn").onclick = function () {
+      document.getElementById("saveBtn").onclick = function (event) {
         event.preventDefault(); // ← これで画面遷移を完全に止める
 
         const files = document.getElementById("inspection_files").files;
@@ -726,13 +737,10 @@
           method: "POST",
           body: fd,
         })
-          .then((res) => res.text())
-          .then((text) => {
-            console.log("サーバー応答:", text);
-
-            alert("Saved. Returning to the progress list.");
-            // デバッグ中は画面遷移しない
-            location.href = "die_progress_list.html";
+          .then(async res=>{if(!res.ok)throw Error("HTTP "+res.status);return res.json();})
+          .then(data=>{
+            if(data.status!=="ok")throw Error(data.message||"Failed to save");
+            dieFormReturn(true);
           })
           .catch((err) => {
             console.error("保存エラー:", err);
@@ -885,6 +893,26 @@
       function loadDiagnosisData() {
         console.log("loadDiagnosisData() is not used in inspection page.");
       }
+    </script>
+  
+    <script>
+      document.addEventListener("DOMContentLoaded",()=>{
+        for(const id of ["dimension_result","shape_result","overall_result"]){
+          const el=document.getElementById(id);
+          const update=()=>el.dataset.result=el.value;el.addEventListener("change",update);update();
+          new MutationObserver(update).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["selected"]});
+        }
+      });
+      function dieFormReturn(saved){
+        if(document.documentElement.classList.contains("die-embedded")&&window.parent!==window){
+          window.parent.postMessage({kind:"die-form-return",saved:!!saved},location.origin);
+        }else{location.href="die_progress_list.html";}
+      }
+      document.addEventListener("DOMContentLoaded",()=>{
+        if(document.documentElement.classList.contains("die-embedded")){
+          for(const b of document.querySelectorAll(".back-btn,.btn-back,button[onclick='history.back()']"))b.classList.add("die-form-back");
+        }
+      });
     </script>
   </body>
 </html>

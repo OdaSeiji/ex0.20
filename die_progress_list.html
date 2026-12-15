@@ -574,6 +574,14 @@
       .pv-file-name{font-size:11px;overflow-wrap:anywhere}
       #imgModal{z-index:10001!important}
       @media(max-width:650px){#previewModal{padding:5px}.preview-shell{max-height:calc(100vh - 10px)}.preview-header,.preview-scroll,.preview-footer,.preview-tabs{padding:10px}.pv-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-tabs button{padding:6px;font-size:11px}}
+      .die-editor{width:min(1120px,calc(100vw - 24px));height:min(850px,calc(100vh - 24px));max-width:none;max-height:none;border:1px solid #d3dfe9;padding:0;border-radius:10px;box-shadow:0 18px 55px #1b33494d;background:#fff;overflow:hidden}
+      .die-editor[open]{display:flex;flex-direction:column}
+      .die-editor::backdrop{background:rgba(21,35,50,.52)}
+      .die-editor-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid #dce4ed}
+      #dieEditorContext{font-size:12px;color:#52718c;font-weight:600}
+      #dieEditorTitle{font-size:18px;margin:4px 0 0;color:#233e57}
+      #dieEditorClose{width:34px;height:34px;border:1px solid #d5dfe8;background:white;color:#4b657c;border-radius:5px;font-size:24px;cursor:pointer}
+      #dieEditorFrame{width:100%;flex:1;min-height:0;border:0;background:#f1f5f9}
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
   </head>
@@ -648,6 +656,10 @@
     </div>
 
     <!-- ▼▼▼ プレビューモーダル ▼▼▼ -->
+    <dialog id="dieEditorDialog" class="die-editor" aria-labelledby="dieEditorTitle">
+      <header class="die-editor-header"><div><div id="dieEditorContext"></div><h2 id="dieEditorTitle"></h2></div><button type="button" id="dieEditorClose" aria-label="Close">×</button></header>
+      <iframe id="dieEditorFrame" title="Die workflow form"></iframe>
+    </dialog>
     <div id="previewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
       <section class="preview-shell">
         <header class="preview-header">
@@ -1189,16 +1201,16 @@
         画面遷移
       ============================================================ */
       function goInspection(id) {
-        location.href = `die_inspection.html?press_id=${id}`;
+        showDieEditor(id,"inspection");
       }
       function goDiagnosis(id) {
-        location.href = `die_diagnosis.html?press_id=${id}`;
+        showDieEditor(id,"diagnosis");
       }
       function goFixPlan(id) {
-        location.href = `die_fix_plan.html?press_id=${id}`;
+        showDieEditor(id,"fix_plan");
       }
       function goFixReport(id) {
-        location.href = `die_fix_report.html?press_id=${id}`;
+        showDieEditor(id,"fix_report");
       }
       function goDetail(id) {
         alert("詳細画面はまだ未実装です");
@@ -1211,7 +1223,7 @@
         const pin = prompt("診断承認 PIN を入力してください");
 
         if (pin === "1031" || pin === "6767" || pin === "5375") {
-          location.href = `die_diagnosis.html?press_id=${id}&mode=approval`;
+          showDieEditor(id,"diagnosis","approval");
         } else {
           alert("PINコードが違います");
         }
@@ -1221,7 +1233,7 @@
         const pin = prompt("修理計画承認 PIN を入力してください");
 
         if (pin === "1031" || pin === "6767" || pin === "5375") {
-          location.href = `die_fix_plan.html?press_id=${id}&mode=approval`;
+          showDieEditor(id,"fix_plan","approval");
         } else {
           alert("PINコードが違います");
         }
@@ -1231,7 +1243,7 @@
         const pin = prompt("修理報告承認 PIN を入力してください");
 
         if (pin === "1031" || pin === "6767" || pin === "5375") {
-          location.href = `die_fix_report.html?press_id=${id}&mode=approval`;
+          showDieEditor(id,"fix_report","approval");
         } else {
           alert("PINコードが違います");
         }
@@ -1487,9 +1499,51 @@
          - 編集可能なデータがある場合はプレビューに「修正する」ボタンを表示
          - クリックすると該当の編集画面へ遷移
       ============================================================ */
+      let dieEditorState=null;
+      function showDieEditor(id,type,mode=""){
+        id=Number(id);if(!Number.isSafeInteger(id)||id<1||!previewTypes[type])return;
+        const dlg=document.getElementById("dieEditorDialog"),frame=document.getElementById("dieEditorFrame");
+        if(dlg.open)return;
+        const row=(window._progressData||[]).find(r=>Number(r.press_id)===id)||{};
+        dieEditorState={id,type,opener:document.activeElement};
+        document.getElementById("dieEditorContext").textContent=[row.die_number||("#"+id),row.press_date?formatDate(row.press_date):""].filter(Boolean).join(" · ");
+        document.getElementById("dieEditorTitle").textContent=pvLang(...previewTypes[type].label)+(mode==="edit"?pvLang(" – 修正"," – Chỉnh sửa"):mode==="approval"?pvLang(" – 承認"," – Phê duyệt"):"");
+        document.getElementById("dieEditorClose").setAttribute("aria-label",pvLang("閉じる","Đóng"));
+        const params=new URLSearchParams({press_id:String(id),embedded:"1"});
+        if(mode)params.set("mode",mode);
+        frame.src=previewTypes[type].page+"?"+params;
+        dlg.showModal();document.body.style.overflow="hidden";
+      }
+      function closeDieEditor(saved=false){
+        const dlg=document.getElementById("dieEditorDialog"),frame=document.getElementById("dieEditorFrame");
+        if(!dlg.open)return;
+        if(!saved&&!confirm(pvLang("入力画面を閉じますか？未保存の内容は失われます。","Đóng form? Nội dung chưa lưu sẽ bị mất.")))return;
+        const opener=dieEditorState?.opener;dieEditorState=null;
+        dlg.close();frame.src="about:blank";document.body.style.overflow="";
+        if(opener?.isConnected)opener.focus();
+        // Reload even on cancel: existing file deletions may already be persisted.
+        loadProgressList();
+      }
+      document.getElementById("dieEditorClose").onclick=()=>closeDieEditor(false);
+      document.getElementById("dieEditorDialog").addEventListener("cancel",e=>{e.preventDefault();closeDieEditor(false);});
+      window.addEventListener("message",e=>{
+        const frame=document.getElementById("dieEditorFrame");
+        if(!dieEditorState||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.kind!=="die-form-return")return;
+        if(e.data.saved===true)closeDieEditor(true);
+        else if(e.data.saved===false)closeDieEditor(false);
+      });
+      document.getElementById("dieEditorFrame").addEventListener("load",()=>{
+        if(!dieEditorState)return;
+        try{
+          const frame=document.getElementById("dieEditorFrame");
+          const name=frame.contentWindow.location.pathname.split("/").pop();
+          // Legacy internal redirect to the list is handled without nesting it.
+          if(name==="die_progress_list.html")closeDieEditor(true);
+        }catch(e){console.warn("Die editor navigation",e);}
+      });
       function editPreviewData() {
         if(!pvState.data||!pvState.id||!previewTypes[pvState.type])return;
-        window.location.href=previewTypes[pvState.type].page+"?press_id="+pvState.id+"&mode=edit";
+        const id=pvState.id,type=pvState.type;closeProgressPreview();showDieEditor(id,type,"edit");
       }
 
       /* ============================================================
