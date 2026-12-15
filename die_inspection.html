@@ -729,7 +729,7 @@
       ];
       const measureSpecs={
         cmm:{title:["CMM","CMM"],tags:dimensionTags},
-        lm_im:{title:["LM/IM – NG寸法","LM/IM – Kích thước NG"],tags:dimensionTags},
+        lm_im:{title:["LM/IM – NG寸法","LM/IM – Kích thước NG"],tags:[]},
         gage:{title:["ゲージ","Gauge – Rãnh / lỗ cảm biến"],tags:dimensionTags.slice(2,4)},
         surface_roughness:{title:["表面粗さ","Độ nhám bề mặt"],tags:[["Rz","Rz","Rz",true]]},
         diesmark:{title:["Diesmark","Diesmark"],tags:[["Diesmark","Diesmark","Diesmark"]]}
@@ -761,7 +761,7 @@
             const tag=document.createElement("button");tag.type="button";tag.className="measure-tag";tag.textContent="#"+mt(ja,vi);
             tag.onclick=()=>addRow(mt(ja,vi),!!value);tags.append(tag);
           }
-          const other=document.createElement("button");other.type="button";other.className="measure-tag";other.textContent=mt("+ その他","+ Khác");other.onclick=()=>addRow();tags.append(other);group.append(tags);
+          const other=document.createElement("button");other.type="button";other.className="measure-tag";other.textContent=key==="lm_im"?mt("+ NG寸法","+ Thêm kích thước NG"):mt("+ その他","+ Khác");other.onclick=()=>addRow();tags.append(other);group.append(tags);
           if(key==="gage"&&state.rows.length){
             const head=document.createElement("div");head.className="gauge-head";
             for(const label of [mt("名称","Tên"),"GO (mm)","NO GO (mm)",mt("判定","Đánh giá"),""]){const cell=document.createElement("span");cell.textContent=label;head.append(cell);}
