@@ -110,6 +110,7 @@ function ppRender(){
  set('pp-diff',comparison>0?ppTr(pct+'% 長い','Lâu hơn '+pct+'%'):comparison<0?ppTr(pct+'% 短い','Nhanh hơn '+pct+'%'):ppTr('同じ 0.0%','Bằng nhau 0,0%'));
  box.dataset.trend=comparison>0?'slower':comparison<0?'faster':'equal';
  box.dataset.state=needsReason?'bad':'ok';wrap.hidden=!needsReason;
+ if(needsReason)ppCauseLabels(fast?'fast':'slow');
  const reasonGiven=!!ppReasonValue();
  box.dataset.explained=needsReason&&reasonGiven?'yes':'no';
  set('pp-reason-label',ppTr('詳細（必須）','Giải thích chi tiết (bắt buộc)'));
@@ -119,38 +120,78 @@ function ppRender(){
  if(needsReason&&reasonGiven)msg.textContent+=ppTr('\n理由入力済み：サイクルチェックOK。','\nĐã ghi lý do — đạt kiểm tra năng suất.');
  return !needsReason||reasonGiven;
 }
-function ppCauseLabels(){
- const select=document.getElementById('pp-causes');
- const labels=[
-   ppTr('要因を選択','Chọn nguyên nhân'),
-   ppTr('人（訓練中・機械調整の補助）','Con người (học việc, cần hỗ trợ chỉnh máy)'),
-   ppTr('設備（設備不具合・切断用ラック不足）','Máy móc (lỗi thiết bị, thiếu rack cắt…)'),
-   ppTr('方法（減速・押出方法の変更）','Phương pháp (giảm tốc, thay đổi cách đùn)')
- ];
+const ppSlowCauses=[
+ ['4M-MAN','人（訓練中・機械調整の補助）','Con người (học việc, cần hỗ trợ chỉnh máy)'],
+ ['4M-MACHINE','設備（設備不具合・切断用ラック不足）','Máy móc (lỗi thiết bị, thiếu rack cắt…)'],
+ ['4M-METHOD','方法（減速・押出方法の変更）','Phương pháp (giảm tốc, thay đổi cách đùn)']
+];
+const ppFastCauses=[
+ ['4M-MAN-HANDLING','人：作業時間短縮','Con người – Rút ngắn thời gian thao tác'],
+ ['4M-MAN-TEAM','人：連携改善','Con người – Cải thiện phối hợp'],
+ ['4M-MACHINE-EQUIPMENT','設備：設備動作改善','Máy móc – Cải thiện hoạt động thiết bị'],
+ ['4M-MACHINE-DIE','設備：金型状態改善','Máy móc – Cải thiện tình trạng khuôn'],
+ ['4M-METHOD-RAM','方法：ラム速度向上','Phương pháp – Tăng RAM Speed'],
+ ['4M-METHOD-CONDITION','方法：押出条件最適化','Phương pháp – Tối ưu điều kiện đùn'],
+ ['4M-METHOD-OPERATION','方法：作業方法改善','Phương pháp – Cải tiến phương pháp thao tác'],
+ ['4M-MATERIAL','材料：ビレット条件変更','Nguyên liệu – Thay đổi điều kiện billet'],
+ ['OTHER','その他','Khác']
+];
+function ppCauseLabels(mode,restored){
+ const select=document.getElementById('pp-causes'),qc=document.getElementById('pp-quality');
+ mode=mode||select.dataset.mode||'slow';
+ const changed=select.dataset.mode!==mode;
+ const value=restored!==undefined?restored:changed?'':select.value;
+ if(changed&&restored===undefined){qc.value='PENDING';delete select.dataset.legacy;}
+ const list=(mode==='fast'?ppFastCauses:ppSlowCauses).slice();
+ if(mode==='fast'&&ppSlowCauses.some(c=>c[0]===value)){
+  const legacy=ppSlowCauses.find(c=>c[0]===value);
+  list.push([value,'旧分類：'+legacy[1].split('（')[0],'Nhóm cũ – '+legacy[2].split(' (')[0]]);
+ }
+ const entries=[['','要因を選択','Chọn nguyên nhân'],...list];
+ // Rebuild only on language/mode/legacy change, not on each keystroke.
+ const key=JSON.stringify([mode,currentLang,entries.map(c=>c[0])]);
+ if(select.dataset.optionsKey!==key){
+  select.replaceChildren(...entries.map(([v,ja,vi])=>{const o=document.createElement('option');o.value=v;o.textContent=ppTr(ja,vi);o.disabled=!v;return o;}));
+  select.dataset.optionsKey=key;
+ }
+ select.dataset.mode=mode;select.value=entries.some(c=>c[0]===value)?value:'';
  document.getElementById('pp-cause-title').textContent=ppTr('主な要因（必須）','Nguyên nhân chính *');
- Array.from(select.options).forEach((option,i)=>option.textContent=labels[i]);
+ document.getElementById('pp-quality-wrap').hidden=mode!=='fast';
+ document.getElementById('pp-quality-title').textContent=ppTr('品質確認状況','Xác nhận chất lượng');
+ const labels=[ppTr('未確認','Chưa xác nhận'),ppTr('確認済み・OK','Đã kiểm tra – OK'),ppTr('異常あり','Phát sinh bất thường')];
+ Array.from(qc.options).forEach((o,i)=>o.textContent=labels[i]);
  ppCauseHint();
 }
 function ppCauseHint(){
  const select=document.getElementById('pp-causes');
- select.title=select.selectedOptions[0]?.textContent || '';
- document.getElementById('pp-cause-hint').textContent=(!select.value && select.dataset.legacy ? ppTr('旧分類：材料。要因を再選択してください。','Nhóm cũ là Nguyên vật liệu. Vui lòng chọn lại nguyên nhân.') : '');
+ select.title=select.selectedOptions[0]?.textContent||'';
+ const qc=document.getElementById('pp-quality').value;
+ document.getElementById('pp-cause-hint').textContent=(!select.value&&select.dataset.legacy ? ppTr('旧分類：要因を再選択してください。','Nhóm cũ: vui lòng chọn lại nguyên nhân.') : select.dataset.mode==='fast'&&qc!=='OK'?ppTr('品質OKの確認までは改善確定としません。','Chỉ xác nhận cải tiến sau khi chất lượng OK.'):'');
 }
 function ppReasonValue(){
  const group=document.getElementById('pp-causes');
  const detail=document.getElementById('pp-reason').value.trim();
- return group.value && detail && !document.getElementById('pp-reason-wrap').hidden
-   ? '[PP-'+group.value+'] '+detail : '';
+ const qc=document.getElementById('pp-quality').value;
+ return group.value&&detail&&!document.getElementById('pp-reason-wrap').hidden
+  ? '[PP-'+group.value+'] '+(group.dataset.mode==='fast'?'[PP-QC-'+qc+'] ':'')+detail : '';
 }
-function ppRestoreReason(saved){
- const match=saved.match(/^\[PP-(4M-(?:MAN|MACHINE|MATERIAL|METHOD))\] (.*)$/);
- const select=document.getElementById('pp-causes');
- select.dataset.legacy=match?.[1]==='4M-MATERIAL'?'1':'';
- select.value=select.dataset.legacy?'':(match?.[1]||'');
- ppCauseHint();
- document.getElementById('pp-reason').value=match?match[2]:saved;
+function ppRestoreReason(saved,mode='slow'){
+ const match=saved.match(/^\[PP-((?:4M-[A-Z-]+|OTHER))\] (.*)$/);
+ const select=document.getElementById('pp-causes'),qc=document.getElementById('pp-quality');
+ const content=match?match[2]:saved;
+ const q=content.match(/^\[PP-QC-(PENDING|OK|NG)\] (.*)$/);
+ qc.value=q?q[1]:'PENDING';
+ select.dataset.legacy=match&&mode==='slow'&&match[1]==='4M-MATERIAL'?'1':'';
+ ppCauseLabels(mode,match?.[1]||'');
+ document.getElementById('pp-reason').value=q?q[2]:content;
 }
-function ppLoadNote(){const el=document.getElementById('special_note');const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: [\d.]+ -> [\d.]+ min\/B; ([^\r\n]*)$/);ppRestoreReason(m?m[1]:'');if(m)el.value=el.value.slice(0,m.index);}
+function ppLoadNote(){
+ const el=document.getElementById('special_note');
+ const m=el.value.match(/(?:\r?\n)?\[PP_CYCLE\] ID \d+: ([\d.]+) -> ([\d.]+) min\/B; ([^\r\n]*)$/);
+ ppRestoreReason(m?m[3]:'',m&&Number(m[2])<0.8*Number(m[1])?'fast':'slow');
+ if(m)el.value=el.value.slice(0,m.index);
+}
 function ppInit(){
  document.getElementById('pp-causes').addEventListener('change',()=>{ppCauseHint();checkAllRequiredFields();});
+ document.getElementById('pp-quality').addEventListener('change',()=>{ppCauseHint();checkAllRequiredFields();});
  document.getElementById('pp-retry').addEventListener('click',()=>{ppKey='';checkAllRequiredFields();});new MutationObserver(()=>checkAllRequiredFields()).observe(document.querySelector('#time__table tbody'),{childList:true,subtree:true});document.getElementById('pp-reason').addEventListener('input',checkAllRequiredFields);}

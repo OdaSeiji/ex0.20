@@ -777,8 +777,11 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #pp-cycle[data-state="ok"][data-trend="faster"] :is(#pp-diff,#pp-now){color:var(--ex-ok)}
 #pp-cycle[data-state="bad"] :is(#pp-diff,#pp-now,.pp-status,#pp-reason-label){color:var(--ex-error)}
 #pp-cycle[data-state="bad"] #pp-reason{border-color:var(--ex-invalid-line)}
+#pp-cycle[data-state="bad"][data-trend="faster"] :is(#pp-diff,#pp-now){color:var(--ex-ok)}
 #pp-cycle #pp-reason-wrap:not([hidden]){height:auto}
-#pp-cycle #pp-causes{display:block;width:100%;height:31px;margin:3px 0 5px;padding:3px 7px;border:1px solid #aabed0;border-radius:4px;background:white;color:#203951;font-size:13px}
+#pp-cycle #pp-quality-wrap[hidden]{display:none!important}
+#pp-cycle #pp-quality-title{font-size:12px;font-weight:600}
+#pp-cycle #pp-causes,#pp-cycle #pp-quality{display:block;width:100%;height:31px;margin:3px 0 5px;padding:3px 7px;border:1px solid #aabed0;border-radius:4px;background:white;color:#203951;font-size:13px}
 #pp-cycle #pp-cause-hint{display:block;font-size:12px;line-height:1.35;color:#45596c;margin-bottom:5px}
 #pp-cycle #pp-cause-hint:empty{display:none}
 #pp-cycle #pp-reason{height:58px;max-height:none;resize:vertical}
@@ -787,7 +790,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
 #pp-cycle #pp-share-fill,#pp-cycle .pp-green{background:var(--ex-run)}
 #pp-cycle .pp-share-legend{color:var(--ex-muted)}
 </style>
-<script src="./js/press_productivity.js?v=20261212-select-04"></script>
+<script src="./js/press_productivity.js?v=20261215-cycle-reasons-01"></script>
 <style>
 #daily-guide{width:min(610px,94vw);max-width:94vw;max-height:90vh;box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:12px;color:#18334a;background:#fff;box-shadow:0 16px 65px #00193042;font:14px/1.48 "Segoe UI",Meiryo,sans-serif}
 #daily-guide[open]{display:flex;flex-direction:column}
@@ -1100,6 +1103,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
           <option value="4M-METHOD">方法（減速・押出方法の変更）</option>
         </select>
         <small id="pp-cause-hint"></small>
+        <div id="pp-quality-wrap" hidden><label for="pp-quality" id="pp-quality-title">品質確認状況</label><select id="pp-quality"><option value="PENDING">未確認</option><option value="OK">確認済み・OK</option><option value="NG">異常あり</option></select></div>
         <label id="pp-reason-label" for="pp-reason">サイクル増加理由（必須）</label><textarea id="pp-reason" rows="2" maxlength="200"></textarea></div>
       </div>
     </section>
@@ -4070,7 +4074,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
         <p>Ở <b>Thời gian thao tác → Thời gian đùn</b>, chọn mã dừng, nhập giờ bắt đầu và kết thúc rồi bấm <b>Thêm</b>. Kiểm tra dòng vừa thêm trong bảng. Các khoảng dừng phải nằm trong giờ đùn và không được chồng lấn.</p>
         <p>Chỉ ghi thời gian máy thực sự dừng. Nếu máy vẫn chạy ở tốc độ thấp, ghi lý do giảm tốc ở bước 3 khi còn cảnh báo.</p>
         <strong class="dg-step">3. Giải thích nếu vẫn vượt ngưỡng</strong>
-        <p>Trong danh sách <b>Nguyên nhân chính</b>, chọn <b>Con người</b>, <b>Máy móc</b> hoặc <b>Phương pháp</b>. Ví dụ nằm trong ngoặc bên cạnh từng mục. Nhập hiện tượng, billet bị ảnh hưởng và thay đổi thực tế vào <b>Giải thích chi tiết</b>.</p>
+        <p>Trong danh sách <b>Nguyên nhân chính</b>, chọn lý do phù hợp với chiều thay đổi. Đùn chậm: Con người, Máy móc, Phương pháp. Đùn nhanh: các nguyên nhân cải thiện theo 4M hoặc Khác; ghi thêm trạng thái chất lượng. Nhập hiện tượng, billet bị ảnh hưởng và thay đổi thực tế vào <b>Giải thích chi tiết</b>. Chưa xác nhận chất lượng vẫn có thể lưu báo cáo nhưng chưa xác nhận cải tiến.</p>
         <p class="dg-note"><b>Điều kiện lưu</b><br>Nếu vẫn vượt ngưỡng, phải chọn nguyên nhân và nhập giải thích mới có thể <b>Lưu</b> hoặc <b>Cập nhật</b>. Nếu đã về trong ngưỡng, không cần giải thích. Các mục bắt buộc khác vẫn phải hợp lệ.</p>
       </div>
       <div lang="ja" hidden>
@@ -4083,7 +4087,7 @@ body :is(input[type="text"],input[type="date"],input[type="number"],select,texta
         <p>「作業時間ログ → 押出時間」で停止理由を選び、開始・終了時刻を入力して「追加」を押します。一覧への反映を確認してください。停止区間は押出時間内とし、重複しないようにしてください。</p>
         <p>実際に停止した時間だけを登録してください。減速運転中は停止に含めず、警告が残る場合は手順3で理由を記入します。</p>
         <strong class="dg-step">3. 基準を超える場合は理由を記入</strong>
-        <p>「主な要因」のプルダウンから「人」「設備」「方法」のいずれかを選びます。各項目の括弧内に例を表示しています。「詳細」に現象、対象ビレットNo.、変更内容を記入してください。</p>
+        <p>「主な要因」から変化の方向に応じた理由を選択してください。長時間化は人・設備・方法、短時間化は4Mの改善要因またはその他を選び、品質確認状況も登録してください。「詳細」に現象、対象ビレットNo.、変更内容を記入してください。品質未確認でも日報は保存できますが、改善確定とはしません。</p>
         <p class="dg-note"><b>保存条件</b><br>基準を超える場合は、要因の選択と詳細の入力が「保存」「更新」に必要です。基準内に戻った場合は理由の入力は不要です。他の必須項目も確認してください。</p>
       </div>
     </div>
