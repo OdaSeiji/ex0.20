@@ -91,6 +91,7 @@
       .condition-1 { background: #f57c00; } /* Trial */
       .condition-2 { background: #1565c0; } /* Mass Production Trial */
       .condition-3 { background: #2e7d32; } /* Mass Production */
+      .condition-4 { background: #c62828; } /* Unusable 使用不可 */
 
       select.cond-select {
         padding: 5px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;
@@ -128,7 +129,7 @@
     <div id="toast"></div>
 
     <script>
-      const CONDITION_NAMES = { 1: "Trial", 2: "Mass Production Trial", 3: "Mass Production" };
+      const CONDITION_NAMES = { 1: "Trial", 2: "Mass Production Trial", 3: "Mass Production", 4: "使用不可" };
       const PREFIXES = ["CA", "CQ", "CP96", "MSQ", "MXS", "MXQ", "CXS", "MGP", "PS", "XLA"];
       let allDies = [];
       let PAST_YEARS = [];
@@ -161,6 +162,7 @@
           `<option value="1">Trial</option>`,
           `<option value="2">Mass Production Trial</option>`,
           `<option value="3">Mass Production</option>`,
+          `<option value="4">使用不可</option>`,   // m_die_conditions.id = 4 'Unusable'（is_disable は使わない）
         ].map((opt, i) => {
           const val = i === 0 ? "" : String(i);
           return val === String(die.die_condition_id ?? "")

@@ -8007,3 +8007,9 @@ ORDER BY 押出長さ_m DESC, d.die_number;
 - die_register.html のボタンが押せる条件から到着日を外した（棚番は元から条件に入っていない）。到着日の「*」も外した。
 - 押せる条件：型番 3 文字以上・直径・Bolster・穴数 1〜6・品番を選んである。
 - 到着日が空なら arrival_at は NULL で保存（UpdateDataV2.php / InsDieV2.php は元から空 → NULL に対応）。新規追加は到着日に今日が最初から入っている。
+
+## 金型コンディションに「使用不可」（Claude、12/15）
+- 決めたこと：is_disable は使わない。コンディションの値として足すだけ（型選びの画面には今までどおり出る）。
+- 本番：先に documents/2026-12-15_die_condition_unusable.sql（m_die_conditions に 4 = Unusable）、その後 git pull。
+- die_condition_manage.html のプルダウンに「使用不可」（バッジは赤）。他の画面（型検進捗一覧・金型不具合一覧・不具合進捗・金型ウォッチ）は DB の名前「Unusable」を赤のバッジで出す。
+- 気をつけること：診断の承認で「修理が要る」になると、コンディションは Trial（1）に自動で変わる（approve_diagnosis.php）。使用不可の型でも同じ。使用不可のときは診断承認での昇格（1→2→3）はしない。
