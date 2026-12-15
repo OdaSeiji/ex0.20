@@ -7932,13 +7932,14 @@ ORDER BY
 - 本番サーバーに ex0.20 と ex0.20-review の 2 つがあって、どっちを見ているか間違えやすい（12/14、pull したのに反映されないと思ったら review 側を見ていた）。
 - いつか一つにまとめる。まとめる前に確かめること：review 側は誰が何に使っているか（Hiệu さんの確認用？）、どのブランチを pull しているか、DB は同じか。
 
-## 型別の押出長さ・押出回数の実績 SQL（Claude、12/15）
+## 型別の押出長さ・押出回数の実績 SQL（Claude、12/15、穴数で割るように直した）
 - 期間は先頭の @from（この日から）・@to（この日の前日まで）で変える。下の例は 2026 年 4 月〜11 月。
 - 押出回数 ＝ 押出（t_press）の件数。ビレット本数 ＝ actual_billet_quantities の合計。
-- 押出長さ ＝ 時効ラックの本数 × 1本の長さ（NG 込み）。良品長さ ＝ NG を引いた本数 × 1本の長さ（カテゴリ別・品番別の良品実績と同じ計算）。
+- **押出長さ ＝ 時効ラックの本数 × 1本の長さ ÷ 穴数**（型から出た長さ。2 穴なら製品の長さの半分）。
+- 製品長さ ＝ 時効ラックの本数 × 1本の長さ（NG 込み、穴数で割らない）。良品長さ ＝ NG を引いた本数 × 1本の長さ（カテゴリ別・品番別の良品実績と同じ）。
 - 1本の長さ ＝ 実測の長さ first_actual_length（mm）、無ければ品番の製品長 × 1000。
+- 穴数 m_dies.hole が NULL か 0 の型は 1 穴として計算し、「穴数」の列は空のまま（手元の DB では NULL 194 型・0 が 5 型。4〜11 月の押出では 0 穴の型が 4 回だけ）。
 - 型は使えない印（is_disable = 1）の付いていないものを全部出す（期間中に押出の無い型は 0 回）。0 回の型が要らなければ、最後の ORDER BY の前に `HAVING 押出回数 > 0` を足す。
-- 手元の DB で確かめた：押出回数の合計 1,892 回は、期間内の押出の件数と同じ。良品長さの合計 614,487 m も、良品実績と同じ計算で出した合計と合う（差は四捨五入の 1 m だけ）。期間中に押出の無い型は 910 型。
 
 ```sql
 SET @from = '2026-04-01';
@@ -7947,11 +7948,13 @@ SET @to   = '2026-12-01';
 SELECT
     d.die_number                                   AS 型番号,
     pn.production_number                           AS 品番,
+    NULLIF(d.hole, 0)                              AS 穴数,
     COUNT(x.press_id)                              AS 押出回数,
     IFNULL(SUM(x.billet_qty), 0)                   AS ビレット本数,
     IFNULL(SUM(x.work_qty), 0)                     AS 押出本数,
     IFNULL(SUM(x.ng_qty), 0)                       AS NG本数,
-    ROUND(IFNULL(SUM(x.work_qty * x.len_mm), 0) / 1000, 1)                AS 押出長さ_m,
+    ROUND(IFNULL(SUM(x.work_qty * x.len_mm), 0) / IFNULL(NULLIF(d.hole, 0), 1) / 1000, 1) AS 押出長さ_m,
+    ROUND(IFNULL(SUM(x.work_qty * x.len_mm), 0) / 1000, 1)                AS 製品長さ_m,
     ROUND(IFNULL(SUM((x.work_qty - x.ng_qty) * x.len_mm), 0) / 1000, 1)   AS 良品長さ_m,
     MIN(x.press_date_at)                           AS 最初の押出日,
     MAX(x.press_date_at)                           AS 最後の押出日
@@ -7985,6 +7988,6 @@ LEFT JOIN (
       AND p.billet_size > 0
 ) x ON x.dies_id = d.id
 WHERE IFNULL(d.is_disable, 0) = 0
-GROUP BY d.id, d.die_number, pn.production_number
+GROUP BY d.id, d.die_number, pn.production_number, d.hole
 ORDER BY 押出長さ_m DESC, d.die_number;
 ```
