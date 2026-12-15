@@ -817,6 +817,7 @@
 
             document.getElementById("overall_result").value =
               ins.overall_result || "";
+            for(const id of ["dimension_result","shape_result","overall_result"]){const el=document.getElementById(id);el.dataset.result=el.value;}
 
             document.getElementById("memo").value  = ins.memo  || "";
             document.getElementById("cmm").value   = ins.cmm   || "";
