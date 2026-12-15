@@ -22,6 +22,7 @@ $sql = "
         h.die_handover_at,
         h.mass_production_start_at,
         pn.change_notice_no AS production_site_change_notice,   -- 切替業連 No. は品番ごと（2026-11-25 に m_production_numbers へ移した）
+        IFNULL(bt.billet_total, 0) AS billet_total,   -- 投入ビレット本数（この型のこれまでの押出の actual_billet_quantities の合計）
         h.dimensional_inspection_by,
         h.bcp_flag,
         h.die_transfer_ready_flag,
@@ -36,8 +37,15 @@ $sql = "
         FROM t_die_handover th
         JOIN (SELECT die_id, MIN(id) AS first_id FROM t_die_handover GROUP BY die_id) f ON f.first_id = th.id
     ) ha ON ha.die_id = d.id
+    LEFT JOIN (
+        SELECT dies_id, SUM(IFNULL(actual_billet_quantities, 0)) AS billet_total
+        FROM t_press
+        GROUP BY dies_id
+    ) bt ON bt.dies_id = d.id
     ORDER BY d.die_number
 ";
 
-$stmt = $pdo->query($sql);
-echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
+$rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+foreach ($rows as &$r) $r["billet_total"] = (int)$r["billet_total"];   // 並べ替えが数字の大きさでできるように
+unset($r);
+echo json_encode($rows);

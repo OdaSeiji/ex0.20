@@ -537,6 +537,9 @@
 						<th data-col="production_site_change_notice" data-key="col_notice">
 							切替業連 No. <span class="sort-icon"></span>
 						</th>
+						<th data-col="billet_total" data-key="col_billet">
+							投入ビレット本数 <span class="sort-icon"></span>
+						</th>
 						<th data-col="dimensional_inspection_by" data-key="col_inspector">
 							寸法検査担当者 <span class="sort-icon"></span>
 						</th>
@@ -607,6 +610,8 @@
 					col_handover: '金型移管日',
 					col_prod_start: '量産開始日',
 					col_notice: '切替業連 No.',
+					col_billet: '投入ビレット本数',
+					billet_title: 'この型でこれまでに押出したビレットの本数（押出日報の合計）',
 					col_inspector: '寸法検査担当者',
 					col_bcp: 'BCP',
 					col_ready: '移管準備完了',
@@ -666,6 +671,8 @@
 					col_handover: 'NGÀY IKAN',
 					col_prod_start: 'NGÀY BẮT ĐẦU SX',
 					col_notice: 'SỐ VOL',
+					col_billet: 'SỐ PHÔI ĐÃ ĐÙN',
+					billet_title: 'Tổng số phôi đã đùn bằng khuôn này (tổng từ báo cáo đùn)',
 					col_inspector: 'NGƯỜI PIC KT',
 					col_bcp: 'BCP',
 					col_ready: 'HOÀN TẤT CHUẨN BỊ IKAN',
@@ -907,6 +914,7 @@
           ${makeDateCell('die_handover_at', dieId, row.id, row.die_handover_at)}
           ${makeDateCell('mass_production_start_at', dieId, row.id, row.mass_production_start_at)}
           <td class="mono">${row.production_site_change_notice ?? ''}</td>
+          <td class="mono" style="text-align:right" title="${t.billet_title}">${row.billet_total ? Number(row.billet_total).toLocaleString() : ''}</td>
           <td class="mono">${row.dimensional_inspection_by ?? ''}</td>
           <td>${flag(row.bcp_flag)}</td>
           <td>${flag(row.die_transfer_ready_flag)}</td>
@@ -1219,6 +1227,7 @@
 					'金型移管日',
 					'量産開始日',
 					'切替業連 No.',
+					'投入ビレット本数',
 					'寸法検査担当者',
 					'BCP',
 					'移管準備完了',
@@ -1237,6 +1246,7 @@
 					'Ngày bàn giao',
 					'Ngày bắt đầu SX',
 					'Số VOL',
+					'Số phôi đã đùn',
 					'Người KT KT',
 					'BCP',
 					'Hoàn tất CB BG',
@@ -1255,6 +1265,7 @@
 					fmtDateCSV(r.die_handover_at),
 					fmtDateCSV(r.mass_production_start_at),
 					r.production_site_change_notice ?? '',
+					r.billet_total || '',
 					r.dimensional_inspection_by ?? '',
 					r.bcp_flag ? '●' : '',
 					r.die_transfer_ready_flag ? '●' : '',

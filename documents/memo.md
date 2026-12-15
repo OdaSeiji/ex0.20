@@ -7991,3 +7991,7 @@ WHERE IFNULL(d.is_disable, 0) = 0
 GROUP BY d.id, d.die_number, pn.production_number, d.hole
 ORDER BY 押出長さ_m DESC, d.die_number;
 ```
+
+## 型検進捗管理に「投入ビレット本数」の列（Claude、12/15）
+- die_handover_progress.html の「切替業連 No.」の右。その型でこれまでに押出したビレットの本数（t_press.actual_billet_quantities の合計、期間なし・全部）。0 本は空欄。並べ替えでき、CSV にも入る。
+- PHP：die_handover_progress_php/get_list.php に billet_total を足した（数字で並ぶように int にして返す）。
