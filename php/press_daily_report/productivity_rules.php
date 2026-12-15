@@ -80,10 +80,16 @@ function ppValidate($pdo,&$p,$time,$bundle,$rack,$work,$pull,$cut,$staff,$reason
  $note=(string)($p['special_note']??'');$note=preg_replace('/(?:\r?\n)?\[PP_CYCLE\][^\r\n]*$/u','',$note);
  if($slow||$fast){
    $reason=is_string($reason)?trim(preg_replace('/\s+/u',' ',$reason)):'';
-   if(!preg_match('/^\[PP-4M-(?:MAN|MACHINE|METHOD)\] (\S.*)$/uD',$reason,$parts)){
+   $causePattern=$fast?'(?:4M-(?:MAN(?:-HANDLING|-TEAM)?|MACHINE(?:-EQUIPMENT|-DIE)?|METHOD(?:-RAM|-CONDITION|-OPERATION)?|MATERIAL)|OTHER)':'4M-(?:MAN|MACHINE|METHOD)';
+   if(!preg_match('/^\[PP-'.$causePattern.'\] (\S.*)$/uD',$reason,$parts)){
      ppError('主な要因を1つ選択し、詳細を入力してください。','Chọn một nguyên nhân chính và nhập giải thích chi tiết.');
    }
-   if(strlen($parts[1])>600)ppError('理由が長すぎます','Lý do quá dài');
+   $detail=$parts[1];
+   if($fast&&strpos($detail,'[PP-QC-')===0){
+     if(!preg_match('/^\[PP-QC-(?:PENDING|OK|NG)\] (\S.*)$/uD',$detail,$qcParts))ppError('品質確認状況・詳細が不正です','Trạng thái chất lượng hoặc giải thích không hợp lệ');
+     $detail=$qcParts[1];
+   }elseif(!$fast&&strpos($detail,'[PP-QC-')===0)ppError('理由が不正です','Lý do không hợp lệ');
+   if(strlen($detail)>600)ppError('理由が長すぎます','Lý do quá dài');
    $note=rtrim($note).($note!==''?"\n":'').sprintf('[PP_CYCLE] ID %d: %.4f -> %.4f min/B; %s',$ref['id'],$ref['cycle_minutes'],$c['cycle_minutes'],$reason);}
  $q=$pdo->query("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='t_press' AND COLUMN_NAME='special_note'");$max=$q->fetchColumn();if($max&&function_exists('mb_strlen')&&mb_strlen($note,'UTF-8')>(int)$max)ppError('特記事項が長すぎます','Ghi chú vượt dung lượng hiện tại');
  $p['special_note']=$note;

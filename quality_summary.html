@@ -659,6 +659,9 @@ stat_press: '押出数',
 					col_time: '正味押出時間（h）',
 					col_note: '特記事項',
 					col_cycle_note: '押出サイクルの理由',
+					cycle_qc_pending: '[品質：未確認]',
+					cycle_qc_ok: '[品質：OK]',
+					cycle_qc_ng: '[品質：異常あり]',
 					col_qnote: '品質メモ',
 				},
 				vi: {
@@ -724,6 +727,9 @@ stat_press: 'Số lần ép',
 					col_time: 'Thời gian ép thực (h)',
 					col_note: 'Ghi chú',
 					col_cycle_note: 'Giải thích năng suất',
+					cycle_qc_pending: '[Chất lượng: chưa xác nhận]',
+					cycle_qc_ok: '[Chất lượng: OK]',
+					cycle_qc_ng: '[Chất lượng: bất thường]',
 					col_qnote: 'Ghi chú chất lượng',
 				},
 			};
@@ -1200,7 +1206,9 @@ stat_press: 'Số lần ép',
 				const notes = splitPressNote(r.special_note);
 				document.getElementById('notePopText').innerHTML =
 					sec('special', 'col_note', notes.special) +
-					sec('cycle', 'col_cycle_note', notes.cycle) +
+					sec('cycle', 'col_cycle_note', notes.cycle.replace(/\[PP-QC-(PENDING|OK|NG)\]/g, (_,status)=>({
+						PENDING:t('cycle_qc_pending'),OK:t('cycle_qc_ok'),NG:t('cycle_qc_ng')
+					})[status])) +
 					sec('quality', 'col_qnote', r.quality_note);
 				pop.style.display = 'block';
 				// クリック位置の下に出す（画面からはみ出す場合は内側へ）
