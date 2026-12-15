@@ -265,6 +265,8 @@
       .measure-status button,.measure-add,.measure-remove{font:inherit;font-size:11px;cursor:pointer;border:1px solid #d4dfe9;background:white;color:#53677a;border-radius:4px;padding:4px 8px}
       .measure-status button[aria-pressed=true][data-result=OK]{background:#e0f2e5;border-color:#7db98f;color:#17683b;font-weight:bold}
       .measure-status button[aria-pressed=true][data-result=NG]{background:#fce7e7;border-color:#d87979;color:#a92323;font-weight:bold}
+      .measure-status button[data-result="GO"],.measure-status button[data-result="NO GO"]{min-width:49px;white-space:nowrap}
+      .measure-status button[aria-pressed=true][data-result="GO"],.measure-status button[aria-pressed=true][data-result="NO GO"]{background:#e5f1ff;border-color:#247ac4;color:#125a9c;font-weight:bold}
       .measure-add{margin-top:4px;color:#1769aa;padding:3px 7px}
       .measure-remove{padding:3px 5px}
       .measure-legacy{white-space:pre-wrap;overflow-wrap:anywhere;color:#755522;font-size:11px;background:#fff7e7;padding:5px;margin:4px 0}
@@ -696,7 +698,7 @@
       const measureSpecs={
         cmm:{title:["CMM","CMM"],rows:[["Hole max","穴 最大","Lỗ max"],["Hole min","穴 最小","Lỗ min"],["Flatness","平面度","Độ phẳng"]]},
         lm_im:{title:["LM/IM","LM/IM"],rows:[["Result","判定","Kết quả"]]},
-        gage:{title:["Gage","Gage"],rows:[["Result","判定","Kết quả"]]},
+        gage:{title:["ゲージ（センサー溝）","Gauge – Rãnh cảm biến"],rows:[]},
         surface_roughness:{title:["表面粗さ","Độ nhám bề mặt"],rows:[["Rz","Rz","Rz",true]]},
         diesmark:{title:["Diesmark","Diesmark"],rows:[["Result","判定","Kết quả"]]}
       };
@@ -704,7 +706,7 @@
       const mt=(ja,vi)=>(localStorage.getItem("lang")||"ja")==="vi"?vi:ja;
       function measureInit(){
         for(const [key,spec] of Object.entries(measureSpecs)){
-          measureState[key]={rows:spec.rows.map(([id,ja,vi,value])=>({id,ja,vi,hasValue:!!value,result:"",value:""})),legacy:""};
+          measureState[key]={rows:key==="gage"?[{custom:true,name:"",result:""}]:spec.rows.map(([id,ja,vi,value])=>({id,ja,vi,hasValue:!!value,result:"",value:""})),legacy:""};
         }
         measureRender();
       }
@@ -719,7 +721,7 @@
           for(const row of state.rows){
             const line=document.createElement("div");line.className="measure-row";
             if(row.custom){
-              const input=document.createElement("input");input.className="measure-custom";input.maxLength=60;input.placeholder=mt("測定寸法名","Tên kích thước");input.value=row.name||"";input.setAttribute("aria-label",input.placeholder);
+              const input=document.createElement("input");input.className="measure-custom";input.maxLength=60;input.placeholder=key==="gage"?mt("溝名称","Tên rãnh cảm biến"):mt("測定寸法名","Tên kích thước");input.value=row.name||"";input.setAttribute("aria-label",input.placeholder);
               input.oninput=()=>row.name=input.value;line.append(input);
             }else{
               const label=document.createElement("span");label.className="measure-name";label.textContent=mt(row.ja,row.vi);line.append(label);
@@ -728,20 +730,32 @@
               const input=document.createElement("input");input.className="measure-value";input.maxLength=20;input.placeholder="µm";input.value=row.value||"";input.setAttribute("aria-label","Rz (µm)");input.oninput=()=>row.value=input.value;line.append(input);
             }
             const buttons=document.createElement("div");buttons.className="measure-status";
-            for(const result of ["OK","NG"]){
-              const b=document.createElement("button");b.type="button";b.dataset.result=result;b.textContent=result;b.setAttribute("aria-label",(row.custom?mt("その他","Khác"):mt(row.ja,row.vi))+" "+result);b.setAttribute("aria-pressed",String(row.result===result));
+            for(const result of key==="gage"?["GO","NO GO"]:["OK","NG"]){
+              const b=document.createElement("button");b.type="button";b.dataset.result=result;b.textContent=result;b.setAttribute("aria-label",(row.custom?(key==="gage"?(row.name||mt("溝","Rãnh")):mt("その他","Khác")):mt(row.ja,row.vi))+" "+result);b.setAttribute("aria-pressed",String(row.result===result));
               b.onclick=()=>{row.result=row.result===result?"":result;for(const x of buttons.children)x.setAttribute("aria-pressed",String(x.dataset.result===row.result));};buttons.append(b);
             }
             line.append(buttons);
-            if(row.custom){const del=document.createElement("button");del.type="button";del.className="measure-remove";del.textContent="×";del.setAttribute("aria-label",mt("削除","Xóa dòng"));del.onclick=()=>{state.rows=state.rows.filter(x=>x!==row);measureRender();};line.append(del);}
+            if(row.custom){const del=document.createElement("button");del.type="button";del.className="measure-remove";del.textContent="×";del.setAttribute("aria-label",mt("削除","Xóa dòng"));del.onclick=()=>{state.rows=state.rows.filter(x=>x!==row);if(key==="gage"&&!state.rows.length)state.rows.push({custom:true,name:"",result:""});measureRender();};line.append(del);}
             group.append(line);
           }
-          const add=document.createElement("button");add.type="button";add.className="measure-add";add.textContent=mt("+ その他","+ Khác");add.onclick=()=>{state.rows.push({custom:true,name:"",result:""});measureRender();const inputs=group.querySelectorAll("input.measure-custom");const current=grid.children[Object.keys(measureSpecs).indexOf(key)];current.querySelector(".measure-row:last-of-type input.measure-custom")?.focus();};group.append(add);grid.append(group);
+          const add=document.createElement("button");add.type="button";add.className="measure-add";add.textContent=key==="gage"?mt("+ 溝を追加","+ Thêm rãnh"):mt("+ その他","+ Khác");add.onclick=()=>{state.rows.push({custom:true,name:"",result:""});measureRender();const current=grid.children[Object.keys(measureSpecs).indexOf(key)];const inputs=current.querySelectorAll("input.measure-custom");inputs[inputs.length-1]?.focus();};group.append(add);grid.append(group);
         }
       }
       function measureDecode(key,raw){
         const state=measureState[key];raw=String(raw??"");
         if(!raw)return;
+        if(key==="gage"){
+          // Never infer GO/NO GO from an old OK/NG judgement.
+          if(!raw.startsWith("[QC]\n")){state.legacy=raw;return;}
+          const rows=[];
+          for(const line of raw.slice(5).split("\n")){
+            const m=/^Groove: (.+) = (GO|NO GO)$/.exec(line);
+            if(!m){state.legacy=raw;return;}
+            rows.push({custom:true,name:m[1],result:m[2]});
+          }
+          if(rows.length)state.rows=rows;
+          return;
+        }
         if(!raw.startsWith("[QC]\n")){
           if(/^(OK|NG)$/.test(raw)&&state.rows.some(x=>x.id==="Result"))state.rows.find(x=>x.id==="Result").result=raw;
           else state.legacy=raw;
@@ -765,11 +779,13 @@
         const lines=[];
         for(const row of state.rows){
           const name=(row.name||"").trim(),value=(row.value||"").trim();
-          if(row.custom&&(name||row.result)&&(!name||!row.result))throw Error(mt("その他の名称と判定を入力してください。","Nhập tên kích thước khác và chọn OK/NG."));
+          if(row.custom&&(name||row.result)&&(!name||!row.result))throw Error(key==="gage"?mt("溝名称とGO/NO GOを入力してください。","Nhập tên rãnh và chọn GO/NO GO."):mt("その他の名称と判定を入力してください。","Nhập tên kích thước khác và chọn OK/NG."));
+          if(row.result&&!(key==="gage"?["GO","NO GO"]:["OK","NG"]).includes(row.result))throw Error(mt("判定が不正です。","Kết quả không hợp lệ."));
+          if(name&&/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));
           if(row.hasValue&&value&&!row.result)throw Error(mt("Rzの判定を選択してください。","Chọn OK/NG cho Rz."));
           if(row.hasValue&&value&&!/^\d+(?:[.,]\d+)?$/.test(value))throw Error(mt("Rzは数値を入力してください。","Rz phải là số (µm)."));
           if(!row.result)continue;
-          lines.push(row.custom?"Other: "+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
+          lines.push(row.custom?(key==="gage"?"Groove: ":"Other: ")+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
         }
         if(!lines.length)return state.legacy||"";
         const result="[QC]\n"+lines.join("\n");
