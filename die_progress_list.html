@@ -492,6 +492,123 @@
         background: #0078d4;
         color: #fff;
       }
+
+      body{padding:12px;background:#eef2f6;color:#20364a}
+      .container{max-width:none;padding:14px 16px;box-shadow:none;border:1px solid #dce3eb}
+      h1{font-size:20px;margin:0 0 12px}
+      .progress-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+      .progress-toolbar label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+      .progress-toolbar input,.progress-toolbar select{height:30px;border:1px solid #b8c7d5;border-radius:4px;padding:4px 8px;background:white;color:#20364a}
+      .progress-toolbar input{width:170px}
+      .step-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:10px 0}
+      .step-filter button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-height:55px;padding:8px;border:1px solid #d7e1ec;border-radius:6px;color:#40566d;background:#fff;font-size:11px}
+      .step-filter button.active{border-color:#1876c8;background:#e8f3ff;color:#125a9c}
+      .step-filter button strong{font-size:21px;line-height:1;color:#20364a}
+      .step-filter button[data-step="overdue"] strong{color:#b42318}
+      .progress-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#53677a;margin:8px 0}
+      #progressError{color:#b42318}
+      .progress-table-wrap{overflow:auto;max-height:calc(100vh - 270px);min-height:220px;border:1px solid #d5dee8;border-radius:5px}
+      #progressTable{margin:0;min-width:1350px;table-layout:fixed;font-size:12px;border-collapse:separate;border-spacing:0}
+      #progressTable th,#progressTable td{box-sizing:border-box;padding:5px 4px;border-bottom:1px solid #e1e7ee;border-right:1px solid #e7edf3;vertical-align:middle;line-height:1.3;overflow-wrap:anywhere}
+      #progressTable th{background:#eaf1f8;font-size:11px;height:40px}
+      #progressTable td{height:34px;background:#fff}
+      #progressTable tbody tr:nth-child(even) td{background:#f7f9fc}
+      #progressTable tbody tr:hover td{background:#edf5ff}
+      #progressTable td:nth-child(n){min-width:0}
+      #progressTable :is(th,td):nth-child(1){width:82px}
+      #progressTable :is(th,td):nth-child(2){width:145px;text-align:left}
+      #progressTable :is(th,td):nth-child(10){width:120px}
+      #progressTable :is(th,td):nth-child(13){width:75px}
+      #progressTable :is(th,td):nth-child(15){width:125px}
+      #progressTable td:nth-child(15) .btn{width:100%;padding:5px 4px;font-size:11px}
+      #progressTable .badge{height:24px;min-width:30px;padding:0 6px;border-radius:4px;font-size:11px}
+      #progressTable .badge.none{background:#e7edf3;color:#718096}
+      #progressTable .badge.ok{background:#e4f4e9;color:#17683b}
+      #progressTable .badge.ok svg path{stroke:#17683b}
+      #progressTable .badge.pending{background:#fff1d6;color:#855400}
+      #progressTable .badge[onclick]{cursor:pointer}
+      #progressTable .die-number{letter-spacing:0;font-weight:600;font-family:inherit}
+      #progressTable .pressing-type{font-size:16px}
+      #progressTable .condition-badge{white-space:normal}
+      #progressTable tbody td.overdue{color:#b42318;font-weight:bold;background:#fff0ed}
+      #progressTable td.empty{height:90px;text-align:center;color:#6b7d8f}
+      .progress-pager{display:flex;align-items:center;gap:6px}
+      .progress-pager button{border:1px solid #c6d3df;background:white;color:#284b70;border-radius:4px;padding:5px 10px;cursor:pointer}
+      .progress-pager button:disabled{opacity:.45;cursor:default}
+      .preview-wide{max-width:calc(100vw - 32px)}
+      @media(max-width:650px){body{padding:5px}.container{padding:8px}h1{font-size:17px;margin-top:45px}.progress-table-wrap{max-height:60vh}}
+
+      #previewModal{align-items:center;justify-content:center;padding:16px;background:rgba(21,35,50,.48)}
+      .preview-shell{display:flex;flex-direction:column;width:min(940px,100%);max-height:calc(100vh - 32px);background:#fff;border:1px solid #d6e0e9;border-radius:10px;overflow:hidden;box-shadow:0 16px 48px #15283b33}
+      .preview-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #e3e9ef;gap:12px}
+      .preview-kicker{font-size:12px;color:#526b81;font-weight:600}
+      #previewTitle{font-size:20px;color:#20364a;margin:4px 0 0}
+      .preview-close{border:1px solid #d7e1eb;background:#fff;border-radius:5px;width:34px;height:34px;font-size:24px;color:#4c6275;cursor:pointer}
+      .preview-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:9px 20px;border-bottom:1px solid #e3e9ef;background:#f5f8fb}
+      .preview-tabs button{font:inherit;font-size:12px;padding:7px 11px;background:#fff;border:1px solid #cfdbe6;border-radius:5px;color:#40576d;cursor:pointer}
+      .preview-tabs button[aria-current="step"]{background:#e5f1ff;border-color:#247ac4;color:#125a9c;font-weight:bold}
+      .preview-tabs button:disabled{opacity:.5;cursor:default}
+      .preview-scroll{padding:16px 20px;overflow:auto;min-height:120px}
+      .preview-scroll h3{font-size:13px;margin:0 0 10px;color:#294a67}
+      .pv-section{border:1px solid #dce4ed;border-radius:6px;padding:12px 14px;margin-bottom:12px}
+      .pv-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px}
+      .pv-field{min-width:0}
+      .pv-field.wide{grid-column:1/-1}
+      .pv-label{font-size:11px;color:#64788b;display:block;margin-bottom:4px}
+      .pv-value{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:#20364a;line-height:1.5}
+      .pv-field.wide .pv-value{background:#f5f8fb;border:1px solid #e5ebf1;padding:8px 10px;border-radius:4px;min-height:34px}
+      .pv-value.pv-ok,.pv-value.pv-ng,.pv-value.pv-pending{display:inline-block;padding:3px 9px;border-radius:4px;font-weight:600}
+      .pv-ok{background:#e4f4e9;color:#17683b}.pv-ng{background:#fce7e7;color:#a92323}.pv-pending{background:#fff1d6;color:#855400}
+      #previewStatus{font-size:13px;color:#5a7186;padding:8px 0}
+      #previewStatus:empty{display:none}
+      #previewStatus[data-error="true"]{color:#b42318}
+      .preview-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid #e3e9ef;background:#fff}
+      #previewFooterNote{margin-right:auto;font-size:11px;color:#64788b}
+      #previewEdit:disabled{opacity:.5;cursor:default}
+      #previewAttachments{border:1px solid #dce4ed;border-radius:6px;padding:12px 14px}
+      #previewAttachments[hidden],#previewRetry[hidden]{display:none!important}
+      #pv_files{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;padding:0}
+      .pv-file{display:flex;flex-direction:column;gap:5px;text-align:left;border:1px solid #dce4ed;border-radius:5px;overflow:hidden;background:#fff;color:#294a67;text-decoration:none;cursor:pointer;padding:6px;min-width:0;font:inherit}
+      .pv-file img{width:100%;height:98px;object-fit:contain;background:#f2f5f8}
+      .pv-file-icon{display:grid;place-items:center;height:75px;background:#f1f5f9;font-weight:bold;font-size:16px}
+      .pv-file-name{font-size:11px;overflow-wrap:anywhere}
+      #imgModal{z-index:10001!important}
+      @media(max-width:650px){#previewModal{padding:5px}.preview-shell{max-height:calc(100vh - 10px)}.preview-header,.preview-scroll,.preview-footer,.preview-tabs{padding:10px}.pv-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-tabs button{padding:6px;font-size:11px}}
+      .die-editor{width:min(1120px,calc(100vw - 24px));height:min(850px,calc(100vh - 24px));max-width:none;max-height:none;border:1px solid #d3dfe9;padding:0;border-radius:10px;box-shadow:0 18px 55px #1b33494d;background:#fff;overflow:hidden}
+      .die-editor[open]{display:flex;flex-direction:column}
+      .die-editor::backdrop{background:rgba(21,35,50,.52)}
+      .die-editor-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid #dce4ed}
+      #dieEditorContext{font-size:12px;color:#52718c;font-weight:600}
+      #dieEditorTitle{font-size:18px;margin:4px 0 0;color:#233e57}
+      #dieEditorClose{width:34px;height:34px;border:1px solid #d5dfe8;background:white;color:#4b657c;border-radius:5px;font-size:24px;cursor:pointer}
+      #dieEditorFrame{width:100%;flex:1;min-height:0;border:0;background:#f1f5f9}
+      .preview-shell{width:min(1100px,100%);max-height:calc(100vh - 20px)}
+      .preview-header{padding:9px 14px}
+      #previewTitle{font-size:17px;margin:2px 0 0}
+      .preview-tabs{padding:5px 14px;gap:4px}
+      .preview-tabs button{padding:5px 8px;font-size:11px}
+      .preview-scroll{padding:8px 12px;min-height:0}
+      #previewDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      #previewDetails>.pv-section:first-child{grid-column:1/-1}
+      #previewDetails>.pv-section{min-width:0;margin:0;padding:8px 10px}
+      #previewDetails>.pv-section:only-child{grid-column:1/-1}
+      .preview-scroll h3{font-size:12px;margin:0 0 6px}
+      .pv-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+      #previewDetails>.pv-section:first-child .pv-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .pv-label{margin-bottom:2px}
+      .pv-value{font-size:12px;line-height:1.35}
+      .pv-field.wide .pv-value{padding:5px 7px;min-height:26px}
+      #previewAttachments{margin-top:6px;padding:8px 10px}
+      #pv_files{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
+      .pv-file{padding:3px;gap:3px}
+      .pv-file img{height:58px}
+      .pv-file-icon{height:44px;font-size:13px}
+      .preview-footer{padding:7px 12px}
+      .die-editor{width:min(1360px,calc(100vw - 16px));height:min(920px,calc(100vh - 16px))}
+      .die-editor-header{padding:6px 12px}
+      #dieEditorTitle{font-size:16px;margin:2px 0 0}
+      #dieEditorClose{height:30px;width:30px}
+      @media(max-width:650px){#previewDetails{grid-template-columns:1fr}#previewDetails>.pv-section:first-child .pv-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-scroll{padding:6px}}
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
   </head>
@@ -517,62 +634,34 @@
         </button>
       </div>
 
-      <!-- ステップフィルター -->
-      <div class="step-filter" id="stepFilterArea">
-        <button class="active" onclick="setStepFilter('all', this)" data-key="filter_all">すべて</button>
-        <button onclick="setStepFilter('need_inspection', this)" data-key="filter_inspection">測定待ち</button>
-        <button onclick="setStepFilter('need_diagnosis', this)" data-key="filter_diagnosis">診断待ち</button>
-        <button onclick="setStepFilter('need_approval', this)" data-key="filter_approval">診断承認待ち</button>
-        <button onclick="setStepFilter('need_fix_plan', this)" data-key="filter_fix_plan">修理計画待ち</button>
-        <button onclick="setStepFilter('need_fix_report', this)" data-key="filter_fix_report">修理報告待ち</button>
-        <button onclick="setStepFilter('done', this)" data-key="filter_done">完了のみ</button>
-        <button onclick="setStepFilter('not_done', this)" data-key="filter_not_done">未完了のみ</button>
+      <div class="progress-toolbar">
+        <label><span data-key="col_die">金型番号</span><input id="searchDie" type="search" autocomplete="off" placeholder="MX08 / * / ?" aria-label="Die number"></label>
+        <label><span data-key="period_label">期間</span><select id="filterMonths"><option value="1" data-key="period_1m" selected>1ヶ月</option><option value="2" data-key="period_2m">2ヶ月</option><option value="3" data-key="period_3m">3ヶ月</option></select></label>
+        <label><span data-key="col_type">押出種別</span><select id="filterPressingType"><option value="" data-key="filter_all">すべて</option><option value="◎">◎</option><option value="〇" selected>〇</option><option value="●">●</option></select></label>
+        <button class="btn" id="refreshProgress" data-key="refresh">更新</button>
+        <button class="btn btn-secondary" id="clearProgress" data-key="clear_filters">解除</button>
       </div>
-
-      <!-- 一覧テーブル -->
+      <div class="step-filter" id="stepFilterArea">
+        <button data-step="all" class="active" onclick="setStepFilter('all', this)"><span data-key="filter_all"></span><strong>—</strong></button>
+        <button data-step="not_done" class="" onclick="setStepFilter('not_done', this)"><span data-key="filter_not_done"></span><strong>—</strong></button>
+        <button data-step="need_inspection" class="" onclick="setStepFilter('need_inspection', this)"><span data-key="filter_inspection"></span><strong>—</strong></button>
+        <button data-step="need_diagnosis" class="" onclick="setStepFilter('need_diagnosis', this)"><span data-key="filter_diagnosis"></span><strong>—</strong></button>
+        <button data-step="need_approval" class="" onclick="setStepFilter('need_approval', this)"><span data-key="filter_approval"></span><strong>—</strong></button>
+        <button data-step="need_fix_plan" class="" onclick="setStepFilter('need_fix_plan', this)"><span data-key="filter_fix_plan"></span><strong>—</strong></button>
+        <button data-step="need_fix_report" class="" onclick="setStepFilter('need_fix_report', this)"><span data-key="filter_fix_report"></span><strong>—</strong></button>
+        <button data-step="overdue" class="" onclick="setStepFilter('overdue', this)"><span data-key="filter_overdue"></span><strong>—</strong></button>
+        <button data-step="done" class="" onclick="setStepFilter('done', this)"><span data-key="filter_done"></span><strong>—</strong></button>
+      </div>
+      <div class="progress-status"><span id="progressMessage" role="status" aria-live="polite"></span><span id="progressError" role="alert"></span><div class="progress-pager"><button id="progressPrev" aria-label="Previous page">‹</button><span id="progressPage"></span><button id="progressNext" aria-label="Next page">›</button></div></div>
+      <div class="progress-table-wrap">
       <table id="progressTable">
-        <thead>
-          <tr>
-            <th data-key="col_date">
-              押出日
-              <select
-                id="filterMonths"
-                class="die-search"
-                style="margin-left: 6px; width: auto"
-              >
-                <option value="1" data-key="period_1m" selected>1ヶ月</option>
-                <option value="2" data-key="period_2m">2ヶ月</option>
-                <option value="3" data-key="period_3m">3ヶ月</option>
-              </select>
-            </th>
-
-            <th>
-              金型番号
-              <input
-                type="text"
-                id="searchDie"
-                placeholder="検索…"
-                class="die-search"
-              />
-            </th>
-
+        <thead><tr>
+            <th data-key="col_date">押出日</th>
+            <th data-key="col_die">金型番号</th>
             <th data-key="col_watch">重点管理</th>
             <th data-key="col_issue_priority">優先度</th>
 
-            <th data-key="col_type">
-              押出種別
-              <select
-                id="filterPressingType"
-                class="die-search"
-                style="margin-left: 6px; width: 40px"
-              >
-                <option value="">すべて</option>
-                <option value="◎">◎</option>
-                <option value="〇" selected>〇</option>
-                <option value="●">●</option>
-              </select>
-            </th>
-
+            <th data-key="col_type">押出種別</th>
             <th data-key="col_condition">コンディション</th>
 
             <!-- ★ ここから 6 ステップ -->
@@ -590,159 +679,32 @@
         </thead>
         <tbody></tbody>
       </table>
+      </div>
     </div>
 
     <!-- ▼▼▼ プレビューモーダル ▼▼▼ -->
-    <div id="previewModal" class="modal">
-      <div class="modal-content preview-wide">
-        <span class="close" id="previewClose">&times;</span>
-
-        <!-- タイトル -->
-        <h2 id="previewTitle"></h2>
-
-        <div class="preview-grid">
-          <!-- 左カラム：基本情報 -->
-          <div class="preview-card">
-            <h3 data-key="preview_basic_info">基本情報</h3>
-
-            <p id="pv_fp_die_row" style="display:none">
-              <strong>押出金型</strong>：
-              <span id="pv_fp_die"></span>
-            </p>
-
-            <p id="pv_fp_press_date_row" style="display:none">
-              <strong>押出日</strong>：
-              <span id="pv_fp_press_date"></span>
-            </p>
-
-            <p id="pv_date_row">
-              <strong data-key="label_date">日付</strong>：
-              <span id="pv_date"></span>
-            </p>
-
-            <p id="pv_staff_row">
-              <strong data-key="label_staff">担当者</strong>：
-              <span id="pv_staff"></span>
-            </p>
-
-            <p id="pv_input_staff_row" style="display:none">
-              <strong data-key="label_input_staff">入力者</strong>：
-              <span id="pv_input_staff"></span>
-            </p>
-
-            <p id="pv_die_row">
-              <strong data-key="label_die">金型番号</strong>：
-              <span id="pv_die"></span>
-            </p>
-
-            <p id="pv_press_row">
-              <strong data-key="label_press">プレス番号</strong>：
-              <span id="pv_press"></span>
-            </p>
-          </div>
-
-          <!-- 右カラム：判定情報 -->
-          <div class="preview-card">
-            <h3 data-key="preview_judgement">判定</h3>
-
-            <p id="pv_dim_row">
-              <strong data-key="label_dim">寸法判定</strong>：
-              <span id="pv_dim"></span>
-            </p>
-
-            <p id="pv_shape_row">
-              <strong data-key="label_shape">形状判定</strong>：
-              <span id="pv_shape"></span>
-            </p>
-
-            <p id="pv_overall_row">
-              <strong data-key="label_overall">総合判定</strong>：
-              <span id="pv_overall"></span>
-            </p>
-
-            <p id="pv_cmm_row">
-              <strong>CMM</strong>：
-              <span id="pv_cmm"></span>
-            </p>
-
-            <p id="pv_lm_im_row">
-              <strong>LM/IM</strong>：
-              <span id="pv_lm_im"></span>
-            </p>
-
-            <p id="pv_gage_row">
-              <strong>Gage</strong>：
-              <span id="pv_gage"></span>
-            </p>
-
-            <p id="pv_surface_roughness_row">
-              <strong>表面粗さ</strong>：
-              <span id="pv_surface_roughness" style="white-space: pre-wrap;"></span>
-            </p>
-
-            <p id="pv_diesmark_row">
-              <strong>Diesmark</strong>：
-              <span id="pv_diesmark"></span>
-            </p>
-
-            <!-- フェーズ移行（診断専用） -->
-            <p id="pv_advance_row" style="display:none;">
-              <strong data-key="label_advance">フェーズ移行</strong>：
-              <span id="pv_advance"></span>
-            </p>
-
-            <!-- 対策（診断・修理で使用） -->
-            <p id="pv_action_row">
-              <strong data-key="label_action">対策</strong>：
-              <span id="pv_action"></span>
-            </p>
-
-            <p id="pv_condition_row">
-              <strong data-key="label_condition">条件変更</strong>：
-              <span id="pv_condition"></span>
-            </p>
-
-            <p id="pv_memo_row">
-              <strong data-key="label_memo">メモ</strong>：
-              <span id="pv_memo"></span>
-            </p>
-          </div>
-        </div>
-
-        <!-- 診断専用：承認情報 -->
-        <div
-          id="previewApprovalBlock"
-          class="preview-card"
-          style="display: none"
-        >
-          <h3 data-key="preview_approval">承認情報</h3>
-          <p>
-            <strong data-key="label_approval">承認状態</strong>：
-            <span id="pv_approval"></span>
-          </p>
-        </div>
-
-        <!-- 修理結果（修理報告専用） -->
-        <p id="pv_result_row" style="display: none">
-          <strong>結果</strong>：
-          <span id="pv_result"></span>
-        </p>
-
-        <!-- 添付ファイル -->
-        <h3 data-key="preview_files">添付ファイル</h3>
-        <div class="preview-files" id="pv_files"></div>
-
-        <!-- ★ 修正ボタン（測定・診断どちらでも使える） -->
-        <div id="previewEditArea" style="text-align: right; margin-top: 20px">
-          <button
-            class="btn-edit"
-            data-key="btn_edit"
-            onclick="editPreviewData()"
-          >
-            ✏️ 修正する
-          </button>
-        </div>
-      </div>
+    <dialog id="dieEditorDialog" class="die-editor" aria-labelledby="dieEditorTitle">
+      <header class="die-editor-header"><div><div id="dieEditorContext"></div><h2 id="dieEditorTitle"></h2></div><button type="button" id="dieEditorClose" aria-label="Close">×</button></header>
+      <iframe id="dieEditorFrame" title="Die workflow form"></iframe>
+    </dialog>
+    <div id="previewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <section class="preview-shell">
+        <header class="preview-header">
+          <div><div class="preview-kicker" id="previewContext"></div><h2 id="previewTitle"></h2></div>
+          <button type="button" id="previewClose" class="preview-close" aria-label="Close">×</button>
+        </header>
+        <nav id="previewTabs" class="preview-tabs" aria-label="Progress"></nav>
+        <main class="preview-scroll" id="previewScroll">
+          <div id="previewStatus" role="status" aria-live="polite"></div>
+          <div id="previewDetails"></div>
+          <section id="previewAttachments" hidden><h3 id="previewFilesTitle"></h3><div class="preview-files" id="pv_files"></div></section>
+        </main>
+        <footer class="preview-footer">
+          <span id="previewFooterNote"></span>
+          <button type="button" id="previewRetry" class="btn btn-secondary" hidden></button>
+          <button type="button" id="previewEdit" class="btn" onclick="editPreviewData()" disabled></button>
+        </footer>
+      </section>
     </div>
 
     <!-- ▲▲▲ プレビューモーダルここまで ▲▲▲ -->
@@ -793,6 +755,7 @@
     </div>
     <!-- ▲▲▲ 画像拡大モーダルここまで ▲▲▲ -->
 
+    <div id="wildcardTip" class="wildcard-tip" style="display:none" data-key="tip_wildcard"></div>
     <script>
       let currentLang = localStorage.getItem("lang") || "ja";
 
@@ -874,6 +837,7 @@
           filter_fix_report: "修理報告待ち",
           filter_done:       "完了のみ",
           filter_not_done:   "未完了のみ",
+          filter_overdue:"期限超過",period_label:"期間",refresh:"更新",clear_filters:"解除",loading:"読込中…",load_error:"読込失敗。更新を押してください。",empty:"該当データなし",count:"件",redo:"再診断",status_approved:"承認",status_rejected:"却下",status_pending:"未承認",
         },
 
         vi: {
@@ -940,7 +904,8 @@
           filter_fix_plan: "Chờ kế hoạch sửa",
           filter_fix_report: "Chờ báo cáo sửa",
           filter_done:       "Chỉ hoàn tất",
-          filter_not_done:   "Chỉ chưa hoàn tất",
+          filter_not_done:   "Chưa hoàn tất",
+          filter_overdue:"Quá hạn sửa",period_label:"Thời gian",refresh:"Tải lại",clear_filters:"Xóa lọc",loading:"Đang tải…",load_error:"Tải thất bại. Hãy bấm Tải lại.",empty:"Không có dữ liệu phù hợp",count:"lần ép",redo:"Chẩn đoán lại",status_approved:"Đã duyệt",status_rejected:"Từ chối",status_pending:"Chờ duyệt",
         },
       };
 
@@ -958,22 +923,22 @@
       /* ============================================================
           初期ロード
         ============================================================ */
+      let progressPage=0, progressLoadSerial=0, progressLoading=false, progressFailed=false;
+      const progressPageSize=60;
+      window._progressData=[];
       window.onload = function () {
-        const saved = localStorage.getItem("lang") || "ja";
-        setLang(saved);
+        setLang(currentLang);
+        document.getElementById("filterMonths").addEventListener("change",loadProgressList);
+        document.getElementById("filterPressingType").addEventListener("change",()=>renderProgress());
+        document.getElementById("refreshProgress").addEventListener("click",loadProgressList);
+        document.getElementById("clearProgress").addEventListener("click",()=>{
+          document.getElementById("searchDie").value="";
+          document.getElementById("filterPressingType").value="";
+          currentStepFilter="all";renderProgress();
+        });
+        document.getElementById("progressPrev").addEventListener("click",()=>{progressPage=Math.max(0,progressPage-1);renderProgress(true);});
+        document.getElementById("progressNext").addEventListener("click",()=>{progressPage++;renderProgress(true);});
         loadProgressList();
-
-        const monthsFilter = document.getElementById("filterMonths");
-        if (monthsFilter) {
-          monthsFilter.addEventListener("change", loadProgressList);
-        }
-
-        const typeFilter = document.getElementById("filterPressingType");
-        if (typeFilter) {
-          typeFilter.addEventListener("change", () => {
-            renderTable(applyFilters(window._progressData));
-          });
-        }
       };
 
       /* ============================================================
@@ -986,6 +951,7 @@
         document.querySelectorAll("[data-key]").forEach((el) => {
           const key = el.getAttribute("data-key");
           const newText = dict[lang][key];
+          if(newText===undefined)return;
 
           if (el.tagName === "TH") {
             const children = Array.from(el.childNodes);
@@ -1005,106 +971,82 @@
         });
 
         if (window._progressData) {
-          renderTable(applyFilters(window._progressData));
+          renderProgress(true);
         }
       }
 
       /* ============================================================
       進捗リスト読み込み
     ============================================================ */
-      function loadProgressList() {
-        const months = document.getElementById("filterMonths")?.value || "1";
-        fetch(
-          "./php/die_progress_php/get_progress_list.php?months=" +
-            months +
-            "&ts=" +
-            Date.now(),
-        )
-          .then((res) => res.json())
-          .then((data) => {
-            data.forEach((row) => {
-              row.inspected =
-                row.inspected === null ? null : Number(row.inspected);
-              row.diagnosed =
-                row.diagnosed === null ? null : Number(row.diagnosed);
-              row.need_fix =
-                row.need_fix === null ? null : Number(row.need_fix);
-              row.approved =
-                row.approved === null ? null : Number(row.approved);
-
-              row.fix_plan =
-                row.fix_plan === null ? null : Number(row.fix_plan);
-              row.fix_plan_approval =
-                row.fix_plan_approval === null
-                  ? null
-                  : Number(row.fix_plan_approval);
-
-              row.fix_report =
-                row.fix_report === null ? null : Number(row.fix_report);
-              row.fix_report_approval =
-                row.fix_report_approval === null
-                  ? null
-                  : Number(row.fix_report_approval);
-            });
-
-            window._progressData = data;
-            renderTable(applyFilters(data));
-          });
+      async function loadProgressList() {
+        const serial=++progressLoadSerial,months=document.getElementById("filterMonths").value;
+        progressLoading=true;progressFailed=false;window._progressData=[];renderProgress();
+        try{
+          const res=await fetch("./php/die_progress_php/get_progress_list.php?months="+encodeURIComponent(months)+"&ts="+Date.now());
+          if(!res.ok)throw Error("HTTP "+res.status);
+          const data=await res.json();
+          if(!Array.isArray(data))throw Error("Invalid response");
+          if(serial!==progressLoadSerial)return;
+          const keys=["inspected","diagnosed","need_fix","approved","fix_plan","fix_plan_approval","fix_report","fix_report_approval"];
+          window._progressData=data.map(row=>{for(const k of keys)row[k]=row[k]==null?null:Number(row[k]);return row;});
+        }catch(e){if(serial!==progressLoadSerial)return;progressFailed=true;console.error(e);}
+        finally{if(serial===progressLoadSerial){progressLoading=false;renderProgress();}}
       }
-
-      /* ============================================================
-        ステップフィルター
-      ============================================================ */
-      let currentStepFilter = "all";
-
-      function setStepFilter(step, btn) {
-        currentStepFilter = step;
-        document.querySelectorAll(".step-filter button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderTable(applyFilters(window._progressData));
+      let currentStepFilter="all";
+      function setStepFilter(step){currentStepFilter=step;renderProgress();}
+      function progressStage(row){
+        const ng=Number(row.ng_action),repair=ng===2||ng===3;
+        if(!row.inspected)return "need_inspection";
+        if(!row.diagnosed||row.approved===-1)return "need_diagnosis";
+        if(row.approved!==1)return "need_approval";
+        if(ng===1||ng===4)return "done";
+        if(!repair)return "need_diagnosis";
+        if(!row.fix_plan)return "need_fix_plan";
+        if(!row.fix_report)return "need_fix_report";
+        return "done";
       }
-
-      /* ============================================================
-   押出種別フィルター＋ステップフィルター
-============================================================ */
-      function applyFilters(data) {
-        const select = document.getElementById("filterPressingType");
-        const type = select ? select.value : "";
-
-        return data.filter((row) => {
-          const ng = Number(row.ng_action);
-          const needsRepair = ng === 2 || ng === 3;
-
-          // 押出種別フィルター
-          if (type !== "" && row.pressing_symbol !== type) return false;
-
-          // ステップフィルター
-          switch (currentStepFilter) {
-            case "need_inspection":
-              return !row.inspected;
-            case "need_diagnosis":
-              return row.inspected && !row.diagnosed;
-            case "need_approval":
-              return row.diagnosed && row.approved === 0;
-            case "need_fix_plan":
-              return row.approved === 1 && !row.fix_plan && needsRepair;
-            case "need_fix_report":
-              return row.fix_plan && !row.fix_report && needsRepair;
-            case "done":
-              return (
-                ((ng === 1 || ng === 4) && row.approved == 1) ||
-                (needsRepair && row.fix_report)
-              );
-            case "not_done":
-              return !(
-                ((ng === 1 || ng === 4) && row.approved == 1) ||
-                (needsRepair && row.fix_report)
-              );
-            default:
-              return true;
-          }
+      function progressOverdue(row,today){
+        const stage=progressStage(row),due=String(row.plan_completion_date??"").slice(0,10);
+        return stage==="need_fix_report"&&/^\d{4}-\d{2}-\d{2}$/.test(due)&&due!=="0000-00-00"&&due<today;
+      }
+      function localToday(){
+        const d=new Date();
+        return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+      }
+      function applyFilters(data){
+        const type=document.getElementById("filterPressingType").value;
+        const raw=document.getElementById("searchDie").value.trim().toUpperCase();
+        const pattern=Array.from(raw,ch=>ch==="*" ? ".*" : ch==="?" ? "." : "\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0")).join("");
+        const re=raw.includes("*")||raw.includes("?")?new RegExp("^"+pattern,"i"):null;
+        return data.filter(row=>(!type||row.pressing_symbol===type)&&(!raw||(re?re.test(row.die_number??""):String(row.die_number??"").toUpperCase().startsWith(raw))));
+      }
+      function renderProgress(keepPage=false){
+        if(!keepPage)progressPage=0;
+        const today=localToday(),data=applyFilters(window._progressData),counts={all:data.length,not_done:0,overdue:0};
+        const filtered=[];
+        for(const row of data){
+          const stage=progressStage(row),overdue=progressOverdue(row,today);
+          counts[stage]=(counts[stage]||0)+1;
+          if(stage!=="done")counts.not_done++;
+          if(overdue)counts.overdue++;
+          if(currentStepFilter==="all"||currentStepFilter===stage||(currentStepFilter==="not_done"&&stage!=="done")||(currentStepFilter==="overdue"&&overdue))filtered.push(row);
+        }
+        document.querySelectorAll("#stepFilterArea button").forEach(btn=>{
+          btn.classList.toggle("active",btn.dataset.step===currentStepFilter);
+          btn.setAttribute("aria-pressed",String(btn.dataset.step===currentStepFilter));
+          btn.querySelector("strong").textContent=progressLoading||progressFailed?"—":String(counts[btn.dataset.step]||0);
         });
+        const pages=Math.max(1,Math.ceil(filtered.length/progressPageSize));
+        progressPage=Math.min(progressPage,pages-1);
+        const start=progressPage*progressPageSize,d=dict[currentLang];
+        document.getElementById("progressMessage").textContent=progressLoading?d.loading:filtered.length+" "+d.count;
+        document.getElementById("progressError").textContent=progressFailed?d.load_error:"";
+        document.getElementById("progressPage").textContent=(filtered.length?start+1:0)+"–"+Math.min(start+progressPageSize,filtered.length)+" / "+filtered.length;
+        document.getElementById("progressPrev").disabled=progressPage===0;
+        document.getElementById("progressNext").disabled=progressPage+1>=pages;
+        renderTable(filtered.slice(start,start+progressPageSize));
       }
+      const escapeProgress=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 
       /* ============================================================
         テーブル描画（6ステップ対応）
@@ -1112,6 +1054,8 @@
       function renderTable(data) {
         const tbody = document.querySelector("#progressTable tbody");
         tbody.innerHTML = "";
+        if(!data.length){const tr=tbody.insertRow();const td=tr.insertCell();td.colSpan=15;td.className="empty";td.textContent=progressLoading?dict[currentLang].loading:progressFailed?dict[currentLang].load_error:dict[currentLang].empty;return;}
+        const fragment=document.createDocumentFragment(),today=localToday();
 
         /* ------------------------------
           診断承認専用バッジ（3色）
@@ -1119,11 +1063,11 @@
         ------------------------------ */
         const approvalBadge = (flag) =>
           flag === 1
-            ? `<span class="badge ok">承認</span>`
+            ? `<span class="badge ok">${dict[currentLang].status_approved}</span>`
             : flag === -1
-              ? `<span class="badge reject">却下</span>`
+              ? `<span class="badge reject">${dict[currentLang].status_rejected}</span>`
               : flag === 0
-                ? `<span class="badge pending">未承認</span>`
+                ? `<span class="badge pending">${dict[currentLang].status_pending}</span>`
                 : `<span class="badge none">—</span>`;
 
         /* ------------------------------
@@ -1209,9 +1153,10 @@
         ------------------------------ */
         data.forEach((row) => {
           const tr = document.createElement("tr");
+          const id=Number(row.press_id);if(!Number.isSafeInteger(id)||id<1)return;
 
           const watchCell = row.watch_priority
-            ? `<td><span class="watch-badge watch-${row.watch_priority}">${row.watch_priority}</span></td>`
+            ? `<td><span class="watch-badge watch-${escapeProgress(row.watch_priority)}">${escapeProgress(row.watch_priority)}</span></td>`
             : `<td></td>`;
 
           const issuePriorityLabel = {
@@ -1220,26 +1165,26 @@
             3: { ja: "低", vi: "Thấp" },
           };
           const issueCell = row.issue_priority != null
-            ? `<td><span class="issue-badge issue-p${row.issue_priority}">${issuePriorityLabel[row.issue_priority]?.[currentLang] ?? row.issue_priority}</span></td>`
+            ? `<td><span class="issue-badge issue-p${escapeProgress(row.issue_priority)}">${issuePriorityLabel[row.issue_priority]?.[currentLang] ?? escapeProgress(row.issue_priority)}</span></td>`
             : `<td></td>`;
 
           const conditionCell = row.die_condition_id
-            ? `<td><span class="condition-badge condition-${row.die_condition_id}">${row.die_condition_name}</span></td>`
+            ? `<td><span class="condition-badge condition-${escapeProgress(row.die_condition_id)}">${escapeProgress(row.die_condition_name)}</span></td>`
             : `<td></td>`;
 
           tr.innerHTML = `
-            <td>${formatDate(row.press_date)}</td>
-            <td class="die-number">${row.die_number}</td>
+            <td>${escapeProgress(formatDate(row.press_date))}</td>
+            <td class="die-number">${escapeProgress(row.die_number)}</td>
             ${watchCell}
             ${issueCell}
-            <td class="pressing-type">${row.pressing_symbol}</td>
+            <td class="pressing-type">${escapeProgress(row.pressing_symbol)}</td>
             ${conditionCell}
 
             <!-- ★ 測定（プレビュー対応） -->
-            <td>${inspectionBadge(row.inspected, row.press_id)}</td>
+            <td>${inspectionBadge(row.inspected, id)}</td>
 
             <!-- ★ 診断（プレビュー対応） -->
-            <td>${diagnosisBadge(row.diagnosed, row.press_id)}</td>
+            <td>${diagnosisBadge(row.diagnosed, id)}</td>
 
             <!-- フェーズ移行 -->
             <td>${advanceBadge(row.advance_condition)}</td>
@@ -1251,88 +1196,48 @@
             <td>${approvalBadge(row.approved)}</td>
 
             <!-- 修理計画（プレビュー対応） -->
-            <td>${fixPlanBadge(row.fix_plan, row.press_id)}</td>
+            <td>${fixPlanBadge(row.fix_plan, id)}</td>
 
             <!-- 完了予定日 -->
-            <td>${formatCompletionDate(row.plan_completion_date)}</td>
+            <td class="${progressOverdue(row,today)?"overdue":""}">${formatCompletionDate(row.plan_completion_date)}</td>
 
             <!-- 修理報告（プレビュー対応） -->
-            <td>${fixReportBadge(row.fix_report, row.press_id)}</td>
+            <td>${fixReportBadge(row.fix_report, id)}</td>
 
             <!-- 操作 -->
             <td>${renderActionButton(row)}</td>
           `;
 
-          tbody.appendChild(tr);
+          fragment.appendChild(tr);
         });
+        tbody.appendChild(fragment);
       }
 
       /* ============================================================
         操作ボタン（承認なしの新6ステップ対応）
       ============================================================ */
       function renderActionButton(row) {
-        const lang = localStorage.getItem("lang") || "ja";
-        const ng = Number(row.ng_action);
-
-        // console.log("row:", row);
-
-        // ① 測定前
-        if (!row.inspected) {
-          return `<button class="btn" onclick="goInspection(${row.press_id})">${dict[lang].col_action_ins}</button>`;
-        }
-
-        // ② 診断前
-        if (!row.diagnosed) {
-          return `<button class="btn" onclick="goDiagnosis(${row.press_id})">${dict[lang].col_action_diag}</button>`;
-        }
-
-        // ★ ③ 診断承認が「却下」された場合 → 再診断
-        if (row.approved === -1) {
-          return `<button class="btn" onclick="goDiagnosis(${row.press_id})">再診断</button>`;
-        }
-
-        // ④ 診断済・未承認（approved = 0）→ 承認ボタン
-        // ※ 診断承認は残す運用なのでこのまま
-        if (row.approved === 0) {
-          return `<button class="btn btn-warning" onclick="approveDiagnosis(${row.press_id})">${dict[lang].col_action_diag_app}</button>`;
-        }
-
-        // ★★★ ここを追加：修理不要（1 or 4）かつ承認済み → グレーアウト ★★★
-
-        if ((ng === 1 || ng === 4) && row.approved == 1) {
-          return `<button class="btn btn-disabled" disabled>${dict[lang].col_action_done}</button>`;
-        }
-
-        // ⑤ 修理計画（未作成）
-        if (!row.fix_plan) {
-          return `<button class="btn" onclick="goFixPlan(${row.press_id})">${dict[lang].col_action_fix_plan}</button>`;
-        }
-
-        // ★★★ ⑥ 修理計画承認は廃止 → すぐ修理実施報告へ ★★★
-        // 修理報告がまだなら「修理実施報告」へ
-        if (!row.fix_report) {
-          return `<button class="btn" onclick="goFixReport(${row.press_id})">${dict[lang].col_action_fix_report}</button>`;
-        }
-
-        // ⑦ 修理報告済 → 詳細　一次的に詳細ではなく、完了としている。
-        // return `<button class="btn" onclick="goDetail(${row.press_id})">${dict[lang].col_action_detail}</button>`;
-        return `<button class="btn btn-disabled" disabled>${dict[lang].col_action_done}</button>`;
+        const id=Number(row.press_id),d=dict[currentLang],stage=progressStage(row);
+        const actions={need_inspection:["goInspection",d.col_action_ins],need_diagnosis:["goDiagnosis",row.approved===-1?d.redo:d.col_action_diag],need_approval:["approveDiagnosis",d.col_action_diag_app],need_fix_plan:["goFixPlan",d.col_action_fix_plan],need_fix_report:["goFixReport",d.col_action_fix_report]};
+        if(stage==="done")return '<button class="btn btn-disabled" disabled>'+d.col_action_done+'</button>';
+        const [fn,label]=actions[stage];
+        return '<button class="btn'+(stage==="need_approval"?' btn-warning':'')+'" onclick="'+fn+'('+id+')">'+label+'</button>';
       }
 
       /* ============================================================
         画面遷移
       ============================================================ */
       function goInspection(id) {
-        location.href = `die_inspection.html?press_id=${id}`;
+        showDieEditor(id,"inspection");
       }
       function goDiagnosis(id) {
-        location.href = `die_diagnosis.html?press_id=${id}`;
+        showDieEditor(id,"diagnosis");
       }
       function goFixPlan(id) {
-        location.href = `die_fix_plan.html?press_id=${id}`;
+        showDieEditor(id,"fix_plan");
       }
       function goFixReport(id) {
-        location.href = `die_fix_report.html?press_id=${id}`;
+        showDieEditor(id,"fix_report");
       }
       function goDetail(id) {
         alert("詳細画面はまだ未実装です");
@@ -1345,7 +1250,7 @@
         const pin = prompt("診断承認 PIN を入力してください");
 
         if (pin === "1031" || pin === "6767" || pin === "5375") {
-          location.href = `die_diagnosis.html?press_id=${id}&mode=approval`;
+          showDieEditor(id,"diagnosis","approval");
         } else {
           alert("PINコードが違います");
         }
@@ -1355,7 +1260,7 @@
         const pin = prompt("修理計画承認 PIN を入力してください");
 
         if (pin === "1031" || pin === "6767" || pin === "5375") {
-          location.href = `die_fix_plan.html?press_id=${id}&mode=approval`;
+          showDieEditor(id,"fix_plan","approval");
         } else {
           alert("PINコードが違います");
         }
@@ -1365,7 +1270,7 @@
         const pin = prompt("修理報告承認 PIN を入力してください");
 
         if (pin === "1031" || pin === "6767" || pin === "5375") {
-          location.href = `die_fix_report.html?press_id=${id}&mode=approval`;
+          showDieEditor(id,"fix_report","approval");
         } else {
           alert("PINコードが違います");
         }
@@ -1374,79 +1279,15 @@
       /* ============================================================
         型番検索
       ============================================================ */
-      document
-        .getElementById("searchDie")
-        .addEventListener("input", function () {
-          const raw = this.value.trim().toUpperCase();
-          let filtered;
-          if (raw === "") {
-            filtered = window._progressData;
-          } else if (raw.includes("*") || raw.includes("?")) {
-            const pattern = raw
-              .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-              .replace(/\*/g, ".*")
-              .replace(/\?/g, ".");
-            const re = new RegExp("^" + pattern, "i");
-            filtered = window._progressData.filter((row) =>
-              re.test(row.die_number ?? "")
-            );
-          } else {
-            filtered = window._progressData.filter((row) =>
-              (row.die_number ?? "").toUpperCase().startsWith(raw)
-            );
-          }
-          renderTable(applyFilters(filtered));
-        });
+      let progressSearchTimer;
+      document.getElementById("searchDie").addEventListener("input",()=>{
+        clearTimeout(progressSearchTimer);
+        progressSearchTimer=setTimeout(()=>renderProgress(),120);
+      });
 
       /* ============================================================
         モーダル 共通と、inspection
       ============================================================ */
-      function openInspectionPreview(data) {
-        // ▼ タイトル（多言語対応）
-        document.getElementById("previewTitle").textContent =
-          t("preview_title");
-
-        // ▼ 基本情報
-        document.getElementById("pv_date").textContent =
-          formatDate(data.inspection.inspection_date);
-
-        // ★ staff → staff_name に修正
-        document.getElementById("pv_staff").textContent =
-          data.inspection.inspection_staff || "-";
-
-        document.getElementById("pv_die").textContent =
-          data.press?.die_number || data.inspection.die_number || "-";
-
-        document.getElementById("pv_press").textContent =
-          data.press?.press_no || data.inspection.press_machine_no || "-";
-
-        // ▼ 判定（judgement → result）
-        document.getElementById("pv_dim").textContent =
-          data.inspection.dimension_result || "-";
-
-        document.getElementById("pv_shape").textContent =
-          data.inspection.shape_result || "-";
-
-        document.getElementById("pv_overall").textContent =
-          data.inspection.overall_result || "-";
-
-        // // ▼ 測定には NGアクションは無い
-        // document.getElementById("pv_ng").textContent = "-";
-
-        // ▼ 条件変更（inspection に存在しないので "-"）
-        document.getElementById("pv_condition").textContent =
-          data.inspection.condition_change || "-";
-
-        // ▼ 承認情報は測定には無いので非表示
-        document.getElementById("previewApprovalBlock").style.display = "none";
-
-        // ▼ 添付ファイル（inspection_id が正しい）
-        renderPreviewFiles(data.files);
-
-        // ▼ モーダル表示
-        openModal();
-      }
-
       /* ============================================================
         日付フォーマット
           ja: yy-mm-dd（例: 26-05-22）
@@ -1455,10 +1296,10 @@
       function formatCompletionDate(dateStr) {
         if (!dateStr) return `<span style="color:#ccc;">—</span>`;
         const parts = dateStr.slice(0, 10).split("-");
-        if (parts.length !== 3) return dateStr;
+        if (parts.length !== 3) return escapeProgress(dateStr);
         const mm = parts[1];
         const dd = parts[2];
-        return currentLang === "vi" ? `${dd}-${mm}` : `${mm}-${dd}`;
+        return escapeProgress(currentLang === "vi" ? `${dd}-${mm}` : `${mm}-${dd}`);
       }
 
       function formatDate(dateStr) {
@@ -1474,410 +1315,164 @@
           : `${yy}-${mm}-${dd}`;
       }
 
-      function openModal() {
-        document.getElementById("previewModal").style.display = "block";
-      }
-
-      document.getElementById("previewClose").onclick = function () {
-        document.getElementById("previewModal").style.display = "none";
+      const previewTypes={
+        inspection:{label:["測定結果","Kết quả đo kiểm"],url:"get_inspection_data.php",page:"die_inspection.html",flag:"inspected"},
+        diagnosis:{label:["金型診断","Chẩn đoán khuôn"],url:"get_diagnosis_data.php",page:"die_diagnosis.html",flag:"diagnosed"},
+        fix_plan:{label:["修理計画","Kế hoạch sửa khuôn"],url:"get_fix_plan.php",page:"die_fix_plan.html",flag:"fix_plan"},
+        fix_report:{label:["修理実施報告","Báo cáo sửa khuôn"],url:"get_fix_report.php",page:"die_fix_report.html",flag:"fix_report"}
       };
-
-      // ------------------------------------------------------------
-      // プレビュー用の添付ファイル一覧を描画する関数
-      // ------------------------------------------------------------
-      // ・files[] は DB から取得した file_path / file_type を含む配列
-      // ・画像 / PDF / その他ファイルを種類別に表示する
-      // ・テスト環境などでファイルが存在しない場合（404）でも
-      //   JS が停止しないように安全処理を実装
-      // ・画像が 404 の場合は no_image.png に一度だけ差し替える
-      //   （無限ループ防止のため、onerror は1回のみ実行）
-      // ------------------------------------------------------------
-      function renderPreviewFiles(files) {
-        const container = document.getElementById("pv_files");
-        container.innerHTML = "";
-
-        if (!files || files.length === 0) {
-          container.textContent = "添付ファイルなし";
-          return;
+      const pvLang=(ja,vi)=>currentLang==="vi"?vi:ja;
+      const pvEl=id=>document.getElementById(id);
+      let pvState={id:null,type:null,data:null,serial:0,controller:null,opener:null};
+      function pvRow(){return (window._progressData||[]).find(r=>Number(r.press_id)===pvState.id)||{};}
+      function pvText(value){return value===null||value===undefined||String(value).trim()===""?"—":String(value);}
+      function pvDate(value){return value?formatDate(String(value)):"—";}
+      function pvTone(value){
+        const v=String(value??"").trim().toUpperCase();
+        if(["OK","合格","良","PASS","〇","○"].includes(v))return "pv-ok";
+        if(["NG","不合格","不良","FAIL","×","✕"].includes(v))return "pv-ng";
+        return "";
+      }
+      function pvSection(title,fields){
+        const box=document.createElement("section");box.className="pv-section";
+        const h=document.createElement("h3");h.textContent=title;box.append(h);
+        const grid=document.createElement("div");grid.className="pv-fields";
+        for(const [label,value,wide,tone] of fields){
+          const f=document.createElement("div");f.className="pv-field"+(wide?" wide":"");
+          const l=document.createElement("span");l.className="pv-label";l.textContent=label;
+          const v=document.createElement("div");v.className="pv-value"+(tone?" "+tone:"");v.textContent=pvText(value);
+          f.append(l,v);grid.append(f);
         }
-
-        files.forEach((f) => {
-          try {
-            const safePath = encodeURIComponent(f.file_path).replace(
-              /%2F/g,
-              "/",
-            );
-            const fileUrl = `../uploads/${safePath}`;
-
-            // 画像ファイル
-            if (f.file_type && f.file_type.startsWith("image/")) {
-              const img = document.createElement("img");
-              img.src = fileUrl;
-              img.className = "thumb";
-
-              // ★ 無限ループ防止（404 → no_image.png → 404 → … を防ぐ）
-              img.onerror = () => {
-                if (!img.dataset.errorHandled) {
-                  img.dataset.errorHandled = "1";
-                  img.src = "./img/no_image.png";
-                }
-              };
-
-              img.onclick = () => showImageModal(fileUrl);
-              container.appendChild(img);
-
-              // PDF
-            } else if (f.file_type === "application/pdf") {
-              const pdf = document.createElement("div");
-              pdf.className = "pdf-thumb";
-              pdf.textContent = "PDF";
-              pdf.onclick = () => window.open(fileUrl, "_blank");
-              container.appendChild(pdf);
-
-              // その他ファイル
-            } else {
-              const other = document.createElement("div");
-              other.className = "file-thumb";
-              other.textContent = f.file_path || "ファイル";
-              other.onclick = () => window.open(fileUrl, "_blank");
-              container.appendChild(other);
-            }
-          } catch (e) {
-            console.error("renderPreviewFiles error:", e);
+        box.append(grid);pvEl("previewDetails").append(box);
+      }
+      function pvRenderTabs(){
+        const nav=pvEl("previewTabs"),row=pvRow();nav.replaceChildren();
+        for(const [key,type] of Object.entries(previewTypes)){
+          const b=document.createElement("button");b.type="button";b.textContent=pvLang(...type.label);
+          b.disabled=key!==pvState.type&&Number(row[type.flag])!==1;
+          if(key===pvState.type)b.setAttribute("aria-current","step");
+          b.addEventListener("click",()=>showProgressPreview(pvState.id,key));
+          nav.append(b);
+        }
+      }
+      function pvRenderHeader(){
+        const row=pvRow(),type=previewTypes[pvState.type];
+        pvEl("previewContext").textContent=[row.die_number||("#"+pvState.id),row.press_date?pvDate(row.press_date):""].filter(Boolean).join("  ·  ");
+        pvEl("previewTitle").textContent=pvLang(...type.label);
+        pvEl("previewEdit").textContent=pvLang("修正する","Chỉnh sửa");
+        pvEl("previewRetry").textContent=pvLang("再取得","Thử lại");
+        pvEl("previewClose").setAttribute("aria-label",pvLang("閉じる","Đóng"));
+        pvEl("previewFooterNote").textContent=pvLang("閲覧モード","Chế độ xem");
+        pvRenderTabs();
+      }
+      function pvRenderFiles(files){
+        const list=pvEl("pv_files");list.replaceChildren();
+        const items=Array.isArray(files)?files:[];
+        pvEl("previewAttachments").hidden=false;
+        pvEl("previewFilesTitle").textContent=pvLang("添付ファイル","Tệp đính kèm")+" ("+items.length+")";
+        if(!items.length){list.textContent=pvLang("添付ファイルなし","Không có tệp đính kèm");return;}
+        for(const f of items){
+          const path=String(f.file_path??"").replace(/\\/g,"/");
+          if(!path||path.split("/").some(x=>x===".."||x==="."||!x))continue;
+          const url="../uploads/"+path.split("/").map(encodeURIComponent).join("/");
+          const image=String(f.file_type??"").startsWith("image/");
+          const card=document.createElement(image?"button":"a");card.className="pv-file";
+          const name=path.split("/").pop();
+          if(image){
+            card.type="button";
+            const img=document.createElement("img");img.src=url;img.alt=name;img.loading="lazy";img.decoding="async";
+            img.onerror=()=>{const msg=document.createElement("span");msg.className="pv-file-icon";msg.textContent=pvLang("画像なし","Ảnh không tải được");img.replaceWith(msg);card.disabled=true;};
+            card.append(img);card.onclick=()=>showImageModal(url);
+          }else{
+            card.href=url;card.target="_blank";card.rel="noopener noreferrer";
+            const icon=document.createElement("span");icon.className="pv-file-icon";icon.textContent=f.file_type==="application/pdf"?"PDF":pvLang("ファイル","Tệp");card.append(icon);
           }
-        });
-      }
-
-      /* ============================================================
-        Inspection Preview
-      ============================================================ */
-
-      async function previewInspection(pressId) {
-        // ★ 編集モード遷移用に保持
-        currentPressId = pressId;
-        currentPreviewType = "inspection";
-
-        resetPreviewFields();
-
-        const res = await fetch(
-          `./php/die_progress_php/get_inspection_data.php?press_id=${pressId}`,
-        );
-        const data = await res.json();
-
-        if (!data.inspection) {
-          alert("測定データがありません。");
-          return;
+          const label=document.createElement("span");label.className="pv-file-name";label.textContent=name;card.append(label);list.append(card);
         }
-
-        document.getElementById("previewTitle").textContent = "測定プレビュー";
-
-        document.getElementById("pv_date").textContent =
-          formatDate(data.inspection.inspection_date);
-        document.getElementById("pv_staff").textContent =
-          data.inspection.inspection_staff || "-";
-        document.getElementById("pv_die").textContent =
-          data.inspection.die_number || data.press?.die_number || "-";
-        document.getElementById("pv_press").textContent =
-          data.inspection.press_machine_no ||
-          data.press?.press_machine_no ||
-          "-";
-
-        document.getElementById("pv_dim").textContent =
-          data.inspection.dimension_result || "-";
-        document.getElementById("pv_shape").textContent =
-          data.inspection.shape_result || "-";
-        document.getElementById("pv_overall").textContent =
-          data.inspection.overall_result || "-";
-
-        // 測定には対策・条件変更なし
-        document.getElementById("pv_action_row").style.display = "none";
-        document.getElementById("pv_condition").parentElement.style.display =
-          "none";
-
-        document.getElementById("pv_cmm").textContent              = data.inspection.cmm              || "-";
-        document.getElementById("pv_lm_im").textContent            = data.inspection.lm_im            || "-";
-        document.getElementById("pv_gage").textContent             = data.inspection.gage             || "-";
-        document.getElementById("pv_surface_roughness").textContent = data.inspection.surface_roughness || "-";
-        document.getElementById("pv_diesmark").textContent          = data.inspection.diesmark          || "-";
-
-        document.getElementById("pv_memo").textContent =
-          data.inspection.memo || "-";
-
-        renderPreviewFiles(data.inspection_files);
-
-        openModal();
       }
-
-      /* ============================================================
-        Diagnosis Preview
-      ============================================================ */
-
-      async function previewDiagnosis(pressId) {
-        // 1. すべての項目を初期状態に戻す
-        resetPreviewFields();
-
-        // ★ 編集モード遷移用に保持
-        currentPressId = pressId;
-        currentPreviewType = "diagnosis";
-
-        // 2. データ取得
-        const res = await fetch(
-          `./php/die_progress_php/get_diagnosis_data.php?press_id=${pressId}`,
-        );
-        const data = await res.json();
-
-        console.log("previewDiagnosis data:", data);
-
-        if (!data.diagnosis) {
-          alert("診断データがありません。");
-          return;
+      function pvRenderData(){
+        const data=pvState.data;if(!data)return;
+        const row=pvRow(),type=pvState.type;
+        const d=type==="inspection"?data.inspection:type==="diagnosis"?data.diagnosis:data;
+        const date=type==="inspection"?d.inspection_date:type==="diagnosis"?d.diagnosis_date:type==="fix_plan"?d.plan_fix_date:d.actual_fix_date;
+        const staff=type==="inspection"?d.inspection_staff:type==="diagnosis"?d.diagnosis_staff_name:type==="fix_plan"?d.plan_fix_staff_name:d.actual_fix_staff_name;
+        const die=d.die_number||data.press?.die_number||row.die_number;
+        const press=d.press_machine_no||data.press?.press_machine_no||d.press_no;
+        pvEl("previewDetails").replaceChildren();
+        const basic=[[pvLang("金型番号","Mã khuôn"),die],[pvLang("押出日","Ngày ép"),pvDate(d.press_date||data.press?.press_date_at||row.press_date)],[pvLang("プレス機","Máy ép"),press],[pvLang(...previewTypes[type].label)+" – "+pvLang("日付","Ngày"),pvDate(date)],[pvLang("担当者","Người phụ trách"),staff]];
+        if(type==="fix_report")basic.push([pvLang("計画担当者","Người lập kế hoạch"),d.plan_fix_staff_name]);
+        if(type==="fix_plan"||type==="fix_report"){
+          const due=String(d.plan_completion_date??"").slice(0,10),over=type==="fix_plan"&&!row.fix_report&&/^\d{4}-\d{2}-\d{2}$/.test(due)&&due!=="0000-00-00"&&due<localToday();
+          basic.push([pvLang("完了予定日","Hạn hoàn thành"),pvDate(d.plan_completion_date),false,over?"pv-ng":""]);
         }
-
-        // 3. タイトル
-        document.getElementById("previewTitle").textContent = "診断プレビュー";
-
-        // 4. 基本情報
-        document.getElementById("pv_date").textContent =
-          formatDate(data.diagnosis.diagnosis_date);
-
-        document.getElementById("pv_staff").textContent =
-          data.diagnosis.diagnosis_staff_name || "-";
-
-        document.getElementById("pv_die").textContent =
-          data.press?.die_number || "-";
-
-        document.getElementById("pv_press").textContent =
-          data.press?.press_machine_no || "-";
-
-        // 5. 判定
-        document.getElementById("pv_dim").textContent =
-          data.diagnosis.dimension_judgement || "-";
-
-        document.getElementById("pv_shape").textContent =
-          data.diagnosis.shape_judgement || "-";
-
-        document.getElementById("pv_overall").textContent =
-          data.diagnosis.overall_judgement || "-";
-
-        // 6. フェーズ移行
-        const advRow = document.getElementById("pv_advance_row");
-        const advSpan = document.getElementById("pv_advance");
-        advRow.style.display = "block";
-        if (data.diagnosis.advance_condition == 1) {
-          advSpan.innerHTML = '<span style="background:#2e7d32;color:#fff;padding:2px 10px;border-radius:4px;font-size:12px;">あり</span>';
-        } else {
-          advSpan.innerHTML = '<span style="color:#9e9e9e;">なし</span>';
+        pvSection(pvLang("基本情報","Thông tin chung"),basic);
+        if(type==="inspection"||type==="diagnosis"){
+          const vals=type==="inspection"?[d.dimension_result,d.shape_result,d.overall_result]:[d.dimension_judgement,d.shape_judgement,d.overall_judgement];
+          pvSection(pvLang("判定","Kết quả đánh giá"),[[pvLang("寸法","Kích thước"),vals[0],false,pvTone(vals[0])],[pvLang("形状","Hình dạng"),vals[1],false,pvTone(vals[1])],[pvLang("総合","Tổng thể"),vals[2],false,pvTone(vals[2])]]);
         }
-
-        // 7. 対策（ng_action）
-        document.getElementById("pv_action").textContent =
-          actionMap[data.diagnosis.ng_action]?.[currentLang] ?? "—";
-
-        // 7. 条件変更
-        document.getElementById("pv_condition").textContent =
-          data.diagnosis.condition_change || "-";
-
-        // 8. メモ
-        document.getElementById("pv_memo").textContent =
-          data.diagnosis.memo || "-";
-
-        // CMM/LM-IM/Gage は診断では非表示
-        document.getElementById("pv_cmm_row").style.display   = "none";
-        document.getElementById("pv_lm_im_row").style.display = "none";
-        document.getElementById("pv_gage_row").style.display  = "none";
-        document.getElementById("pv_surface_roughness_row").style.display = "none";
-        document.getElementById("pv_diesmark_row").style.display          = "none";
-
-        // 9. 承認情報（診断のみ表示）
-        document.getElementById("previewApprovalBlock").style.display = "block";
-
-        let approvalText = "未承認";
-        if (data.diagnosis.approved == 1) approvalText = "承認";
-        if (data.diagnosis.approved == -1) approvalText = "却下";
-
-        document.getElementById("pv_approval").textContent = approvalText;
-
-        // 10. 添付ファイル（診断ファイル）
-        renderPreviewFiles(data.diagnosis_files);
-
-        // 11. モーダル表示
-        openModal();
-      }
-
-      /* ============================================================
-        Fix Plan preview
-      ============================================================ */
-      async function previewFixPlan(press_id) {
-        resetPreviewFields();
-        currentPressId = press_id;
-        currentPreviewType = "fix_plan";
-
-        // 1. データ取得
-        const res = await fetch(
-          `./php/die_progress_php/get_fix_plan.php?press_id=${press_id}`,
-        );
-        const data = await res.json();
-
-        // 2. タイトル
-        document.getElementById("previewTitle").textContent = "修理計画";
-
-        // 3. 基本情報
-        document.getElementById("pv_fp_die").textContent        = data.die_number  || "-";
-        document.getElementById("pv_fp_press_date").textContent = formatDate(data.press_date) || "-";
-        document.getElementById("pv_fp_die_row").style.display        = "block";
-        document.getElementById("pv_fp_press_date_row").style.display = "block";
-
-        document.getElementById("pv_date").textContent =
-          formatDate(data.plan_fix_date);
-
-        document.getElementById("pv_staff").textContent =
-          data.plan_fix_staff_name || "-";
-
-        // 金型番号・プレス番号は診断と同じデータ構造を使う
-        document.getElementById("pv_die").textContent = data.die_number || "-";
-        document.getElementById("pv_press").textContent = data.press_no || "-";
-
-        // 4. 内容（修理計画の本文）
-        document.getElementById("pv_dim").parentElement.style.display = "none";
-        document.getElementById("pv_shape").parentElement.style.display =
-          "none";
-        document.getElementById("pv_overall").parentElement.style.display =
-          "none";
-        // document.getElementById("pv_ng").parentElement.style.display = "none";
-        document.getElementById("pv_condition").parentElement.style.display =
-          "none";
-        document.getElementById("pv_memo").parentElement.style.display = "none";
-        document.getElementById("pv_cmm_row").style.display              = "none";
-        document.getElementById("pv_lm_im_row").style.display             = "none";
-        document.getElementById("pv_gage_row").style.display              = "none";
-        document.getElementById("pv_surface_roughness_row").style.display = "none";
-        document.getElementById("pv_diesmark_row").style.display          = "none";
-
-        // ★ 修理計画の内容を pv_memo に表示するのが自然
-        document.getElementById("pv_memo").parentElement.style.display =
-          "block";
-        document.getElementById("pv_memo").textContent =
-          data.plan_fix_content || "-";
-        // 診断に対する対策
-        document.getElementById("pv_action").textContent =
-          actionMap[data.ng_action]?.[currentLang] ?? "—";
-
-        // 5. 承認情報は修理計画では不要
-        document.getElementById("previewApprovalBlock").style.display = "none";
-
-        // 6. 添付ファイル
-        renderPreviewFiles(data.files);
-
-        // 7. モーダル表示
-        document.getElementById("previewModal").style.display = "block";
-      }
-
-      /* ============================================================
-        Fix Report preview
-      ============================================================ */
-      async function previewFixReport(press_id) {
-        resetPreviewFields();
-        currentPressId = press_id;
-        currentPreviewType = "fix_report";
-
-        // 1. データ取得
-        const res = await fetch(
-          `./php/die_progress_php/get_fix_report.php?press_id=${press_id}`,
-        );
-        const data = await res.json();
-
-        // 2. タイトル
-        document.getElementById("previewTitle").textContent = "修理実施報告";
-
-        // 3. 基本情報
-        document.getElementById("pv_date").textContent =
-          formatDate(data.actual_fix_date);
-
-        document.getElementById("pv_staff").textContent =
-          data.actual_fix_staff_name || "-";
-
-        if (data.plan_fix_staff_name) {
-          document.getElementById("pv_input_staff_row").style.display = "block";
-          document.getElementById("pv_input_staff").textContent = data.plan_fix_staff_name;
+        if(type==="inspection"){
+          pvSection(pvLang("測定項目","Hạng mục đo kiểm"),[["CMM",d.cmm],["LM/IM",d.lm_im],["Gage",d.gage],[pvLang("表面粗さ","Độ nhám"),d.surface_roughness,true],["Diesmark",d.diesmark]]);
+          pvSection(pvLang("メモ","Ghi chú"),[[pvLang("内容","Nội dung"),d.memo,true]]);
+        }else if(type==="diagnosis"){
+          const approval=d.approval_status||({1:"approved",0:"pending","-1":"rejected"})[d.approved];
+          const status=approval==="approved"?[pvLang("承認","Đã duyệt"),"pv-ok"]:approval==="rejected"?[pvLang("却下","Từ chối"),"pv-ng"]:approval==="pending"?[pvLang("未承認","Chờ duyệt"),"pv-pending"]:["—",""];
+          const adv=d.advance_condition==null?"—":Number(d.advance_condition)===1?pvLang("移行する","Chuyển giai đoạn"):pvLang("継続","Tiếp tục");
+          pvSection(pvLang("対策・承認","Biện pháp và phê duyệt"),[[pvLang("承認状態","Trạng thái duyệt"),status[0],false,status[1]],[pvLang("フェーズ移行","Chuyển giai đoạn"),adv],[pvLang("対策","Biện pháp"),actionMap[d.ng_action]?.[currentLang]],[pvLang("条件変更","Thay đổi điều kiện"),d.condition_change,true],[pvLang("メモ","Ghi chú"),d.memo,true]]);
+        }else if(type==="fix_plan"){
+          pvSection(pvLang("修理計画内容","Nội dung kế hoạch sửa"),[[pvLang("対策","Biện pháp"),actionMap[d.ng_action]?.[currentLang]],[pvLang("計画内容","Nội dung sửa dự kiến"),d.plan_fix_content,true]]);
+        }else{
+          pvSection(pvLang("修理実績","Kết quả sửa chữa"),[[pvLang("結果","Kết quả"),d.fix_result,false,pvTone(d.fix_result)],[pvLang("実施内容","Nội dung đã thực hiện"),d.actual_fix_content,true]]);
         }
-
-        // 金型番号・プレス番号（診断と同じ構造）
-        document.getElementById("pv_die").textContent = data.die_number || "-";
-        document.getElementById("pv_press").textContent = data.press_no || "-";
-
-        // 4. 修理内容（本文）
-        document.getElementById("pv_memo").parentElement.style.display =
-          "block";
-        document.getElementById("pv_memo").textContent =
-          data.actual_fix_content || "-";
-
-        // 5. 修理結果（Fix Report 専用）
-        // HTML に <p id="pv_result_row"> を追加している前提
-        document.getElementById("pv_result_row").style.display = "block";
-        document.getElementById("pv_result").textContent =
-          data.fix_result || "-";
-
-        // 6. 修理報告では判定系をすべて非表示
-        document.getElementById("pv_dim").parentElement.style.display = "none";
-        document.getElementById("pv_shape").parentElement.style.display =
-          "none";
-        document.getElementById("pv_overall").parentElement.style.display =
-          "none";
-        // document.getElementById("pv_ng").parentElement.style.display = "none";
-        document.getElementById("pv_condition").parentElement.style.display =
-          "none";
-        document.getElementById("pv_cmm_row").style.display              = "none";
-        document.getElementById("pv_lm_im_row").style.display             = "none";
-        document.getElementById("pv_gage_row").style.display              = "none";
-        document.getElementById("pv_surface_roughness_row").style.display = "none";
-        document.getElementById("pv_diesmark_row").style.display          = "none";
-
-        // 7. 診断メモは修理報告では使わないので非表示
-        // （ただし pv_memo は修理内容として使う）
-        // → ここは上で pv_memo を表示しているので OK
-
-        // 8. 承認情報は修理報告には存在しない
-        document.getElementById("previewApprovalBlock").style.display = "none";
-
-        // 9. 添付ファイル
-        renderPreviewFiles(data.files);
-
-        // 10. モーダル表示
-        document.getElementById("previewModal").style.display = "block";
+        pvRenderFiles(type==="inspection"?data.inspection_files:type==="diagnosis"?data.diagnosis_files:data.files);
       }
-      /* ============================================================
-        全ての項目を表示に戻す（次のプレビューで必要）
-      ============================================================ */
-      function resetPreviewFields() {
-        // すべての項目を表示に戻す
-        document.getElementById("pv_dim").parentElement.style.display = "block";
-        document.getElementById("pv_shape").parentElement.style.display =
-          "block";
-        document.getElementById("pv_overall").parentElement.style.display =
-          "block";
-        document.getElementById("pv_condition").parentElement.style.display =
-          "block";
-        document.getElementById("pv_memo").parentElement.style.display =
-          "block";
-        document.getElementById("pv_cmm_row").style.display              = "block";
-        document.getElementById("pv_lm_im_row").style.display             = "block";
-        document.getElementById("pv_gage_row").style.display              = "block";
-        document.getElementById("pv_surface_roughness_row").style.display = "block";
-        document.getElementById("pv_diesmark_row").style.display          = "block";
-        document.getElementById("pv_action_row").style.display            = "block";
-        document.getElementById("pv_advance_row").style.display           = "none";
-        document.getElementById("pv_fp_die_row").style.display            = "none";
-        document.getElementById("pv_fp_press_date_row").style.display     = "none";
-
-        // 承認情報もデフォルト非表示に戻す
-        document.getElementById("previewApprovalBlock").style.display = "none";
-
-        // 結果欄もデフォルト非表示
-        document.getElementById("pv_result_row").style.display = "none";
-
-        // 入力者欄もデフォルト非表示
-        document.getElementById("pv_input_staff_row").style.display = "none";
+      async function showProgressPreview(id,type){
+        id=Number(id);if(!Number.isSafeInteger(id)||id<1||!previewTypes[type])return;
+        const modal=pvEl("previewModal"),wasOpen=modal.style.display==="flex";
+        if(!wasOpen)pvState.opener=document.activeElement;
+        pvState.controller?.abort();
+        const controller=new AbortController(),serial=++pvState.serial;
+        Object.assign(pvState,{id,type,data:null,controller});
+        pvRenderHeader();
+        pvEl("previewDetails").replaceChildren();pvEl("pv_files").replaceChildren();
+        pvEl("previewAttachments").hidden=true;pvEl("previewRetry").hidden=true;pvEl("previewEdit").disabled=true;
+        const status=pvEl("previewStatus");status.dataset.error="false";status.textContent=pvLang("読込中…","Đang tải dữ liệu…");
+        modal.style.display="flex";document.querySelector(".container").inert=true;document.querySelector(".lang-buttons").inert=true;
+        document.body.style.overflow="hidden";pvEl("previewScroll").scrollTop=0;pvEl("previewClose").focus();
+        try{
+          const res=await fetch("./php/die_progress_php/"+previewTypes[type].url+"?press_id="+id,{signal:controller.signal,cache:"no-store"});
+          if(!res.ok)throw Error("HTTP "+res.status);
+          const data=await res.json();
+          if(serial!==pvState.serial)return;
+          if(!data||data.error||data.status==="error"||(type==="inspection"&&!data.inspection)||(type==="diagnosis"&&!data.diagnosis)||(type==="fix_plan"&&!data.plan_fix_date)||(type==="fix_report"&&!data.actual_fix_date))throw Error("Missing record");
+          pvState.data=data;pvRenderData();status.textContent="";pvEl("previewEdit").disabled=false;
+        }catch(e){
+          if(serial!==pvState.serial||e.name==="AbortError")return;
+          status.dataset.error="true";status.textContent=pvLang("データを取得できません。再取得してください。","Không tải được dữ liệu. Bấm Thử lại.");pvEl("previewRetry").hidden=false;
+        }
       }
+      function previewInspection(id){return showProgressPreview(id,"inspection");}
+      function previewDiagnosis(id){return showProgressPreview(id,"diagnosis");}
+      function previewFixPlan(id){return showProgressPreview(id,"fix_plan");}
+      function previewFixReport(id){return showProgressPreview(id,"fix_report");}
+      function closeProgressPreview(){
+        pvState.serial++;pvState.controller?.abort();pvState.data=null;pvEl("previewModal").style.display="none";
+        document.querySelector(".container").inert=false;document.querySelector(".lang-buttons").inert=false;document.body.style.overflow="";
+        if(pvState.opener?.isConnected)pvState.opener.focus();
+      }
+      pvEl("previewClose").onclick=closeProgressPreview;
+      pvEl("previewRetry").onclick=()=>showProgressPreview(pvState.id,pvState.type);
+      pvEl("previewModal").addEventListener("click",e=>{if(e.target===pvEl("previewModal"))closeProgressPreview();});
+      document.addEventListener("keydown",e=>{
+        if(pvEl("previewModal").style.display!=="flex"||pvEl("imgModal").style.display==="flex")return;
+        if(e.key==="Escape"){e.preventDefault();closeProgressPreview();}
+        if(e.key==="Tab"){
+          const nodes=[...pvEl("previewModal").querySelectorAll("button:not(:disabled),a[href]")].filter(n=>n.getClientRects().length);
+          if(!nodes.length)return;
+          if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes[nodes.length-1].focus();}
+          if(!e.shiftKey&&document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}
+        }
+      });
+
       /* ============================================================
         画像モーダルを閉じる
       ============================================================ */
@@ -1931,22 +1526,51 @@
          - 編集可能なデータがある場合はプレビューに「修正する」ボタンを表示
          - クリックすると該当の編集画面へ遷移
       ============================================================ */
+      let dieEditorState=null;
+      function showDieEditor(id,type,mode=""){
+        id=Number(id);if(!Number.isSafeInteger(id)||id<1||!previewTypes[type])return;
+        const dlg=document.getElementById("dieEditorDialog"),frame=document.getElementById("dieEditorFrame");
+        if(dlg.open)return;
+        const row=(window._progressData||[]).find(r=>Number(r.press_id)===id)||{};
+        dieEditorState={id,type,opener:document.activeElement};
+        document.getElementById("dieEditorContext").textContent=[row.die_number||("#"+id),row.press_date?formatDate(row.press_date):""].filter(Boolean).join(" · ");
+        document.getElementById("dieEditorTitle").textContent=pvLang(...previewTypes[type].label)+(mode==="edit"?pvLang(" – 修正"," – Chỉnh sửa"):mode==="approval"?pvLang(" – 承認"," – Phê duyệt"):"");
+        document.getElementById("dieEditorClose").setAttribute("aria-label",pvLang("閉じる","Đóng"));
+        const params=new URLSearchParams({press_id:String(id),embedded:"1"});
+        if(mode)params.set("mode",mode);
+        frame.src=previewTypes[type].page+"?"+params;
+        dlg.showModal();document.body.style.overflow="hidden";
+      }
+      function closeDieEditor(saved=false){
+        const dlg=document.getElementById("dieEditorDialog"),frame=document.getElementById("dieEditorFrame");
+        if(!dlg.open)return;
+        if(!saved&&!confirm(pvLang("入力画面を閉じますか？未保存の内容は失われます。","Đóng form? Nội dung chưa lưu sẽ bị mất.")))return;
+        const opener=dieEditorState?.opener;dieEditorState=null;
+        dlg.close();frame.src="about:blank";document.body.style.overflow="";
+        if(opener?.isConnected)opener.focus();
+        // Reload even on cancel: existing file deletions may already be persisted.
+        loadProgressList();
+      }
+      document.getElementById("dieEditorClose").onclick=()=>closeDieEditor(false);
+      document.getElementById("dieEditorDialog").addEventListener("cancel",e=>{e.preventDefault();closeDieEditor(false);});
+      window.addEventListener("message",e=>{
+        const frame=document.getElementById("dieEditorFrame");
+        if(!dieEditorState||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.kind!=="die-form-return")return;
+        if(e.data.saved===true)closeDieEditor(true);
+        else if(e.data.saved===false)closeDieEditor(false);
+      });
+      document.getElementById("dieEditorFrame").addEventListener("load",()=>{
+        if(!dieEditorState)return;
+        try{
+          const frame=document.getElementById("dieEditorFrame");
+          const name=frame.contentWindow.location.pathname.split("/").pop();
+          // Legacy internal redirect to the list is handled without nesting it.
+          if(name==="die_progress_list.html")closeDieEditor(true);
+        }catch(e){console.warn("Die editor navigation",e);}
+      });
       function editPreviewData() {
-        if (!currentPressId) {
-          alert("press_id が取得できません。");
-          return;
-        }
-        if (currentPreviewType === "inspection") {
-          window.location.href = `die_inspection.html?press_id=${currentPressId}&mode=edit`;
-        } else if (currentPreviewType === "diagnosis") {
-          window.location.href = `die_diagnosis.html?press_id=${currentPressId}&mode=edit`;
-        } else if (currentPreviewType === "fix_plan") {
-          window.location.href = `die_fix_plan.html?press_id=${currentPressId}&mode=edit`;
-        } else if (currentPreviewType === "fix_report") {
-          window.location.href = `die_fix_report.html?press_id=${currentPressId}&mode=edit`;
-        } else {
-          alert("編集できるデータではありません。");
-        }
+        if(!pvState.data||!pvState.id||!previewTypes[pvState.type])return;
+        const id=pvState.id,type=pvState.type;closeProgressPreview();showDieEditor(id,type,"edit");
       }
 
       /* ============================================================
@@ -1969,6 +1593,5 @@
       })();
     </script>
 
-    <div id="wildcardTip" class="wildcard-tip" style="display:none" data-key="tip_wildcard"></div>
   </body>
 </html>

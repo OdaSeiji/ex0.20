@@ -213,6 +213,104 @@
       }
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
+  
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      body{font-family:"Segoe UI",Arial,sans-serif;background:#eef2f6;color:#22394f;margin:0;padding:12px;font-size:13px;line-height:1.45}
+      .container{max-width:1120px;margin:0 auto;padding:16px 18px;border-radius:8px;border:1px solid #dce4ed;box-shadow:none;background:white}
+      h1{font-size:21px;margin:0 0 12px;padding-left:9px;border-left:4px solid #1676c1}
+      h2,.section-title{font-size:15px;margin:0 0 12px;color:#244966}
+      h3{font-size:13px;margin:12px 0 6px;color:#244966}
+      label{font-size:12px;color:#425b72;font-weight:600}
+      input:not([type=radio]):not([type=checkbox]):not([type=hidden]),select,textarea{width:100%;max-width:100%;border:1px solid #bfcddd;border-radius:5px;padding:7px 9px;margin:3px 0;background:#fff;font:inherit;color:#21384d}
+      input[type=date],select{min-height:34px}
+      input:focus,select:focus,textarea:focus{outline:2px solid #b4d9fa;outline-offset:0;border-color:#1876c8}
+      input:disabled,select:disabled,textarea:disabled{background:#f1f4f8;color:#667787}
+      textarea{min-height:65px;resize:vertical}
+      .card{padding:12px 14px;margin-bottom:12px;background:#fff;border:1px solid #dce4ed;border-radius:6px;box-shadow:none}
+      .row{gap:10px;margin-bottom:8px;align-items:flex-start;flex-wrap:wrap}
+      .row>label:first-child{flex:0 0 155px;width:155px}
+      .row>input:not([type=radio]):not([type=checkbox]),.row>select,.row>textarea{flex:1;min-width:150px;width:auto;margin:0}
+      .row label:has(input[type=radio]){display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;padding:5px 10px;border:1px solid #d8e2eb;border-radius:5px;background:#f6f9fc;cursor:pointer}
+      .row label:has(input[type=radio]:checked){background:#e6f2ff;border-color:#2380c6;color:#105f9c}
+      input[type=radio],input[type=checkbox]{accent-color:#1876c8;width:auto;margin:0}
+      .btn,.btn-back{font-size:13px;padding:8px 14px;border-radius:5px;line-height:1.4;margin:0;cursor:pointer}
+      .btn:disabled{opacity:.5;cursor:default}
+      .button-area,#buttonArea,.die-form-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #dce4ed;padding:10px 0 4px;margin-top:12px;z-index:10;text-align:right}
+      .header-fixed{position:sticky;top:0;width:auto;padding:8px 12px;margin-bottom:12px;border:1px solid #dce4ed;border-radius:6px;background:#fff;z-index:50}
+      .header-fixed h1{margin:0}
+      .sub-bar{margin-top:6px}
+      .content-area{margin-top:0}
+      .lang-buttons{position:static;display:flex;justify-content:flex-end;gap:5px;margin-bottom:8px}
+      .lang-buttons button{font-size:12px;padding:5px 10px}
+      .die-card{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;background:#f5f8fc;border:1px solid #d7e2ed;padding:10px 12px;margin:0 0 12px;border-radius:6px;font-family:inherit}
+      .die-row{margin:0;min-width:0}.die-label{display:block;font-size:11px;color:#55718a}.die-value{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+      .die-form-section{border:1px solid #dce4ed;border-radius:6px;padding:12px 14px;margin:10px 0;background:#fff}
+      .die-fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 12px}
+      .die-field{grid-column:span 2;min-width:0}.die-field.half{grid-column:span 3}.die-field.full{grid-column:1/-1}
+      .die-field label{display:block;margin:0 0 2px}
+      .die-field textarea{min-height:58px}
+      .die-form-section{padding:9px 12px;margin:7px 0}
+      .die-form-section h2{margin-bottom:6px}
+      .die-fields{gap:5px 10px}
+      .die-card{padding:8px 10px;margin-bottom:7px}
+      .measure-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px 8px;align-items:start}
+      .measure-group{border:1px solid #dce4ed;border-radius:5px;padding:7px 9px;min-width:0;grid-column:span 6}
+      .measure-group h3{font-size:13px;margin:0 0 4px}
+      .measure-row{display:flex;align-items:center;gap:5px;min-height:29px;padding:2px 0;border-top:1px solid #eef2f6}
+      .measure-name{flex:1;min-width:65px;font-size:12px;overflow-wrap:anywhere}
+      .measure-row input.measure-custom{width:100%;min-width:0;flex:1;margin:0;padding:3px 5px;height:28px;font-size:12px}
+      .measure-row input.measure-value{width:70px;flex:none;margin:0;padding:3px 5px;height:28px;font-size:12px}
+      .measure-status{display:flex;gap:3px;flex:none}
+      .measure-status button,.measure-add,.measure-remove{font:inherit;font-size:11px;cursor:pointer;border:1px solid #d4dfe9;background:white;color:#53677a;border-radius:4px;padding:4px 8px}
+      .measure-status button[aria-pressed=true][data-result=OK]{background:#e0f2e5;border-color:#7db98f;color:#17683b;font-weight:bold}
+      .measure-status button[aria-pressed=true][data-result=NG]{background:#fce7e7;border-color:#d87979;color:#a92323;font-weight:bold}
+      .measure-status button[data-result="GO"],.measure-status button[data-result="NO GO"]{min-width:49px;white-space:nowrap}
+      .measure-status button[aria-pressed=true][data-result="GO"],.measure-status button[aria-pressed=true][data-result="NO GO"]{background:#e5f1ff;border-color:#247ac4;color:#125a9c;font-weight:bold}
+      .measure-group.gauge-group{grid-column:span 5;container-type:inline-size}
+      .measure-group.roughness-group{grid-column:span 4}
+      .measure-group.diesmark-group{grid-column:span 3}
+      .gauge-group .measure-row,.gauge-head{display:grid;grid-template-columns:minmax(0,1fr) 56px 60px 76px 21px;gap:4px;align-items:center}
+      .gauge-head{font-size:11px;color:#526a80;padding:3px 0}
+      .gauge-group .measure-row input.gauge-pin{width:100%;min-width:0;margin:0;padding:3px 5px;height:28px;font-size:12px}
+      .gauge-group .measure-status{justify-content:center}
+      #measureGrid .measure-row{min-width:0}
+      #measureGrid .measure-name{min-width:0}
+      #measureGrid input.measure-value{width:76px;max-width:76px;min-width:0;flex:0 0 76px;margin:0;padding:3px 5px}
+      #measureGrid input.measure-custom{width:0;min-width:0;flex:1 1 0;margin:0;padding:3px 5px}
+      #measureGrid .gauge-group input.measure-custom,#measureGrid .gauge-group input.gauge-pin{width:100%;min-width:0;max-width:100%;margin:0;padding:3px 4px}
+      #measureGrid .gauge-group .measure-status button{padding:4px 6px;min-width:0}
+      #measureGrid .measure-remove{padding:3px 4px;flex:none}
+      .measure-tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 2px}
+      .measure-tag{font:inherit;font-size:11px;line-height:1.2;cursor:pointer;color:#145b94;border:1px solid #c7dceb;background:#f0f7fd;border-radius:4px;padding:4px 6px}
+      .measure-tag:hover{background:#e2effc}
+      .measure-ng-label{font-size:11px;font-weight:600;color:#a92323;flex:none;background:#fce7e7;padding:3px 6px;border-radius:3px}
+      @container (max-width:285px){.gauge-head{display:none}.gauge-group .measure-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px 21px}.gauge-group .measure-row input.measure-custom{grid-column:1/-1}.gauge-group .gauge-pin{font-size:11px}}
+      @media(max-width:480px){.gauge-group .measure-status button{padding:4px 5px}}
+      .measure-add{margin-top:4px;color:#1769aa;padding:3px 7px}
+      .measure-remove{padding:3px 5px}
+      .measure-legacy{white-space:pre-wrap;overflow-wrap:anywhere;color:#755522;font-size:11px;background:#fff7e7;padding:5px;margin:4px 0}
+      .attach-section input[type=file]{padding:4px 6px;max-width:420px}
+      .die-form-actions{padding:6px 0;margin-top:6px}
+      @media(max-width:850px){.measure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.measure-grid .measure-group{grid-column:span 1}.measure-grid .gauge-group{grid-column:1/-1}}
+      @media(max-width:550px){.measure-grid{grid-template-columns:minmax(0,1fr)}.measure-grid .measure-group{grid-column:1/-1}}
+      .measure-tags{margin:2px 0 4px}
+      .gauge-head span{min-width:0;overflow-wrap:anywhere}
+      #measureGrid .measure-row input.measure-value{width:60px;max-width:60px;flex-basis:60px}
+      #measureGrid .measure-status button{white-space:nowrap}
+      #measureGrid .measure-row input.measure-custom{min-width:0}
+      .die-field select[data-result=NG]{border-color:#d87979;color:#a92323;background:#fff1f1}
+      .die-field select[data-result=OK]{border-color:#8cbd9d;color:#17683b;background:#f1faf3}
+      .preview-area,.file-list{gap:7px;margin-top:6px}
+      .preview-item img,.thumb{max-width:110px;max-height:90px;object-fit:contain}
+      html.die-embedded body{padding:10px;background:#f1f5f9}
+      html.die-embedded .container{max-width:none;margin:0;padding:12px;box-shadow:none}
+      html.die-embedded .lang-buttons,html.die-embedded .die-form-back{display:none!important}
+      html.die-embedded .header-fixed{position:static}
+      html.die-embedded .header-fixed .top-bar{display:none}
+      @media(max-width:620px){body{padding:5px}.container{padding:10px}.die-card{grid-template-columns:repeat(2,minmax(0,1fr))}.die-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.die-field,.die-field.half{grid-column:span 1}.die-field.full{grid-column:1/-1}.row>label:first-child{flex-basis:100%;width:auto}.row>select,.row>textarea,.row>input:not([type=radio]){min-width:0}.header-fixed{position:static}}
+    </style>
+    <script>if(new URLSearchParams(location.search).get("embedded")==="1"&&window.parent!==window)document.documentElement.classList.add("die-embedded");</script>
   </head>
 
   <body>
@@ -227,7 +325,7 @@
       <div style="text-align: right">
         <button
           class="btn back-btn"
-          onclick="location.href = 'die_progress_list.html'"
+          onclick="dieFormReturn(false)"
           data-key="btn_back_menu"
         >
           ← メニューへ戻る
@@ -239,27 +337,27 @@
       <!-- 金型情報カード -->
       <div class="die-card">
         <div class="die-row">
-          <span class="die-label">金型番号：</span>
+          <span class="die-label" data-key="die_label">金型番号：</span>
           <span id="die_number_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押出日：</span>
+          <span class="die-label" data-key="press_date_label">押出日：</span>
           <span id="press_date_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押出種類：</span>
+          <span class="die-label" data-key="press_type_label">押出種類：</span>
           <span id="pressing_type_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押し出し本数：</span>
+          <span class="die-label" data-key="billet_label">押し出し本数：</span>
           <span id="billet_qty_display" class="die-value"></span>
         </div>
 
         <div class="die-row">
-          <span class="die-label">押出時間：</span>
+          <span class="die-label" data-key="press_hours_label">押出時間：</span>
           <span id="press_hours_display" class="die-value"></span>
         </div>
 
@@ -267,65 +365,22 @@
         <input type="hidden" id="dies_id" />
       </div>
 
-      <!-- 測定情報 -->
-      <div>
-        <div class="section-title" data-key="sec_inspection">■ 測定情報</div>
-
-        <label data-key="lbl_date">測定日</label>
-        <input type="date" id="inspection_date" />
-
-        <label data-key="lbl_staff">測定者</label>
-        <select id="inspection_staff_id"></select>
-
-        <label data-key="lbl_dim">寸法判定</label>
-        <select id="dimension_result">
-          <option value="OK">OK</option>
-          <option value="NG">NG</option>
-        </select>
-
-        <label data-key="lbl_shape">形状判定</label>
-        <select id="shape_result">
-          <option value="OK">OK</option>
-          <option value="NG">NG</option>
-        </select>
-
-        <label data-key="lbl_overall">総合判定</label>
-        <select id="overall_result">
-          <option value="OK">OK</option>
-          <option value="NG">NG</option>
-        </select>
-
-        <label data-key="lbl_cmm">CMM</label>
-        <textarea id="cmm" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_lm_im">LM/IM</label>
-        <textarea id="lm_im" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_gage">Gage</label>
-        <textarea id="gage" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_surface_roughness">表面粗さ</label>
-        <textarea id="surface_roughness" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_diesmark">Diesmark</label>
-        <textarea id="diesmark" rows="2" maxlength="200"></textarea>
-
-        <label data-key="lbl_memo">メモ</label>
-        <textarea id="memo" rows="4"></textarea>
-
-        <label data-key="lbl_files">添付ファイル（必須）</label>
-
-        <!-- 保存済みファイル表示エリア -->
-        <div id="preview_area" class="preview-area"></div>
-        <input type="file" id="inspection_files" multiple />
-
-        <!-- 新規選択ファイルプレビューエリア -->
-        <div id="preview_area_new" class="preview-area" style="margin-top:8px;"></div>
-      </div>
-
-      <button class="btn" id="saveBtn" data-key="btn_save" type="button">
-        保存して一覧へ戻る
-      </button>
+      <section class="die-form-section"><h2 data-key="sec_inspection">測定情報</h2><div class="die-fields">
+<div class="die-field half"><label for="inspection_date" data-key="lbl_date">測定日</label><input type="date" id="inspection_date" /></div>
+<div class="die-field half"><label for="inspection_staff_id" data-key="lbl_staff">測定者</label><select id="inspection_staff_id"></select></div>
+<div class="die-field "><label for="dimension_result" data-key="lbl_dim">寸法判定</label><select id="dimension_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
+<div class="die-field "><label for="shape_result" data-key="lbl_shape">形状判定</label><select id="shape_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
+<div class="die-field "><label for="overall_result" data-key="lbl_overall">総合判定</label><select id="overall_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
+      </div></section>
+      <section class="die-form-section measure-section"><h2 data-key="sec_measure">測定項目</h2>
+        <div id="measureGrid" class="measure-grid"></div>
+        <input type="hidden" id="cmm"><input type="hidden" id="lm_im"><input type="hidden" id="gage"><input type="hidden" id="surface_roughness"><input type="hidden" id="diesmark"><input type="hidden" id="memo">
+      </section>
+      <section class="die-form-section attach-section"><h2 data-key="sec_files">添付ファイル</h2>
+        <label for="inspection_files" data-key="lbl_files">添付ファイル（必須）</label><input type="file" id="inspection_files" multiple />
+        <div id="preview_area" class="preview-area"></div><div id="preview_area_new" class="preview-area"></div>
+      </section>
+      <div class="die-form-actions"><button class="btn" id="saveBtn" data-key="btn_save" type="button">保存して一覧へ戻る</button></div>
       <!-- ★ 画像モーダル -->
       <div id="imgModal" class="img-modal">
         <span id="modalClose" class="modal-close">&times;</span>
@@ -459,6 +514,7 @@
             if (file.size > MAX_SIZE) {
               alert(`The file "${file.name}" exceeds the 5MB size limit.`);
               e.target.value = ""; // 選択解除
+              renderPreview([]);
               return;
             }
           }
@@ -536,6 +592,7 @@
           lbl_diesmark: "Diesmark",
           lbl_files: "添付ファイル（必須）",
           btn_save: "保存して一覧へ戻る",
+          die_label:"金型番号",press_date_label:"押出日",press_type_label:"押出種類",billet_label:"ビレット本数",press_hours_label:"押出時間 (h)",sec_measure:"測定項目",sec_files:"添付ファイル",
         },
         vi: {
           btn_back_menu: "← Về menu",
@@ -556,6 +613,7 @@
           lbl_diesmark: "Diesmark",
           lbl_files: "Tệp đính kèm (bắt buộc)",
           btn_save: "Lưu và quay lại danh sách",
+          die_label:"Mã khuôn",press_date_label:"Ngày ép",press_type_label:"Loại ép",billet_label:"Số billet",press_hours_label:"Thời gian ép (h)",sec_measure:"Hạng mục đo kiểm",sec_files:"Đính kèm",
         },
       };
 
@@ -568,6 +626,7 @@
           el.textContent = dict[lang][key];
         });
         localStorage.setItem("lang", lang);
+        if(typeof measureRender==="function"&&Object.keys(measureState).length)measureRender();
       }
 
       /* --------------------------------------------------
@@ -636,7 +695,7 @@
               data.press_finish_at,
             );
             document.getElementById("press_hours_display").textContent =
-              hours + " 時間";
+              hours;
           })
           .catch((err) => console.error("押出情報の取得に失敗:", err));
       }
@@ -661,7 +720,167 @@
       /* --------------------------------------------------
         保存処理
       -------------------------------------------------- */
-      document.getElementById("saveBtn").onclick = function () {
+
+      const dimensionTags=[
+        ["Hole max","穴 最大","Lỗ max"],["Hole min","穴 最小","Lỗ min"],
+        ["Sensor groove","センサー溝","Rãnh cảm biến"],["Sensor hole","センサー穴","Lỗ cảm biến"],
+        ["Flatness","平面度","Độ phẳng"],["Parallelism","平行度","Độ song song"],
+        ["Perpendicularity","直角度","Độ vuông góc"],["Roundness","真円度","Độ tròn"]
+      ];
+      const measureSpecs={
+        cmm:{title:["CMM","CMM"],tags:dimensionTags},
+        lm_im:{title:["LM/IM – NG寸法","LM/IM – Kích thước NG"],tags:[]},
+        gage:{title:["ゲージ","Gauge – Rãnh / lỗ cảm biến"],tags:dimensionTags.slice(2,4)},
+        surface_roughness:{title:["表面粗さ","Độ nhám bề mặt"],tags:[["Rz","Rz","Rz",true]]},
+        diesmark:{title:["Diesmark","Diesmark"],tags:[["Diesmark","Diesmark","Diesmark"]]}
+      };
+      const measureState={};
+      const mt=(ja,vi)=>(localStorage.getItem("lang")||"ja")==="vi"?vi:ja;
+      function measureInit(){
+        for(const key of Object.keys(measureSpecs))measureState[key]={rows:[],legacy:""};
+        measureRender();
+      }
+      function measureRender(){
+        const grid=document.getElementById("measureGrid");grid.replaceChildren();
+        for(const [key,spec] of Object.entries(measureSpecs)){
+          const state=measureState[key],group=document.createElement("section");
+          group.className="measure-group"+({gage:" gauge-group",surface_roughness:" roughness-group",diesmark:" diesmark-group"}[key]||"");
+          const title=document.createElement("h3");title.textContent=mt(...spec.title);group.append(title);
+          if(state.legacy){
+            const old=document.createElement("div");old.className="measure-legacy";old.textContent=mt("旧データ：","Dữ liệu cũ: ")+state.legacy;group.append(old);
+          }
+          const addRow=(name="",hasValue=false)=>{
+            state.rows.push({custom:true,name,result:key==="lm_im"?"NG":"",hasValue});
+            measureRender();
+            const current=grid.children[Object.keys(measureSpecs).indexOf(key)];
+            const inputs=current.querySelectorAll("input.measure-custom"),last=inputs[inputs.length-1];
+            last?.focus();if(name&&last)last.setSelectionRange(name.length,name.length);
+          };
+          const tags=document.createElement("div");tags.className="measure-tags";
+          for(const [id,ja,vi,value] of spec.tags){
+            const tag=document.createElement("button");tag.type="button";tag.className="measure-tag";tag.textContent="#"+mt(ja,vi);
+            tag.onclick=()=>addRow(mt(ja,vi),!!value);tags.append(tag);
+          }
+          const other=document.createElement("button");other.type="button";other.className="measure-tag";other.textContent=key==="lm_im"?mt("+ NG寸法","+ Thêm kích thước NG"):mt("+ その他","+ Khác");other.onclick=()=>addRow();tags.append(other);group.append(tags);
+          if(key==="gage"&&state.rows.length){
+            const head=document.createElement("div");head.className="gauge-head";
+            for(const label of [mt("名称","Tên"),"GO (mm)","NO GO (mm)",mt("判定","Đánh giá"),""]){const cell=document.createElement("span");cell.textContent=label;head.append(cell);}
+            group.append(head);
+          }
+          for(const row of state.rows){
+            const line=document.createElement("div");line.className="measure-row";
+            const input=document.createElement("input");input.className="measure-custom";input.maxLength=60;
+            input.placeholder=key==="gage"?mt("溝・穴名称","Tên rãnh / lỗ"):key==="lm_im"?mt("NG寸法名","Tên kích thước NG"):mt("測定項目名","Tên hạng mục");
+            input.value=row.name||"";input.setAttribute("aria-label",input.placeholder);
+            input.oninput=()=>row.name=input.value;line.append(input);
+            if(key==="gage"){
+              for(const [field,label,placeholder] of [["go","GO (mm)","GO"],["nogo","NO GO (mm)","NO GO"]]){
+                const pin=document.createElement("input");pin.className="gauge-pin";pin.inputMode="decimal";pin.maxLength=16;pin.placeholder=placeholder;pin.value=row[field]||"";pin.setAttribute("aria-label",label);
+                pin.title=label;pin.oninput=()=>row[field]=pin.value;line.append(pin);
+              }
+            }
+            if(row.hasValue){
+              const value=document.createElement("input");value.className="measure-value";value.inputMode="decimal";value.maxLength=20;value.placeholder="µm";value.value=row.value||"";value.setAttribute("aria-label","Rz (µm)");value.oninput=()=>row.value=value.value;line.append(value);
+            }
+            if(key==="lm_im"){const mark=document.createElement("span");mark.className="measure-ng-label";mark.textContent="NG";line.append(mark);}
+            else{
+              const buttons=document.createElement("div");buttons.className="measure-status";
+              for(const result of ["OK","NG"]){
+                const btn=document.createElement("button");btn.type="button";btn.dataset.result=result;btn.textContent=result;
+                btn.setAttribute("aria-label",(row.name||mt("測定項目","Hạng mục"))+" "+result);btn.setAttribute("aria-pressed",String(row.result===result));
+                btn.onclick=()=>{row.result=row.result===result?"":result;for(const x of buttons.children)x.setAttribute("aria-pressed",String(x.dataset.result===row.result));};buttons.append(btn);
+              }
+              line.append(buttons);
+            }
+            const del=document.createElement("button");del.type="button";del.className="measure-remove";del.textContent="×";del.setAttribute("aria-label",mt("削除","Xóa dòng"));del.onclick=()=>{state.rows=state.rows.filter(x=>x!==row);measureRender();};line.append(del);
+            group.append(line);
+          }
+          grid.append(group);
+        }
+      }
+      function measureDecode(key,raw){
+        const state=measureState[key];raw=String(raw??"");
+        if(!raw)return;
+        const rows=[];
+        const push=(name,result,extra={})=>rows.push({custom:true,name,result,...extra});
+        if(!raw.startsWith("[QC]\n")){
+          if(key==="diesmark"&&/^(OK|NG)$/.test(raw)){push("Diesmark",raw,{oldId:"Result",oldName:"Diesmark"});state.rows=rows;}
+          else state.legacy=raw;
+          return;
+        }
+        for(const line of raw.slice(5).split("\n")){
+          let m;
+          if(key==="gage"){
+            m=/^Groove: (.+) \| GO: (\d+(?:\.\d+)?) \| NO GO: (\d+(?:\.\d+)?) mm \| (OK|NG)$/.exec(line);
+            if(!m){state.legacy=raw;return;}
+            push(m[1],m[4],{go:m[2],nogo:m[3]});continue;
+          }
+          if(key==="lm_im"){
+            m=/^Other: (.+) = NG$/.exec(line);
+            if(!m){state.legacy=raw;return;}
+            push(m[1],"NG");continue;
+          }
+          if(key==="surface_roughness"){
+            m=/^Rz item: (.+) = (OK|NG)(?: \(([^()\r\n]+) µm\))?$/.exec(line);
+            if(m){push(m[1],m[2],{hasValue:true,value:m[3]||""});continue;}
+            m=/^Rz: (OK|NG)(?: \(([^()\r\n]+) µm\))?$/.exec(line);
+            if(m){push("Rz",m[1],{hasValue:true,value:m[2]||"",oldId:"Rz",oldName:"Rz"});continue;}
+          }
+          if(key==="cmm"){
+            m=/^(Hole max|Hole min|Flatness): (OK|NG)$/.exec(line);
+            if(m){const tag=dimensionTags.find(t=>t[0]===m[1]),name=mt(tag[1],tag[2]);push(name,m[2],{oldId:m[1],oldName:name});continue;}
+          }
+          if(key==="diesmark"){
+            m=/^Result: (OK|NG)$/.exec(line);
+            if(m){push("Diesmark",m[1],{oldId:"Result",oldName:"Diesmark"});continue;}
+          }
+          m=/^Other: (.+) = (OK|NG)$/.exec(line);
+          if(m){push(m[1],m[2]);continue;}
+          state.legacy=raw;return;
+        }
+        state.rows=rows;
+      }
+      function gaugeEncodeRow(row){
+        const name=(row.name||"").trim(),go=String(row.go??"").trim().replace(",","."),nogo=String(row.nogo??"").trim().replace(",","."),result=row.result||"";
+        if(!name&&!go&&!nogo&&!result)return "";
+        if(!name||!go||!nogo||!["OK","NG"].includes(result))throw Error(mt("溝名称、GO/NO GOの径、判定を入力してください。","Nhập tên rãnh, đường kính GO/NO GO và đánh giá OK/NG."));
+        if(/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));
+        const validPin=v=>/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v))&&Number(v)>0;
+        if(!validPin(go)||!validPin(nogo))throw Error(mt("ピン径は正の数値を入力してください。","Đường kính pin phải là số lớn hơn 0 (mm)."));
+        if(Number(go)>=Number(nogo))throw Error(mt("GO径はNO GO径より小さくしてください。","Đường kính GO phải nhỏ hơn NO GO."));
+        return "Groove: "+name+" | GO: "+go+" | NO GO: "+nogo+" mm | "+result;
+      }
+      function measureEncode(key,state){
+        const lines=[];
+        for(const row of state.rows){
+          if(key==="gage"){const line=gaugeEncodeRow(row);if(line)lines.push(line);continue;}
+          if(key==="lm_im"){const name=(row.name||"").trim();if(name){if(/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));lines.push("Other: "+name+" = NG");}continue;}
+          const name=(row.name||"").trim(),value=(row.value||"").trim();
+          if((name||row.result||value)&&(!name||!row.result))throw Error(mt("測定項目名と判定を入力してください。","Nhập tên hạng mục và chọn OK/NG, hoặc xóa dòng chưa đo."));
+          if(row.result&&!["OK","NG"].includes(row.result))throw Error(mt("判定が不正です。","Kết quả không hợp lệ."));
+          if(name&&/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));
+          if(row.hasValue&&value&&!row.result)throw Error(mt("Rzの判定を選択してください。","Chọn OK/NG cho Rz."));
+          if(row.hasValue&&value&&!/^\d+(?:[.,]\d+)?$/.test(value))throw Error(mt("Rzは数値を入力してください。","Rz phải là số (µm)."));
+          if(!row.result)continue;
+          const suffix=row.hasValue&&value?" ("+value+" µm)":"";
+          if(row.oldId&&name===row.oldName)lines.push(row.oldId+": "+row.result+suffix);
+          else if(row.hasValue)lines.push("Rz item: "+name+" = "+row.result+suffix);
+          else lines.push("Other: "+name+" = "+row.result);
+        }
+        if(!lines.length)return state.legacy||"";
+        const result="[QC]\n"+lines.join("\n");
+        if(Array.from(result).length>200)throw Error(measureSpecs[key].title[1]+": "+mt("200文字以内にしてください。","Tối đa 200 ký tự, hãy rút gọn tên."));
+        if(state.legacy&&!confirm(measureSpecs[key].title[1]+": "+mt("旧自由記述を新しい測定結果で置き換えますか？","Thay nội dung cũ của mục này bằng kết quả đo mới?")))throw Error(mt("保存を中止しました。","Đã hủy lưu."));
+        return result;
+      }
+      function measurePrepare(){
+        const values={};for(const key of Object.keys(measureSpecs))values[key]=measureEncode(key,measureState[key]);
+        for(const [key,value] of Object.entries(values))document.getElementById(key).value=value;
+      }
+      const deletedInspectionFiles=new Set();
+
+      measureInit();
+      document.getElementById("saveBtn").onclick = function (event) {
         event.preventDefault(); // ← これで画面遷移を完全に止める
 
         const files = document.getElementById("inspection_files").files;
@@ -673,15 +892,17 @@
         }
 
         const hasExistingFiles =
-          document.querySelectorAll("#preview_area .preview-item, #preview_area_new .preview-item").length > 0;
+          document.querySelectorAll("#preview_area .preview-item").length > 0;
 
         if (files.length === 0 && !hasExistingFiles) {
           alert("Attachment is required.");
           return;
         }
 
+        try{measurePrepare();}catch(e){alert(e.message);return;}
         // ★ FormData 作成
         const fd = new FormData();
+        for(const id of deletedInspectionFiles)fd.append("delete_attachment_ids[]",id);
 
         // --- 基本情報 ---
         fd.append("press_id", document.getElementById("press_id").value);
@@ -722,22 +943,20 @@
         console.log("送信データ:", ...fd);
 
         // ★ PHP に送信
+        const saveButton=document.getElementById("saveBtn");if(saveButton.disabled)return;saveButton.disabled=true;
         fetch("./php/die_progress_php/save_inspection.php", {
           method: "POST",
           body: fd,
         })
-          .then((res) => res.text())
-          .then((text) => {
-            console.log("サーバー応答:", text);
-
-            alert("Saved. Returning to the progress list.");
-            // デバッグ中は画面遷移しない
-            location.href = "die_progress_list.html";
+          .then(async res=>{if(!res.ok)throw Error("HTTP "+res.status);return res.json();})
+          .then(data=>{
+            if(data.status!=="ok")throw Error(data.message||"Failed to save");
+            dieFormReturn(true);
           })
           .catch((err) => {
             console.error("保存エラー:", err);
-            alert("Failed to save.");
-          });
+            alert(err.message||"Failed to save.");
+          }).finally(()=>saveButton.disabled=false);
       };
 
       /* --------------------------------------------------
@@ -809,6 +1028,7 @@
 
             document.getElementById("overall_result").value =
               ins.overall_result || "";
+            for(const id of ["dimension_result","shape_result","overall_result"]){const el=document.getElementById(id);el.dataset.result=el.value;}
 
             document.getElementById("memo").value  = ins.memo  || "";
             document.getElementById("cmm").value   = ins.cmm   || "";
@@ -816,6 +1036,7 @@
             document.getElementById("gage").value             = ins.gage             || "";
             document.getElementById("surface_roughness").value = ins.surface_roughness || "";
             document.getElementById("diesmark").value          = ins.diesmark          || "";
+            for(const key of Object.keys(measureSpecs))measureDecode(key,ins[key]);measureRender();
 
             // ▼ 添付ファイルプレビュー
             if (data.inspection_files) {
@@ -862,7 +1083,7 @@
           // 削除ボタン押下時の動作（必要なら後で調整）
           del.onclick = () => {
             div.remove();
-            // ★ 必要なら削除リストに追加する処理を書く
+            if(Number.isSafeInteger(Number(f.id))&&Number(f.id)>0)deletedInspectionFiles.add(String(f.id));
           };
 
           // 画像
@@ -885,6 +1106,26 @@
       function loadDiagnosisData() {
         console.log("loadDiagnosisData() is not used in inspection page.");
       }
+    </script>
+  
+    <script>
+      document.addEventListener("DOMContentLoaded",()=>{
+        for(const id of ["dimension_result","shape_result","overall_result"]){
+          const el=document.getElementById(id);
+          const update=()=>el.dataset.result=el.value;el.addEventListener("change",update);update();
+          new MutationObserver(update).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["selected"]});
+        }
+      });
+      function dieFormReturn(saved){
+        if(document.documentElement.classList.contains("die-embedded")&&window.parent!==window){
+          window.parent.postMessage({kind:"die-form-return",saved:!!saved},location.origin);
+        }else{location.href="die_progress_list.html";}
+      }
+      document.addEventListener("DOMContentLoaded",()=>{
+        if(document.documentElement.classList.contains("die-embedded")){
+          for(const b of document.querySelectorAll(".back-btn,.btn-back,button[onclick='history.back()']"))b.classList.add("die-form-back");
+        }
+      });
     </script>
   </body>
 </html>

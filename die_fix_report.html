@@ -171,6 +171,118 @@
       }
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
+  
+    <style>
+      *,*::before,*::after{box-sizing:border-box}
+      body{font-family:"Segoe UI",Arial,sans-serif;background:#eef2f6;color:#22394f;margin:0;padding:12px;font-size:13px;line-height:1.45}
+      .container{max-width:1120px;margin:0 auto;padding:16px 18px;border-radius:8px;border:1px solid #dce4ed;box-shadow:none;background:white}
+      h1{font-size:21px;margin:0 0 12px;padding-left:9px;border-left:4px solid #1676c1}
+      h2,.section-title{font-size:15px;margin:0 0 12px;color:#244966}
+      h3{font-size:13px;margin:12px 0 6px;color:#244966}
+      label{font-size:12px;color:#425b72;font-weight:600}
+      input:not([type=radio]):not([type=checkbox]):not([type=hidden]),select,textarea{width:100%;max-width:100%;border:1px solid #bfcddd;border-radius:5px;padding:7px 9px;margin:3px 0;background:#fff;font:inherit;color:#21384d}
+      input[type=date],select{min-height:34px}
+      input:focus,select:focus,textarea:focus{outline:2px solid #b4d9fa;outline-offset:0;border-color:#1876c8}
+      input:disabled,select:disabled,textarea:disabled{background:#f1f4f8;color:#667787}
+      textarea{min-height:65px;resize:vertical}
+      .card{padding:12px 14px;margin-bottom:12px;background:#fff;border:1px solid #dce4ed;border-radius:6px;box-shadow:none}
+      .row{gap:10px;margin-bottom:8px;align-items:flex-start;flex-wrap:wrap}
+      .row>label:first-child{flex:0 0 155px;width:155px}
+      .row>input:not([type=radio]):not([type=checkbox]),.row>select,.row>textarea{flex:1;min-width:150px;width:auto;margin:0}
+      .row label:has(input[type=radio]){display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;padding:5px 10px;border:1px solid #d8e2eb;border-radius:5px;background:#f6f9fc;cursor:pointer}
+      .row label:has(input[type=radio]:checked){background:#e6f2ff;border-color:#2380c6;color:#105f9c}
+      input[type=radio],input[type=checkbox]{accent-color:#1876c8;width:auto;margin:0}
+      .btn,.btn-back{font-size:13px;padding:8px 14px;border-radius:5px;line-height:1.4;margin:0;cursor:pointer}
+      .btn:disabled{opacity:.5;cursor:default}
+      .button-area,#buttonArea,.die-form-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #dce4ed;padding:10px 0 4px;margin-top:12px;z-index:10;text-align:right}
+      .header-fixed{position:sticky;top:0;width:auto;padding:8px 12px;margin-bottom:12px;border:1px solid #dce4ed;border-radius:6px;background:#fff;z-index:50}
+      .header-fixed h1{margin:0}
+      .sub-bar{margin-top:6px}
+      .content-area{margin-top:0}
+      .lang-buttons{position:static;display:flex;justify-content:flex-end;gap:5px;margin-bottom:8px}
+      .lang-buttons button{font-size:12px;padding:5px 10px}
+      .die-card{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;background:#f5f8fc;border:1px solid #d7e2ed;padding:10px 12px;margin:0 0 12px;border-radius:6px;font-family:inherit}
+      .die-row{margin:0;min-width:0}.die-label{display:block;font-size:11px;color:#55718a}.die-value{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+      .die-form-section{border:1px solid #dce4ed;border-radius:6px;padding:12px 14px;margin:10px 0;background:#fff}
+      .die-fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 12px}
+      .die-field{grid-column:span 2;min-width:0}.die-field.half{grid-column:span 3}.die-field.full{grid-column:1/-1}
+      .die-field label{display:block;margin:0 0 2px}
+      .die-field textarea{min-height:58px}
+      .die-field select[data-result=NG]{border-color:#d87979;color:#a92323;background:#fff1f1}
+      .die-field select[data-result=OK]{border-color:#8cbd9d;color:#17683b;background:#f1faf3}
+      .preview-area,.file-list{gap:7px;margin-top:6px}
+      .preview-item img,.thumb{max-width:110px;max-height:90px;object-fit:contain}
+      html.die-embedded body{padding:10px;background:#f1f5f9}
+      html.die-embedded .container{max-width:none;margin:0;padding:12px;box-shadow:none}
+      html.die-embedded .lang-buttons,html.die-embedded .die-form-back{display:none!important}
+      html.die-embedded .header-fixed{position:static}
+      html.die-embedded .header-fixed .top-bar{display:none}
+      @media(max-width:620px){body{padding:5px}.container{padding:10px}.die-card{grid-template-columns:repeat(2,minmax(0,1fr))}.die-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.die-field,.die-field.half{grid-column:span 1}.die-field.full{grid-column:1/-1}.row>label:first-child{flex-basis:100%;width:auto}.row>select,.row>textarea,.row>input:not([type=radio]){min-width:0}.header-fixed{position:static}}
+    </style>
+    <script>if(new URLSearchParams(location.search).get("embedded")==="1"&&window.parent!==window)document.documentElement.classList.add("die-embedded");</script>
+  
+    <style>
+      /* Compact workflow forms: keep business fields and original handlers intact. */
+      html{scroll-padding-bottom:58px}
+      body{padding:8px;font-size:12px;line-height:1.35}
+      .container{padding:10px 12px}
+      html.die-embedded body{padding:6px}
+      html.die-embedded .container{padding:8px 10px;border:0;background:transparent}
+      h1{font-size:19px;margin:0 0 8px}
+      h2,.section-title{font-size:14px;margin:0 0 7px}
+      h3{font-size:12px;margin:7px 0 4px}
+      .card{padding:9px 10px;margin:0 0 7px;border-radius:5px}
+      .compact-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:start}
+      .compact-main,.compact-reference{min-width:0}
+      .compact-reference .card{background:#fff}
+      .compact-reference .row{display:grid;grid-template-columns:minmax(80px,.9fr) minmax(0,1.1fr);gap:5px;align-items:start;margin:0;padding:3px 0;border-bottom:1px solid #edf1f5}
+      .compact-reference .row>label:first-child{width:auto;min-width:0;font-size:11px;font-weight:600;color:#536d83;overflow-wrap:anywhere}
+      .compact-reference .row>span,.compact-reference .row>div{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+      .compact-reference .row:last-child{border-bottom:0}
+      .compact-reference .row>span:empty::before{content:"—";color:#8495a4}
+      .compact-reference .row.ref-wide{grid-template-columns:minmax(0,1fr)}
+      .compact-reference .ref-wide>span{padding:4px 6px;background:#f4f7fa;border-radius:4px}
+      .ref-collapse{border:1px solid #dce4ed;background:#fff;border-radius:5px;margin:0 0 7px;overflow:hidden}
+      .ref-collapse summary{font-size:12px;font-weight:600;color:#284e6e;padding:8px 10px;cursor:pointer;background:#f6f9fc}
+      .ref-collapse .card{border:0;border-radius:0;margin:0;padding:6px 10px}
+      .ref-collapse .card>h2{display:none}
+      .compact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+      .compact-fields>.row{display:flex;flex-direction:column;gap:3px;margin:0;min-width:0}
+      .compact-fields>.row>label:first-child{width:auto;flex:auto;font-size:11px}
+      .compact-fields>.row>input,.compact-fields>.row>select,.compact-fields>.row>textarea{width:100%;min-width:0;flex:auto;margin:0}
+      .compact-fields>.row.field-wide{grid-column:1/-1}
+      .compact-main input:not([type=radio]):not([type=checkbox]):not([type=hidden]),.compact-main select,.compact-main textarea{width:100%;min-width:0;padding:5px 7px;font-size:12px}
+      .compact-main input[type=date],.compact-main select{min-height:30px;height:30px}
+      .compact-main textarea{display:block;min-height:64px;height:64px;resize:vertical}
+      .compact-main input[type=file]{max-width:100%;font-size:11px;padding:4px 6px}
+      .compact-main .row{gap:5px;margin-bottom:5px}
+      .compact-main .row label:has(input[type=radio]){padding:4px 7px;border-radius:4px;line-height:1.25;font-size:12px;display:inline-flex;align-items:center;gap:4px;width:auto;max-width:100%;flex:0 1 auto}
+      .compact-main .row label:has(input[type=radio][value=OK]:checked){background:#e4f4e9;border-color:#8abd9b;color:#17683b}
+      .compact-main .row label:has(input[type=radio][value=NG]:checked){background:#fce7e7;border-color:#d87979;color:#a92323}
+      .compact-main .row>label:empty{display:none}
+      .compact-main .row:has(input[type=radio]){align-items:center}
+      .compact-main .row:has(input[type=radio])>label:first-child:not(:has(input)){width:auto;flex:0 0 100%;font-size:11px}
+      .compact-judgments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+      .compact-judgments>.row{display:flex;flex-wrap:wrap;gap:3px;padding:5px;border:1px solid #e2e9f0;border-radius:4px;margin:0;min-width:0}
+      .compact-judgments>.row>label:first-child{flex-basis:100%;width:auto}
+      .file-list{gap:4px;margin-top:3px;min-width:0}
+      .file-list .thumb,.file-list .img-thumb,.file-list .pdf-thumb{width:60px;height:52px;object-fit:contain;margin:2px;border:1px solid #dce4ed;border-radius:4px}
+      .file-list .file-item{width:auto;max-width:115px;margin:2px;overflow-wrap:anywhere}
+      .compact-actions{position:sticky!important;bottom:0;z-index:80;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:42px;margin:5px 0 0!important;padding:6px 8px!important;background:#fff;border:1px solid #dce4ed;border-radius:5px;box-shadow:0 -3px 10px #20364a0a}
+      .compact-actions .btn,.compact-actions .btn-back{margin:0;font-size:12px;padding:6px 13px;white-space:nowrap}
+      .compact-actions #approvalButtons{margin:0!important;text-align:right}
+      .compact-actions .btn-danger,.compact-actions .btn-reject{background:#b43a3a}
+      .compact-actions .btn-success,.compact-actions #approveBtn2{background:#237a4d}
+      .compact-actions #compactDiagApproval{display:none}
+      html.die-approval .compact-actions #compactDiagApproval{display:flex;gap:6px}
+      html.die-approval #diag_files{display:none!important}
+      #approvalCard textarea{min-height:48px;height:48px}
+      .compact-due-over{border-color:#d87979!important;background:#fff1f1!important;color:#a92323!important}
+      html.die-embedded .compact-local-title,html.die-embedded .compact-back-wrap{display:none!important}
+      html.die-embedded .header-fixed{display:none}
+      @media(max-width:720px){.compact-layout{grid-template-columns:minmax(0,1fr)}.compact-fields{grid-template-columns:minmax(0,1fr)}.compact-reference .row{grid-template-columns:minmax(75px,.8fr) minmax(0,1.2fr)}}
+      @media(max-width:420px){.compact-judgments{grid-template-columns:1fr}.compact-main .row label:has(input[type=radio]){padding:4px 6px}}
+    </style>
   </head>
 
   <body>
@@ -310,6 +422,7 @@
       };
 
       function setLang(lang) {
+        localStorage.setItem("lang",lang);
         document.querySelectorAll("[data-key]").forEach((el) => {
           const key = el.getAttribute("data-key");
           if (dict[lang][key]) {
@@ -324,6 +437,7 @@
         初期ロード（順番が重要）
       ============================================================ */
       document.addEventListener("DOMContentLoaded", async () => {
+        setLang(localStorage.getItem("lang")||"ja");
         await loadStaff(); // ★ スタッフ一覧を先に読み込む
         await loadFixPlan(); // ★ その後に修理計画を読み込む
         if (mode === "edit") {
@@ -492,8 +606,8 @@
         });
 
         const result = await res.text();
-        alert(result);
-        location.href = "die_progress_list.html";
+        if(!res.ok||result.trim()!=="修理実施報告を保存しました。"){alert(result||"Save failed");return;}
+        dieFormReturn(true);
       }
 
       /* ============================================================
@@ -549,6 +663,50 @@
         // プレビューを再描画
         document.getElementById("files").dispatchEvent(new Event("change"));
       }
+    </script>
+  
+    <script>
+      function dieFormReturn(saved){
+        if(document.documentElement.classList.contains("die-embedded")&&window.parent!==window){
+          window.parent.postMessage({kind:"die-form-return",saved:!!saved},location.origin);
+        }else{location.href="die_progress_list.html";}
+      }
+      document.addEventListener("DOMContentLoaded",()=>{
+        if(document.documentElement.classList.contains("die-embedded")){
+          for(const b of document.querySelectorAll(".back-btn,.btn-back,button[onclick='history.back()']"))b.classList.add("die-form-back");
+        }
+      });
+    </script>
+      <script>
+      (function(){
+
+      const ccById=id=>document.getElementById(id);
+      const ccCard=id=>ccById(id).closest(".card");
+      const ccRow=id=>ccById(id).closest(".row");
+      function ccBox(tag,cls){const el=document.createElement(tag);el.className=cls;return el;}
+      function ccLayout(anchor){const layout=ccBox("div","compact-layout"),main=ccBox("main","compact-main"),ref=ccBox("aside","compact-reference");layout.append(main,ref);anchor.before(layout);return {layout,main,ref};}
+      function ccFields(card,ids,wide=[]){
+        const rows=ids.map(ccRow);if(rows.some(x=>!x||!card.contains(x)))throw Error("Missing compact field");
+        const fields=ccBox("div","compact-fields");rows[0].before(fields);for(const [i,row] of rows.entries()){if(wide.includes(ids[i]))row.classList.add("field-wide");fields.append(row);}return fields;
+      }
+      function ccCollapse(card,open=false){
+        const heading=card.querySelector("h2"),details=ccBox("details","ref-collapse"),summary=document.createElement("summary");
+        const sync=()=>summary.textContent=heading.textContent.trim().replace(/^■\s*/,"");
+        sync();new MutationObserver(sync).observe(heading,{childList:true,characterData:true,subtree:true});
+        details.open=open;details.append(summary,card);return details;
+      }
+      function ccTop(container){
+        const h=container.querySelector("h1");if(h){h.classList.add("compact-local-title");const back=h.previousElementSibling;if(back?.querySelector("button[onclick='history.back()']"))back.classList.add("compact-back-wrap");}
+      }
+      function ccLang(ja,vi){return (localStorage.getItem("lang")||"ja")==="vi"?vi:ja;}
+
+      const container=document.querySelector(".container"),reference=ccCard("plan_fix_date"),entry=ccCard("actual_fix_date"),attachments=ccCard("files"),actions=attachments.querySelector(".button-area");
+      ccTop(container);const {main,ref,layout}=ccLayout(reference);main.append(entry,attachments);ref.append(reference);
+      ccFields(entry,["actual_fix_date","actual_fix_staff_id","actual_fix_content"],["actual_fix_content"]);
+      ccRow("plan_fix_content").classList.add("ref-wide");
+      actions.classList.add("compact-actions");layout.after(actions);
+
+      })();
     </script>
   </body>
 </html>
