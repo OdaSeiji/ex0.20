@@ -492,6 +492,51 @@
         background: #0078d4;
         color: #fff;
       }
+
+      body{padding:12px;background:#eef2f6;color:#20364a}
+      .container{max-width:none;padding:14px 16px;box-shadow:none;border:1px solid #dce3eb}
+      h1{font-size:20px;margin:0 0 12px}
+      .progress-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+      .progress-toolbar label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+      .progress-toolbar input,.progress-toolbar select{height:30px;border:1px solid #b8c7d5;border-radius:4px;padding:4px 8px;background:white;color:#20364a}
+      .progress-toolbar input{width:170px}
+      .step-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin:10px 0}
+      .step-filter button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;min-height:55px;padding:8px;border:1px solid #d7e1ec;border-radius:6px;color:#40566d;background:#fff;font-size:11px}
+      .step-filter button.active{border-color:#1876c8;background:#e8f3ff;color:#125a9c}
+      .step-filter button strong{font-size:21px;line-height:1;color:#20364a}
+      .step-filter button[data-step="overdue"] strong{color:#b42318}
+      .progress-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#53677a;margin:8px 0}
+      #progressError{color:#b42318}
+      .progress-table-wrap{overflow:auto;max-height:calc(100vh - 270px);min-height:220px;border:1px solid #d5dee8;border-radius:5px}
+      #progressTable{margin:0;min-width:1350px;table-layout:fixed;font-size:12px;border-collapse:separate;border-spacing:0}
+      #progressTable th,#progressTable td{box-sizing:border-box;padding:5px 4px;border-bottom:1px solid #e1e7ee;border-right:1px solid #e7edf3;vertical-align:middle;line-height:1.3;overflow-wrap:anywhere}
+      #progressTable th{background:#eaf1f8;font-size:11px;height:40px}
+      #progressTable td{height:34px;background:#fff}
+      #progressTable tbody tr:nth-child(even) td{background:#f7f9fc}
+      #progressTable tbody tr:hover td{background:#edf5ff}
+      #progressTable td:nth-child(n){min-width:0}
+      #progressTable :is(th,td):nth-child(1){width:82px}
+      #progressTable :is(th,td):nth-child(2){width:145px;text-align:left}
+      #progressTable :is(th,td):nth-child(10){width:120px}
+      #progressTable :is(th,td):nth-child(13){width:75px}
+      #progressTable :is(th,td):nth-child(15){width:125px}
+      #progressTable td:nth-child(15) .btn{width:100%;padding:5px 4px;font-size:11px}
+      #progressTable .badge{height:24px;min-width:30px;padding:0 6px;border-radius:4px;font-size:11px}
+      #progressTable .badge.none{background:#e7edf3;color:#718096}
+      #progressTable .badge.ok{background:#e4f4e9;color:#17683b}
+      #progressTable .badge.ok svg path{stroke:#17683b}
+      #progressTable .badge.pending{background:#fff1d6;color:#855400}
+      #progressTable .badge[onclick]{cursor:pointer}
+      #progressTable .die-number{letter-spacing:0;font-weight:600;font-family:inherit}
+      #progressTable .pressing-type{font-size:16px}
+      #progressTable .condition-badge{white-space:normal}
+      #progressTable tbody td.overdue{color:#b42318;font-weight:bold;background:#fff0ed}
+      #progressTable td.empty{height:90px;text-align:center;color:#6b7d8f}
+      .progress-pager{display:flex;align-items:center;gap:6px}
+      .progress-pager button{border:1px solid #c6d3df;background:white;color:#284b70;border-radius:4px;padding:5px 10px;cursor:pointer}
+      .progress-pager button:disabled{opacity:.45;cursor:default}
+      .preview-wide{max-width:calc(100vw - 32px)}
+      @media(max-width:650px){body{padding:5px}.container{padding:8px}h1{font-size:17px;margin-top:45px}.progress-table-wrap{max-height:60vh}}
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
   </head>
@@ -517,62 +562,34 @@
         </button>
       </div>
 
-      <!-- ステップフィルター -->
-      <div class="step-filter" id="stepFilterArea">
-        <button class="active" onclick="setStepFilter('all', this)" data-key="filter_all">すべて</button>
-        <button onclick="setStepFilter('need_inspection', this)" data-key="filter_inspection">測定待ち</button>
-        <button onclick="setStepFilter('need_diagnosis', this)" data-key="filter_diagnosis">診断待ち</button>
-        <button onclick="setStepFilter('need_approval', this)" data-key="filter_approval">診断承認待ち</button>
-        <button onclick="setStepFilter('need_fix_plan', this)" data-key="filter_fix_plan">修理計画待ち</button>
-        <button onclick="setStepFilter('need_fix_report', this)" data-key="filter_fix_report">修理報告待ち</button>
-        <button onclick="setStepFilter('done', this)" data-key="filter_done">完了のみ</button>
-        <button onclick="setStepFilter('not_done', this)" data-key="filter_not_done">未完了のみ</button>
+      <div class="progress-toolbar">
+        <label><span data-key="col_die">金型番号</span><input id="searchDie" type="search" autocomplete="off" placeholder="MX08 / * / ?" aria-label="Die number"></label>
+        <label><span data-key="period_label">期間</span><select id="filterMonths"><option value="1" data-key="period_1m" selected>1ヶ月</option><option value="2" data-key="period_2m">2ヶ月</option><option value="3" data-key="period_3m">3ヶ月</option></select></label>
+        <label><span data-key="col_type">押出種別</span><select id="filterPressingType"><option value="" data-key="filter_all">すべて</option><option value="◎">◎</option><option value="〇" selected>〇</option><option value="●">●</option></select></label>
+        <button class="btn" id="refreshProgress" data-key="refresh">更新</button>
+        <button class="btn btn-secondary" id="clearProgress" data-key="clear_filters">解除</button>
       </div>
-
-      <!-- 一覧テーブル -->
+      <div class="step-filter" id="stepFilterArea">
+        <button data-step="all" class="active" onclick="setStepFilter('all', this)"><span data-key="filter_all"></span><strong>—</strong></button>
+        <button data-step="not_done" class="" onclick="setStepFilter('not_done', this)"><span data-key="filter_not_done"></span><strong>—</strong></button>
+        <button data-step="need_inspection" class="" onclick="setStepFilter('need_inspection', this)"><span data-key="filter_inspection"></span><strong>—</strong></button>
+        <button data-step="need_diagnosis" class="" onclick="setStepFilter('need_diagnosis', this)"><span data-key="filter_diagnosis"></span><strong>—</strong></button>
+        <button data-step="need_approval" class="" onclick="setStepFilter('need_approval', this)"><span data-key="filter_approval"></span><strong>—</strong></button>
+        <button data-step="need_fix_plan" class="" onclick="setStepFilter('need_fix_plan', this)"><span data-key="filter_fix_plan"></span><strong>—</strong></button>
+        <button data-step="need_fix_report" class="" onclick="setStepFilter('need_fix_report', this)"><span data-key="filter_fix_report"></span><strong>—</strong></button>
+        <button data-step="overdue" class="" onclick="setStepFilter('overdue', this)"><span data-key="filter_overdue"></span><strong>—</strong></button>
+        <button data-step="done" class="" onclick="setStepFilter('done', this)"><span data-key="filter_done"></span><strong>—</strong></button>
+      </div>
+      <div class="progress-status"><span id="progressMessage" role="status" aria-live="polite"></span><span id="progressError" role="alert"></span><div class="progress-pager"><button id="progressPrev" aria-label="Previous page">‹</button><span id="progressPage"></span><button id="progressNext" aria-label="Next page">›</button></div></div>
+      <div class="progress-table-wrap">
       <table id="progressTable">
-        <thead>
-          <tr>
-            <th data-key="col_date">
-              押出日
-              <select
-                id="filterMonths"
-                class="die-search"
-                style="margin-left: 6px; width: auto"
-              >
-                <option value="1" data-key="period_1m" selected>1ヶ月</option>
-                <option value="2" data-key="period_2m">2ヶ月</option>
-                <option value="3" data-key="period_3m">3ヶ月</option>
-              </select>
-            </th>
-
-            <th>
-              金型番号
-              <input
-                type="text"
-                id="searchDie"
-                placeholder="検索…"
-                class="die-search"
-              />
-            </th>
-
+        <thead><tr>
+            <th data-key="col_date">押出日</th>
+            <th data-key="col_die">金型番号</th>
             <th data-key="col_watch">重点管理</th>
             <th data-key="col_issue_priority">優先度</th>
 
-            <th data-key="col_type">
-              押出種別
-              <select
-                id="filterPressingType"
-                class="die-search"
-                style="margin-left: 6px; width: 40px"
-              >
-                <option value="">すべて</option>
-                <option value="◎">◎</option>
-                <option value="〇" selected>〇</option>
-                <option value="●">●</option>
-              </select>
-            </th>
-
+            <th data-key="col_type">押出種別</th>
             <th data-key="col_condition">コンディション</th>
 
             <!-- ★ ここから 6 ステップ -->
@@ -590,6 +607,7 @@
         </thead>
         <tbody></tbody>
       </table>
+      </div>
     </div>
 
     <!-- ▼▼▼ プレビューモーダル ▼▼▼ -->
@@ -793,6 +811,7 @@
     </div>
     <!-- ▲▲▲ 画像拡大モーダルここまで ▲▲▲ -->
 
+    <div id="wildcardTip" class="wildcard-tip" style="display:none" data-key="tip_wildcard"></div>
     <script>
       let currentLang = localStorage.getItem("lang") || "ja";
 
@@ -874,6 +893,7 @@
           filter_fix_report: "修理報告待ち",
           filter_done:       "完了のみ",
           filter_not_done:   "未完了のみ",
+          filter_overdue:"期限超過",period_label:"期間",refresh:"更新",clear_filters:"解除",loading:"読込中…",load_error:"読込失敗。更新を押してください。",empty:"該当データなし",count:"件",redo:"再診断",status_approved:"承認",status_rejected:"却下",status_pending:"未承認",
         },
 
         vi: {
@@ -940,7 +960,8 @@
           filter_fix_plan: "Chờ kế hoạch sửa",
           filter_fix_report: "Chờ báo cáo sửa",
           filter_done:       "Chỉ hoàn tất",
-          filter_not_done:   "Chỉ chưa hoàn tất",
+          filter_not_done:   "Chưa hoàn tất",
+          filter_overdue:"Quá hạn sửa",period_label:"Thời gian",refresh:"Tải lại",clear_filters:"Xóa lọc",loading:"Đang tải…",load_error:"Tải thất bại. Hãy bấm Tải lại.",empty:"Không có dữ liệu phù hợp",count:"lần ép",redo:"Chẩn đoán lại",status_approved:"Đã duyệt",status_rejected:"Từ chối",status_pending:"Chờ duyệt",
         },
       };
 
@@ -958,22 +979,22 @@
       /* ============================================================
           初期ロード
         ============================================================ */
+      let progressPage=0, progressLoadSerial=0, progressLoading=false, progressFailed=false;
+      const progressPageSize=60;
+      window._progressData=[];
       window.onload = function () {
-        const saved = localStorage.getItem("lang") || "ja";
-        setLang(saved);
+        setLang(currentLang);
+        document.getElementById("filterMonths").addEventListener("change",loadProgressList);
+        document.getElementById("filterPressingType").addEventListener("change",()=>renderProgress());
+        document.getElementById("refreshProgress").addEventListener("click",loadProgressList);
+        document.getElementById("clearProgress").addEventListener("click",()=>{
+          document.getElementById("searchDie").value="";
+          document.getElementById("filterPressingType").value="";
+          currentStepFilter="all";renderProgress();
+        });
+        document.getElementById("progressPrev").addEventListener("click",()=>{progressPage=Math.max(0,progressPage-1);renderProgress(true);});
+        document.getElementById("progressNext").addEventListener("click",()=>{progressPage++;renderProgress(true);});
         loadProgressList();
-
-        const monthsFilter = document.getElementById("filterMonths");
-        if (monthsFilter) {
-          monthsFilter.addEventListener("change", loadProgressList);
-        }
-
-        const typeFilter = document.getElementById("filterPressingType");
-        if (typeFilter) {
-          typeFilter.addEventListener("change", () => {
-            renderTable(applyFilters(window._progressData));
-          });
-        }
       };
 
       /* ============================================================
@@ -986,6 +1007,7 @@
         document.querySelectorAll("[data-key]").forEach((el) => {
           const key = el.getAttribute("data-key");
           const newText = dict[lang][key];
+          if(newText===undefined)return;
 
           if (el.tagName === "TH") {
             const children = Array.from(el.childNodes);
@@ -1005,106 +1027,82 @@
         });
 
         if (window._progressData) {
-          renderTable(applyFilters(window._progressData));
+          renderProgress(true);
         }
       }
 
       /* ============================================================
       進捗リスト読み込み
     ============================================================ */
-      function loadProgressList() {
-        const months = document.getElementById("filterMonths")?.value || "1";
-        fetch(
-          "./php/die_progress_php/get_progress_list.php?months=" +
-            months +
-            "&ts=" +
-            Date.now(),
-        )
-          .then((res) => res.json())
-          .then((data) => {
-            data.forEach((row) => {
-              row.inspected =
-                row.inspected === null ? null : Number(row.inspected);
-              row.diagnosed =
-                row.diagnosed === null ? null : Number(row.diagnosed);
-              row.need_fix =
-                row.need_fix === null ? null : Number(row.need_fix);
-              row.approved =
-                row.approved === null ? null : Number(row.approved);
-
-              row.fix_plan =
-                row.fix_plan === null ? null : Number(row.fix_plan);
-              row.fix_plan_approval =
-                row.fix_plan_approval === null
-                  ? null
-                  : Number(row.fix_plan_approval);
-
-              row.fix_report =
-                row.fix_report === null ? null : Number(row.fix_report);
-              row.fix_report_approval =
-                row.fix_report_approval === null
-                  ? null
-                  : Number(row.fix_report_approval);
-            });
-
-            window._progressData = data;
-            renderTable(applyFilters(data));
-          });
+      async function loadProgressList() {
+        const serial=++progressLoadSerial,months=document.getElementById("filterMonths").value;
+        progressLoading=true;progressFailed=false;window._progressData=[];renderProgress();
+        try{
+          const res=await fetch("./php/die_progress_php/get_progress_list.php?months="+encodeURIComponent(months)+"&ts="+Date.now());
+          if(!res.ok)throw Error("HTTP "+res.status);
+          const data=await res.json();
+          if(!Array.isArray(data))throw Error("Invalid response");
+          if(serial!==progressLoadSerial)return;
+          const keys=["inspected","diagnosed","need_fix","approved","fix_plan","fix_plan_approval","fix_report","fix_report_approval"];
+          window._progressData=data.map(row=>{for(const k of keys)row[k]=row[k]==null?null:Number(row[k]);return row;});
+        }catch(e){if(serial!==progressLoadSerial)return;progressFailed=true;console.error(e);}
+        finally{if(serial===progressLoadSerial){progressLoading=false;renderProgress();}}
       }
-
-      /* ============================================================
-        ステップフィルター
-      ============================================================ */
-      let currentStepFilter = "all";
-
-      function setStepFilter(step, btn) {
-        currentStepFilter = step;
-        document.querySelectorAll(".step-filter button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderTable(applyFilters(window._progressData));
+      let currentStepFilter="all";
+      function setStepFilter(step){currentStepFilter=step;renderProgress();}
+      function progressStage(row){
+        const ng=Number(row.ng_action),repair=ng===2||ng===3;
+        if(!row.inspected)return "need_inspection";
+        if(!row.diagnosed||row.approved===-1)return "need_diagnosis";
+        if(row.approved!==1)return "need_approval";
+        if(ng===1||ng===4)return "done";
+        if(!repair)return "need_diagnosis";
+        if(!row.fix_plan)return "need_fix_plan";
+        if(!row.fix_report)return "need_fix_report";
+        return "done";
       }
-
-      /* ============================================================
-   押出種別フィルター＋ステップフィルター
-============================================================ */
-      function applyFilters(data) {
-        const select = document.getElementById("filterPressingType");
-        const type = select ? select.value : "";
-
-        return data.filter((row) => {
-          const ng = Number(row.ng_action);
-          const needsRepair = ng === 2 || ng === 3;
-
-          // 押出種別フィルター
-          if (type !== "" && row.pressing_symbol !== type) return false;
-
-          // ステップフィルター
-          switch (currentStepFilter) {
-            case "need_inspection":
-              return !row.inspected;
-            case "need_diagnosis":
-              return row.inspected && !row.diagnosed;
-            case "need_approval":
-              return row.diagnosed && row.approved === 0;
-            case "need_fix_plan":
-              return row.approved === 1 && !row.fix_plan && needsRepair;
-            case "need_fix_report":
-              return row.fix_plan && !row.fix_report && needsRepair;
-            case "done":
-              return (
-                ((ng === 1 || ng === 4) && row.approved == 1) ||
-                (needsRepair && row.fix_report)
-              );
-            case "not_done":
-              return !(
-                ((ng === 1 || ng === 4) && row.approved == 1) ||
-                (needsRepair && row.fix_report)
-              );
-            default:
-              return true;
-          }
+      function progressOverdue(row,today){
+        const stage=progressStage(row),due=String(row.plan_completion_date??"").slice(0,10);
+        return stage==="need_fix_report"&&/^\d{4}-\d{2}-\d{2}$/.test(due)&&due!=="0000-00-00"&&due<today;
+      }
+      function localToday(){
+        const d=new Date();
+        return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+      }
+      function applyFilters(data){
+        const type=document.getElementById("filterPressingType").value;
+        const raw=document.getElementById("searchDie").value.trim().toUpperCase();
+        const pattern=Array.from(raw,ch=>ch==="*" ? ".*" : ch==="?" ? "." : "\\u"+ch.charCodeAt(0).toString(16).padStart(4,"0")).join("");
+        const re=raw.includes("*")||raw.includes("?")?new RegExp("^"+pattern,"i"):null;
+        return data.filter(row=>(!type||row.pressing_symbol===type)&&(!raw||(re?re.test(row.die_number??""):String(row.die_number??"").toUpperCase().startsWith(raw))));
+      }
+      function renderProgress(keepPage=false){
+        if(!keepPage)progressPage=0;
+        const today=localToday(),data=applyFilters(window._progressData),counts={all:data.length,not_done:0,overdue:0};
+        const filtered=[];
+        for(const row of data){
+          const stage=progressStage(row),overdue=progressOverdue(row,today);
+          counts[stage]=(counts[stage]||0)+1;
+          if(stage!=="done")counts.not_done++;
+          if(overdue)counts.overdue++;
+          if(currentStepFilter==="all"||currentStepFilter===stage||(currentStepFilter==="not_done"&&stage!=="done")||(currentStepFilter==="overdue"&&overdue))filtered.push(row);
+        }
+        document.querySelectorAll("#stepFilterArea button").forEach(btn=>{
+          btn.classList.toggle("active",btn.dataset.step===currentStepFilter);
+          btn.setAttribute("aria-pressed",String(btn.dataset.step===currentStepFilter));
+          btn.querySelector("strong").textContent=progressLoading||progressFailed?"—":String(counts[btn.dataset.step]||0);
         });
+        const pages=Math.max(1,Math.ceil(filtered.length/progressPageSize));
+        progressPage=Math.min(progressPage,pages-1);
+        const start=progressPage*progressPageSize,d=dict[currentLang];
+        document.getElementById("progressMessage").textContent=progressLoading?d.loading:filtered.length+" "+d.count;
+        document.getElementById("progressError").textContent=progressFailed?d.load_error:"";
+        document.getElementById("progressPage").textContent=(filtered.length?start+1:0)+"–"+Math.min(start+progressPageSize,filtered.length)+" / "+filtered.length;
+        document.getElementById("progressPrev").disabled=progressPage===0;
+        document.getElementById("progressNext").disabled=progressPage+1>=pages;
+        renderTable(filtered.slice(start,start+progressPageSize));
       }
+      const escapeProgress=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 
       /* ============================================================
         テーブル描画（6ステップ対応）
@@ -1112,6 +1110,8 @@
       function renderTable(data) {
         const tbody = document.querySelector("#progressTable tbody");
         tbody.innerHTML = "";
+        if(!data.length){const tr=tbody.insertRow();const td=tr.insertCell();td.colSpan=15;td.className="empty";td.textContent=progressLoading?dict[currentLang].loading:progressFailed?dict[currentLang].load_error:dict[currentLang].empty;return;}
+        const fragment=document.createDocumentFragment(),today=localToday();
 
         /* ------------------------------
           診断承認専用バッジ（3色）
@@ -1119,11 +1119,11 @@
         ------------------------------ */
         const approvalBadge = (flag) =>
           flag === 1
-            ? `<span class="badge ok">承認</span>`
+            ? `<span class="badge ok">${dict[currentLang].status_approved}</span>`
             : flag === -1
-              ? `<span class="badge reject">却下</span>`
+              ? `<span class="badge reject">${dict[currentLang].status_rejected}</span>`
               : flag === 0
-                ? `<span class="badge pending">未承認</span>`
+                ? `<span class="badge pending">${dict[currentLang].status_pending}</span>`
                 : `<span class="badge none">—</span>`;
 
         /* ------------------------------
@@ -1209,9 +1209,10 @@
         ------------------------------ */
         data.forEach((row) => {
           const tr = document.createElement("tr");
+          const id=Number(row.press_id);if(!Number.isSafeInteger(id)||id<1)return;
 
           const watchCell = row.watch_priority
-            ? `<td><span class="watch-badge watch-${row.watch_priority}">${row.watch_priority}</span></td>`
+            ? `<td><span class="watch-badge watch-${escapeProgress(row.watch_priority)}">${escapeProgress(row.watch_priority)}</span></td>`
             : `<td></td>`;
 
           const issuePriorityLabel = {
@@ -1220,26 +1221,26 @@
             3: { ja: "低", vi: "Thấp" },
           };
           const issueCell = row.issue_priority != null
-            ? `<td><span class="issue-badge issue-p${row.issue_priority}">${issuePriorityLabel[row.issue_priority]?.[currentLang] ?? row.issue_priority}</span></td>`
+            ? `<td><span class="issue-badge issue-p${escapeProgress(row.issue_priority)}">${issuePriorityLabel[row.issue_priority]?.[currentLang] ?? escapeProgress(row.issue_priority)}</span></td>`
             : `<td></td>`;
 
           const conditionCell = row.die_condition_id
-            ? `<td><span class="condition-badge condition-${row.die_condition_id}">${row.die_condition_name}</span></td>`
+            ? `<td><span class="condition-badge condition-${escapeProgress(row.die_condition_id)}">${escapeProgress(row.die_condition_name)}</span></td>`
             : `<td></td>`;
 
           tr.innerHTML = `
-            <td>${formatDate(row.press_date)}</td>
-            <td class="die-number">${row.die_number}</td>
+            <td>${escapeProgress(formatDate(row.press_date))}</td>
+            <td class="die-number">${escapeProgress(row.die_number)}</td>
             ${watchCell}
             ${issueCell}
-            <td class="pressing-type">${row.pressing_symbol}</td>
+            <td class="pressing-type">${escapeProgress(row.pressing_symbol)}</td>
             ${conditionCell}
 
             <!-- ★ 測定（プレビュー対応） -->
-            <td>${inspectionBadge(row.inspected, row.press_id)}</td>
+            <td>${inspectionBadge(row.inspected, id)}</td>
 
             <!-- ★ 診断（プレビュー対応） -->
-            <td>${diagnosisBadge(row.diagnosed, row.press_id)}</td>
+            <td>${diagnosisBadge(row.diagnosed, id)}</td>
 
             <!-- フェーズ移行 -->
             <td>${advanceBadge(row.advance_condition)}</td>
@@ -1251,72 +1252,32 @@
             <td>${approvalBadge(row.approved)}</td>
 
             <!-- 修理計画（プレビュー対応） -->
-            <td>${fixPlanBadge(row.fix_plan, row.press_id)}</td>
+            <td>${fixPlanBadge(row.fix_plan, id)}</td>
 
             <!-- 完了予定日 -->
-            <td>${formatCompletionDate(row.plan_completion_date)}</td>
+            <td class="${progressOverdue(row,today)?"overdue":""}">${formatCompletionDate(row.plan_completion_date)}</td>
 
             <!-- 修理報告（プレビュー対応） -->
-            <td>${fixReportBadge(row.fix_report, row.press_id)}</td>
+            <td>${fixReportBadge(row.fix_report, id)}</td>
 
             <!-- 操作 -->
             <td>${renderActionButton(row)}</td>
           `;
 
-          tbody.appendChild(tr);
+          fragment.appendChild(tr);
         });
+        tbody.appendChild(fragment);
       }
 
       /* ============================================================
         操作ボタン（承認なしの新6ステップ対応）
       ============================================================ */
       function renderActionButton(row) {
-        const lang = localStorage.getItem("lang") || "ja";
-        const ng = Number(row.ng_action);
-
-        // console.log("row:", row);
-
-        // ① 測定前
-        if (!row.inspected) {
-          return `<button class="btn" onclick="goInspection(${row.press_id})">${dict[lang].col_action_ins}</button>`;
-        }
-
-        // ② 診断前
-        if (!row.diagnosed) {
-          return `<button class="btn" onclick="goDiagnosis(${row.press_id})">${dict[lang].col_action_diag}</button>`;
-        }
-
-        // ★ ③ 診断承認が「却下」された場合 → 再診断
-        if (row.approved === -1) {
-          return `<button class="btn" onclick="goDiagnosis(${row.press_id})">再診断</button>`;
-        }
-
-        // ④ 診断済・未承認（approved = 0）→ 承認ボタン
-        // ※ 診断承認は残す運用なのでこのまま
-        if (row.approved === 0) {
-          return `<button class="btn btn-warning" onclick="approveDiagnosis(${row.press_id})">${dict[lang].col_action_diag_app}</button>`;
-        }
-
-        // ★★★ ここを追加：修理不要（1 or 4）かつ承認済み → グレーアウト ★★★
-
-        if ((ng === 1 || ng === 4) && row.approved == 1) {
-          return `<button class="btn btn-disabled" disabled>${dict[lang].col_action_done}</button>`;
-        }
-
-        // ⑤ 修理計画（未作成）
-        if (!row.fix_plan) {
-          return `<button class="btn" onclick="goFixPlan(${row.press_id})">${dict[lang].col_action_fix_plan}</button>`;
-        }
-
-        // ★★★ ⑥ 修理計画承認は廃止 → すぐ修理実施報告へ ★★★
-        // 修理報告がまだなら「修理実施報告」へ
-        if (!row.fix_report) {
-          return `<button class="btn" onclick="goFixReport(${row.press_id})">${dict[lang].col_action_fix_report}</button>`;
-        }
-
-        // ⑦ 修理報告済 → 詳細　一次的に詳細ではなく、完了としている。
-        // return `<button class="btn" onclick="goDetail(${row.press_id})">${dict[lang].col_action_detail}</button>`;
-        return `<button class="btn btn-disabled" disabled>${dict[lang].col_action_done}</button>`;
+        const id=Number(row.press_id),d=dict[currentLang],stage=progressStage(row);
+        const actions={need_inspection:["goInspection",d.col_action_ins],need_diagnosis:["goDiagnosis",row.approved===-1?d.redo:d.col_action_diag],need_approval:["approveDiagnosis",d.col_action_diag_app],need_fix_plan:["goFixPlan",d.col_action_fix_plan],need_fix_report:["goFixReport",d.col_action_fix_report]};
+        if(stage==="done")return '<button class="btn btn-disabled" disabled>'+d.col_action_done+'</button>';
+        const [fn,label]=actions[stage];
+        return '<button class="btn'+(stage==="need_approval"?' btn-warning':'')+'" onclick="'+fn+'('+id+')">'+label+'</button>';
       }
 
       /* ============================================================
@@ -1374,29 +1335,11 @@
       /* ============================================================
         型番検索
       ============================================================ */
-      document
-        .getElementById("searchDie")
-        .addEventListener("input", function () {
-          const raw = this.value.trim().toUpperCase();
-          let filtered;
-          if (raw === "") {
-            filtered = window._progressData;
-          } else if (raw.includes("*") || raw.includes("?")) {
-            const pattern = raw
-              .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-              .replace(/\*/g, ".*")
-              .replace(/\?/g, ".");
-            const re = new RegExp("^" + pattern, "i");
-            filtered = window._progressData.filter((row) =>
-              re.test(row.die_number ?? "")
-            );
-          } else {
-            filtered = window._progressData.filter((row) =>
-              (row.die_number ?? "").toUpperCase().startsWith(raw)
-            );
-          }
-          renderTable(applyFilters(filtered));
-        });
+      let progressSearchTimer;
+      document.getElementById("searchDie").addEventListener("input",()=>{
+        clearTimeout(progressSearchTimer);
+        progressSearchTimer=setTimeout(()=>renderProgress(),120);
+      });
 
       /* ============================================================
         モーダル 共通と、inspection
@@ -1455,10 +1398,10 @@
       function formatCompletionDate(dateStr) {
         if (!dateStr) return `<span style="color:#ccc;">—</span>`;
         const parts = dateStr.slice(0, 10).split("-");
-        if (parts.length !== 3) return dateStr;
+        if (parts.length !== 3) return escapeProgress(dateStr);
         const mm = parts[1];
         const dd = parts[2];
-        return currentLang === "vi" ? `${dd}-${mm}` : `${mm}-${dd}`;
+        return escapeProgress(currentLang === "vi" ? `${dd}-${mm}` : `${mm}-${dd}`);
       }
 
       function formatDate(dateStr) {
@@ -1969,6 +1912,5 @@
       })();
     </script>
 
-    <div id="wildcardTip" class="wildcard-tip" style="display:none" data-key="tip_wildcard"></div>
   </body>
 </html>
