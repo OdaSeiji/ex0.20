@@ -108,17 +108,19 @@ if (!file_exists($upload_dir)) {
 
 $files_saved = [];
 
-// ★ UPDATE の場合は古いファイル削除
-if ($existing) {
-    // 物理ファイル削除
-    $old_files = glob($upload_dir . "*");
-    foreach ($old_files as $f) {
-        unlink($f);
+// Keep existing attachments unless explicitly removed by this inspection form.
+if ($existing && is_array($_POST["delete_attachment_ids"] ?? null)) {
+    $find = $pdo->prepare("SELECT id, file_path FROM t_die_attachment WHERE id = ? AND inspection_id = ?");
+    $del = $pdo->prepare("DELETE FROM t_die_attachment WHERE id = ? AND inspection_id = ?");
+    foreach (array_unique($_POST["delete_attachment_ids"]) as $id) {
+        if (!is_scalar($id) || !ctype_digit((string)$id)) continue;
+        $find->execute([$id, $inspection_id]);
+        $attachment = $find->fetch(PDO::FETCH_ASSOC);
+        if (!$attachment) continue;
+        $del->execute([$id, $inspection_id]);
+        $old_path = $upload_dir . basename($attachment["file_path"]);
+        if (is_file($old_path)) unlink($old_path);
     }
-
-    // DB の添付ファイル削除
-    $pdo->prepare("DELETE FROM t_die_attachment WHERE inspection_id = ?")
-        ->execute([$inspection_id]);
 }
 
 // ★ 新しいファイル保存
@@ -131,6 +133,10 @@ if (!empty($_FILES["files"]["name"][0])) {
         $type = $_FILES["files"]["type"][$i];
 
         $save_path = $upload_dir . $name;
+        if (file_exists($save_path)) {
+            $name = bin2hex(random_bytes(6)) . "_" . $name;
+            $save_path = $upload_dir . $name;
+        }
 
         if (move_uploaded_file($tmp, $save_path)) {
 

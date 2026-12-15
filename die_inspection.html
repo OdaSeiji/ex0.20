@@ -250,6 +250,27 @@
       .die-field{grid-column:span 2;min-width:0}.die-field.half{grid-column:span 3}.die-field.full{grid-column:1/-1}
       .die-field label{display:block;margin:0 0 2px}
       .die-field textarea{min-height:58px}
+      .die-form-section{padding:9px 12px;margin:7px 0}
+      .die-form-section h2{margin-bottom:6px}
+      .die-fields{gap:5px 10px}
+      .die-card{padding:8px 10px;margin-bottom:7px}
+      .measure-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;align-items:start}
+      .measure-group{border:1px solid #dce4ed;border-radius:5px;padding:7px 9px;min-width:0}
+      .measure-group h3{font-size:13px;margin:0 0 4px}
+      .measure-row{display:flex;align-items:center;gap:5px;min-height:29px;padding:2px 0;border-top:1px solid #eef2f6}
+      .measure-name{flex:1;min-width:65px;font-size:12px;overflow-wrap:anywhere}
+      .measure-row input.measure-custom{width:100%;min-width:0;flex:1;margin:0;padding:3px 5px;height:28px;font-size:12px}
+      .measure-row input.measure-value{width:70px;flex:none;margin:0;padding:3px 5px;height:28px;font-size:12px}
+      .measure-status{display:flex;gap:3px;flex:none}
+      .measure-status button,.measure-add,.measure-remove{font:inherit;font-size:11px;cursor:pointer;border:1px solid #d4dfe9;background:white;color:#53677a;border-radius:4px;padding:4px 8px}
+      .measure-status button[aria-pressed=true][data-result=OK]{background:#e0f2e5;border-color:#7db98f;color:#17683b;font-weight:bold}
+      .measure-status button[aria-pressed=true][data-result=NG]{background:#fce7e7;border-color:#d87979;color:#a92323;font-weight:bold}
+      .measure-add{margin-top:4px;color:#1769aa;padding:3px 7px}
+      .measure-remove{padding:3px 5px}
+      .measure-legacy{white-space:pre-wrap;overflow-wrap:anywhere;color:#755522;font-size:11px;background:#fff7e7;padding:5px;margin:4px 0}
+      .attach-section input[type=file]{padding:4px 6px;max-width:420px}
+      .die-form-actions{padding:6px 0;margin-top:6px}
+      @media(max-width:650px){.measure-grid{grid-template-columns:1fr}}
       .die-field select[data-result=NG]{border-color:#d87979;color:#a92323;background:#fff1f1}
       .die-field select[data-result=OK]{border-color:#8cbd9d;color:#17683b;background:#f1faf3}
       .preview-area,.file-list{gap:7px;margin-top:6px}
@@ -323,17 +344,14 @@
 <div class="die-field "><label for="shape_result" data-key="lbl_shape">形状判定</label><select id="shape_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
 <div class="die-field "><label for="overall_result" data-key="lbl_overall">総合判定</label><select id="overall_result"><option value="OK">OK</option><option value="NG">NG</option></select></div>
       </div></section>
-      <section class="die-form-section"><h2 data-key="sec_measure">測定項目</h2><div class="die-fields">
-<div class="die-field "><label for="cmm" data-key="lbl_cmm">CMM</label><textarea id="cmm" rows="2" maxlength="200"></textarea></div>
-<div class="die-field "><label for="lm_im" data-key="lbl_lm_im">LM/IM</label><textarea id="lm_im" rows="2" maxlength="200"></textarea></div>
-<div class="die-field "><label for="gage" data-key="lbl_gage">Gage</label><textarea id="gage" rows="2" maxlength="200"></textarea></div>
-<div class="die-field half"><label for="surface_roughness" data-key="lbl_surface_roughness">表面粗さ</label><textarea id="surface_roughness" rows="2" maxlength="200"></textarea></div>
-<div class="die-field half"><label for="diesmark" data-key="lbl_diesmark">Diesmark</label><textarea id="diesmark" rows="2" maxlength="200"></textarea></div>
-      </div></section>
-      <section class="die-form-section"><h2 data-key="sec_files">メモ・添付ファイル</h2><div class="die-fields">
-<div class="die-field full"><label for="memo" data-key="lbl_memo">メモ</label><textarea id="memo" rows="3"></textarea></div>
-<div class="die-field full"><label for="inspection_files" data-key="lbl_files">添付ファイル（必須）</label><div id="preview_area" class="preview-area"></div><input type="file" id="inspection_files" multiple /><div id="preview_area_new" class="preview-area"></div></div>
-      </div></section>
+      <section class="die-form-section measure-section"><h2 data-key="sec_measure">測定項目</h2>
+        <div id="measureGrid" class="measure-grid"></div>
+        <input type="hidden" id="cmm"><input type="hidden" id="lm_im"><input type="hidden" id="gage"><input type="hidden" id="surface_roughness"><input type="hidden" id="diesmark"><input type="hidden" id="memo">
+      </section>
+      <section class="die-form-section attach-section"><h2 data-key="sec_files">添付ファイル</h2>
+        <label for="inspection_files" data-key="lbl_files">添付ファイル（必須）</label><input type="file" id="inspection_files" multiple />
+        <div id="preview_area" class="preview-area"></div><div id="preview_area_new" class="preview-area"></div>
+      </section>
       <div class="die-form-actions"><button class="btn" id="saveBtn" data-key="btn_save" type="button">保存して一覧へ戻る</button></div>
       <!-- ★ 画像モーダル -->
       <div id="imgModal" class="img-modal">
@@ -468,6 +486,7 @@
             if (file.size > MAX_SIZE) {
               alert(`The file "${file.name}" exceeds the 5MB size limit.`);
               e.target.value = ""; // 選択解除
+              renderPreview([]);
               return;
             }
           }
@@ -545,7 +564,7 @@
           lbl_diesmark: "Diesmark",
           lbl_files: "添付ファイル（必須）",
           btn_save: "保存して一覧へ戻る",
-          die_label:"金型番号",press_date_label:"押出日",press_type_label:"押出種類",billet_label:"ビレット本数",press_hours_label:"押出時間 (h)",sec_measure:"測定項目",sec_files:"メモ・添付ファイル",
+          die_label:"金型番号",press_date_label:"押出日",press_type_label:"押出種類",billet_label:"ビレット本数",press_hours_label:"押出時間 (h)",sec_measure:"測定項目",sec_files:"添付ファイル",
         },
         vi: {
           btn_back_menu: "← Về menu",
@@ -566,7 +585,7 @@
           lbl_diesmark: "Diesmark",
           lbl_files: "Tệp đính kèm (bắt buộc)",
           btn_save: "Lưu và quay lại danh sách",
-          die_label:"Mã khuôn",press_date_label:"Ngày ép",press_type_label:"Loại ép",billet_label:"Số billet",press_hours_label:"Thời gian ép (h)",sec_measure:"Hạng mục đo kiểm",sec_files:"Ghi chú và đính kèm",
+          die_label:"Mã khuôn",press_date_label:"Ngày ép",press_type_label:"Loại ép",billet_label:"Số billet",press_hours_label:"Thời gian ép (h)",sec_measure:"Hạng mục đo kiểm",sec_files:"Đính kèm",
         },
       };
 
@@ -579,6 +598,7 @@
           el.textContent = dict[lang][key];
         });
         localStorage.setItem("lang", lang);
+        if(typeof measureRender==="function"&&Object.keys(measureState).length)measureRender();
       }
 
       /* --------------------------------------------------
@@ -672,6 +692,98 @@
       /* --------------------------------------------------
         保存処理
       -------------------------------------------------- */
+
+      const measureSpecs={
+        cmm:{title:["CMM","CMM"],rows:[["Hole max","穴 最大","Lỗ max"],["Hole min","穴 最小","Lỗ min"],["Flatness","平面度","Độ phẳng"]]},
+        lm_im:{title:["LM/IM","LM/IM"],rows:[["Result","判定","Kết quả"]]},
+        gage:{title:["Gage","Gage"],rows:[["Result","判定","Kết quả"]]},
+        surface_roughness:{title:["表面粗さ","Độ nhám bề mặt"],rows:[["Rz","Rz","Rz",true]]},
+        diesmark:{title:["Diesmark","Diesmark"],rows:[["Result","判定","Kết quả"]]}
+      };
+      const measureState={};
+      const mt=(ja,vi)=>(localStorage.getItem("lang")||"ja")==="vi"?vi:ja;
+      function measureInit(){
+        for(const [key,spec] of Object.entries(measureSpecs)){
+          measureState[key]={rows:spec.rows.map(([id,ja,vi,value])=>({id,ja,vi,hasValue:!!value,result:"",value:""})),legacy:""};
+        }
+        measureRender();
+      }
+      function measureRender(){
+        const grid=document.getElementById("measureGrid");grid.replaceChildren();
+        for(const [key,spec] of Object.entries(measureSpecs)){
+          const state=measureState[key],group=document.createElement("section");group.className="measure-group";
+          const title=document.createElement("h3");title.textContent=mt(...spec.title);group.append(title);
+          if(state.legacy){
+            const old=document.createElement("div");old.className="measure-legacy";old.textContent=mt("旧データ：","Dữ liệu cũ: ")+state.legacy;group.append(old);
+          }
+          for(const row of state.rows){
+            const line=document.createElement("div");line.className="measure-row";
+            if(row.custom){
+              const input=document.createElement("input");input.className="measure-custom";input.maxLength=60;input.placeholder=mt("測定寸法名","Tên kích thước");input.value=row.name||"";input.setAttribute("aria-label",input.placeholder);
+              input.oninput=()=>row.name=input.value;line.append(input);
+            }else{
+              const label=document.createElement("span");label.className="measure-name";label.textContent=mt(row.ja,row.vi);line.append(label);
+            }
+            if(row.hasValue){
+              const input=document.createElement("input");input.className="measure-value";input.maxLength=20;input.placeholder="µm";input.value=row.value||"";input.setAttribute("aria-label","Rz (µm)");input.oninput=()=>row.value=input.value;line.append(input);
+            }
+            const buttons=document.createElement("div");buttons.className="measure-status";
+            for(const result of ["OK","NG"]){
+              const b=document.createElement("button");b.type="button";b.dataset.result=result;b.textContent=result;b.setAttribute("aria-label",(row.custom?mt("その他","Khác"):mt(row.ja,row.vi))+" "+result);b.setAttribute("aria-pressed",String(row.result===result));
+              b.onclick=()=>{row.result=row.result===result?"":result;for(const x of buttons.children)x.setAttribute("aria-pressed",String(x.dataset.result===row.result));};buttons.append(b);
+            }
+            line.append(buttons);
+            if(row.custom){const del=document.createElement("button");del.type="button";del.className="measure-remove";del.textContent="×";del.setAttribute("aria-label",mt("削除","Xóa dòng"));del.onclick=()=>{state.rows=state.rows.filter(x=>x!==row);measureRender();};line.append(del);}
+            group.append(line);
+          }
+          const add=document.createElement("button");add.type="button";add.className="measure-add";add.textContent=mt("+ その他","+ Khác");add.onclick=()=>{state.rows.push({custom:true,name:"",result:""});measureRender();const inputs=group.querySelectorAll("input.measure-custom");const current=grid.children[Object.keys(measureSpecs).indexOf(key)];current.querySelector(".measure-row:last-of-type input.measure-custom")?.focus();};group.append(add);grid.append(group);
+        }
+      }
+      function measureDecode(key,raw){
+        const state=measureState[key];raw=String(raw??"");
+        if(!raw)return;
+        if(!raw.startsWith("[QC]\n")){
+          if(/^(OK|NG)$/.test(raw)&&state.rows.some(x=>x.id==="Result"))state.rows.find(x=>x.id==="Result").result=raw;
+          else state.legacy=raw;
+          return;
+        }
+        const parsed=[];
+        for(const line of raw.slice(5).split("\n")){
+          let m=/^(Hole max|Hole min|Flatness|Result|Rz): (OK|NG)(?: \(([^()\r\n]+) µm\))?$/.exec(line);
+          if(m){const row=state.rows.find(x=>x.id===m[1]);if(!row||parsed.includes(row)||m[3]&&!row.hasValue){state.legacy=raw;return;}parsed.push(row);continue;}
+          m=/^Other: (.+) = (OK|NG)$/.exec(line);
+          if(!m){state.legacy=raw;return;}
+          parsed.push({custom:true,name:m[1],result:m[2]});
+        }
+        for(const line of raw.slice(5).split("\n")){
+          const m=/^(Hole max|Hole min|Flatness|Result|Rz): (OK|NG)(?: \(([^()\r\n]+) µm\))?$/.exec(line);
+          if(m){const row=state.rows.find(x=>x.id===m[1]);row.result=m[2];row.value=m[3]||"";}
+        }
+        state.rows.push(...parsed.filter(x=>x.custom));
+      }
+      function measureEncode(key,state){
+        const lines=[];
+        for(const row of state.rows){
+          const name=(row.name||"").trim(),value=(row.value||"").trim();
+          if(row.custom&&(name||row.result)&&(!name||!row.result))throw Error(mt("その他の名称と判定を入力してください。","Nhập tên kích thước khác và chọn OK/NG."));
+          if(row.hasValue&&value&&!row.result)throw Error(mt("Rzの判定を選択してください。","Chọn OK/NG cho Rz."));
+          if(row.hasValue&&value&&!/^\d+(?:[.,]\d+)?$/.test(value))throw Error(mt("Rzは数値を入力してください。","Rz phải là số (µm)."));
+          if(!row.result)continue;
+          lines.push(row.custom?"Other: "+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
+        }
+        if(!lines.length)return state.legacy||"";
+        const result="[QC]\n"+lines.join("\n");
+        if(Array.from(result).length>200)throw Error(measureSpecs[key].title[1]+": "+mt("200文字以内にしてください。","Tối đa 200 ký tự, hãy rút gọn tên."));
+        if(state.legacy&&!confirm(measureSpecs[key].title[1]+": "+mt("旧自由記述を新しい測定結果で置き換えますか？","Thay nội dung cũ của mục này bằng kết quả đo mới?")))throw Error(mt("保存を中止しました。","Đã hủy lưu."));
+        return result;
+      }
+      function measurePrepare(){
+        const values={};for(const key of Object.keys(measureSpecs))values[key]=measureEncode(key,measureState[key]);
+        for(const [key,value] of Object.entries(values))document.getElementById(key).value=value;
+      }
+      const deletedInspectionFiles=new Set();
+
+      measureInit();
       document.getElementById("saveBtn").onclick = function (event) {
         event.preventDefault(); // ← これで画面遷移を完全に止める
 
@@ -684,15 +796,17 @@
         }
 
         const hasExistingFiles =
-          document.querySelectorAll("#preview_area .preview-item, #preview_area_new .preview-item").length > 0;
+          document.querySelectorAll("#preview_area .preview-item").length > 0;
 
         if (files.length === 0 && !hasExistingFiles) {
           alert("Attachment is required.");
           return;
         }
 
+        try{measurePrepare();}catch(e){alert(e.message);return;}
         // ★ FormData 作成
         const fd = new FormData();
+        for(const id of deletedInspectionFiles)fd.append("delete_attachment_ids[]",id);
 
         // --- 基本情報 ---
         fd.append("press_id", document.getElementById("press_id").value);
@@ -733,6 +847,7 @@
         console.log("送信データ:", ...fd);
 
         // ★ PHP に送信
+        const saveButton=document.getElementById("saveBtn");if(saveButton.disabled)return;saveButton.disabled=true;
         fetch("./php/die_progress_php/save_inspection.php", {
           method: "POST",
           body: fd,
@@ -744,8 +859,8 @@
           })
           .catch((err) => {
             console.error("保存エラー:", err);
-            alert("Failed to save.");
-          });
+            alert(err.message||"Failed to save.");
+          }).finally(()=>saveButton.disabled=false);
       };
 
       /* --------------------------------------------------
@@ -825,6 +940,7 @@
             document.getElementById("gage").value             = ins.gage             || "";
             document.getElementById("surface_roughness").value = ins.surface_roughness || "";
             document.getElementById("diesmark").value          = ins.diesmark          || "";
+            for(const key of Object.keys(measureSpecs))measureDecode(key,ins[key]);measureRender();
 
             // ▼ 添付ファイルプレビュー
             if (data.inspection_files) {
@@ -871,7 +987,7 @@
           // 削除ボタン押下時の動作（必要なら後で調整）
           del.onclick = () => {
             div.remove();
-            // ★ 必要なら削除リストに追加する処理を書く
+            if(Number.isSafeInteger(Number(f.id))&&Number(f.id)>0)deletedInspectionFiles.add(String(f.id));
           };
 
           // 画像
