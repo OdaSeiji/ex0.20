@@ -35,6 +35,10 @@
       }
       h1 { font-size: 20px; border-left: 6px solid #0078d4; padding-left: 10px; }
       .search-wrap { margin-left: auto; }
+      .view-seg { display: flex; border: 1px solid #2b6ca3; border-radius: 6px; overflow: hidden; }
+      .view-seg button { padding: 6px 14px; border: none; background: #fff; color: #2b6ca3; font-size: 13px; font-weight: bold; cursor: pointer; }
+      .view-seg button + button { border-left: 1px solid #2b6ca3; }
+      .view-seg button.active { background: #2b6ca3; color: #fff; }
       .search-wrap input {
         padding: 7px 12px; border: 1px solid #ccc; border-radius: 5px;
         font-size: 13px; width: 200px;
@@ -106,13 +110,17 @@
       <div class="page-header">
         <button class="back-btn" onclick="location.href='index.html'">← メニューへ戻る</button>
         <h1>金型コンディション管理</h1>
+        <div class="view-seg" id="viewSeg">
+          <button data-view="prefix">型番の頭で</button>
+          <button data-view="cat1">カテゴリ1ごと（全部の型）</button>
+        </div>
         <div class="search-wrap">
           <input type="text" id="searchInput" placeholder="型番で検索" oninput="renderList()" />
         </div>
       </div>
 
       <div class="list-card">
-        <div class="list-title">対象: CA / CQ / CP96 / MSQ / MXS / MXQ / CXS / MGP / PS / XLA で始まる金型(<span id="totalCount">0</span>件)</div>
+        <div class="list-title"><span id="listTarget"></span>(<span id="totalCount">0</span>件)</div>
         <div id="groupsWrap">読み込み中...</div>
       </div>
     </div>
@@ -125,6 +133,10 @@
       let allDies = [];
       let PAST_YEARS = [];
       const openGroups = new Set();
+      // 表示のしかた：prefix = 型番の頭（CA / CQ …）で決めた型だけ、cat1 = 品番のカテゴリ1 → カテゴリ2 ごとに全部の型
+      let viewMode = "prefix";
+      try { viewMode = localStorage.getItem("dieConditionView") === "cat1" ? "cat1" : "prefix"; } catch (e) {}
+      const dataCache = {};
 
       // プレフィックスごとのサブ分類文字(数字の直後にこの文字があり、その後が数字またはハイフンなら「あり」)
       const SUB_GROUP_LETTER = { CP96: "T" };
@@ -290,15 +302,48 @@
         return html;
       }
 
+      // カテゴリ1 → カテゴリ2 → 型番（ハイフンの前）でまとめる。カテゴリの無い型は最後に「（未分類）」
+      function renderCategoryList(filtered, q) {
+        const byName = (a, b) => (a.none - b.none) || a.name.localeCompare(b.name, "ja", { numeric: true });
+        const group = (list, idKey, nameKey) => {
+          const m = new Map();
+          list.forEach((d) => {
+            const k = d[idKey] == null ? "none" : String(d[idKey]);
+            if (!m.has(k)) m.set(k, { key: k, name: d[nameKey] ?? "（未分類）", none: d[idKey] == null, dies: [] });
+            m.get(k).dies.push(d);
+          });
+          return [...m.values()].sort(byName);
+        };
+        return group(filtered, "cat1_id", "cat1_name").map((g1) => {
+          const key1 = `c1:${g1.key}`;
+          const inner = group(g1.dies, "cat2_id", "cat2_name").map((g2) => {
+            const key2 = `${key1}:c2:${g2.key}`;
+            return renderGroupBlock(key2, escHtml(g2.name), g2.dies.length, renderBaseCodeGroups(g2.dies, key2, !!q), !!q, true, `良品量 ${yearlyGoodLabel(g2.dies)}`);
+          }).join("");
+          return renderGroupBlock(key1, escHtml(g1.name), g1.dies.length, inner, !!q, false, `良品量 ${yearlyGoodLabel(g1.dies)}`);
+        }).join("");
+      }
+
+      const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
       function renderList() {
         const q = document.getElementById("searchInput").value.trim().toUpperCase();
         const filtered = q ? allDies.filter((d) => d.die_number.toUpperCase().includes(q)) : allDies;
 
         document.getElementById("totalCount").textContent = filtered.length;
+        document.getElementById("listTarget").textContent = viewMode === "cat1"
+          ? "対象: 全部の金型（品番のカテゴリ1 → カテゴリ2 ごと）"
+          : "対象: CA / CQ / CP96 / MSQ / MXS / MXQ / CXS / MGP / PS / XLA で始まる金型";
+        document.querySelectorAll("#viewSeg button").forEach((b) => b.classList.toggle("active", b.dataset.view === viewMode));
 
         const wrap = document.getElementById("groupsWrap");
         if (!filtered.length) {
           wrap.innerHTML = `<div style="text-align:center; color:#999; padding:20px;">該当する金型がありません</div>`;
+          return;
+        }
+
+        if (viewMode === "cat1") {
+          wrap.innerHTML = renderCategoryList(filtered, q);
           return;
         }
 
@@ -320,12 +365,25 @@
       }
 
       async function loadList() {
-        const res = await fetch("./php/die_condition_manage/get_list.php");
-        const data = await res.json();
-        PAST_YEARS = data.years;
-        allDies = data.dies;
+        const mode = viewMode;
+        if (!dataCache[mode]) {
+          document.getElementById("groupsWrap").textContent = "読み込み中...";
+          const res = await fetch("./php/die_condition_manage/get_list.php" + (mode === "cat1" ? "?all=1" : ""));
+          dataCache[mode] = await res.json();
+        }
+        if (mode !== viewMode) return;   // 読み込み中に切り替えられたとき
+        PAST_YEARS = dataCache[mode].years;
+        allDies = dataCache[mode].dies;
         renderList();
       }
+
+      document.getElementById("viewSeg").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-view]");
+        if (!b || b.dataset.view === viewMode) return;
+        viewMode = b.dataset.view;
+        try { localStorage.setItem("dieConditionView", viewMode); } catch (e) {}
+        loadList();
+      });
 
       function yearlyGoodLabel(group) {
         return PAST_YEARS.map((y, i) => {
@@ -347,11 +405,15 @@
           return;
         }
 
-        const die = allDies.find((d) => d.id === dieId);
-        if (die) die.die_condition_id = conditionId === "" ? null : Number(conditionId);
+        // id は JSON では文字列なので == で比べる。両方の表示のしかたのデータを直す
+        Object.values(dataCache).forEach((data) => {
+          const x = data.dies.find((d) => d.id == dieId);
+          if (x) x.die_condition_id = conditionId === "" ? null : Number(conditionId);
+        });
+        const die = allDies.find((d) => d.id == dieId);
 
         const row = document.getElementById(`row-${dieId}`);
-        if (row) row.children[1].innerHTML = conditionBadge(die?.die_condition_id);
+        if (row) row.children[2].innerHTML = conditionBadge(die?.die_condition_id);   // 3 列目が「現在のコンディション」
 
         showToast("更新しました");
       }

@@ -2,6 +2,9 @@
 require_once "../db.php";
 header("Content-Type: application/json; charset=UTF-8");
 
+// ?all=1 のときは型番の頭で絞らず、全部の型を返す（カテゴリ1ごとの表示用）
+$all = ($_GET["all"] ?? "") === "1";
+
 $currentYear = (int)date("Y");
 $pastYears = [$currentYear - 1, $currentYear - 2, $currentYear - 3];
 
@@ -43,12 +46,28 @@ $pdo->exec("
       FROM t_press_quality
       GROUP BY using_aging_rack_id
     ) tpq ON tpq.using_aging_rack_id = t_using_aging_rack.id
+    WHERE t_using_aging_rack.t_press_id IS NOT NULL   -- 押出に紐付いていないラックの行があると PRIMARY KEY に NULL が入って止まる
     GROUP BY t_using_aging_rack.t_press_id
 ");
+
+$where = $all ? "1 = 1" : "d.die_number LIKE 'CA%'
+       OR d.die_number REGEXP '^CQ[A-Z0-9]{2}T-'
+       OR d.die_number REGEXP '^CQ[A-Z0-9]{2}T3-'
+       OR d.die_number REGEXP '^CP96[A-Z0-9]{2}T-'
+       OR d.die_number REGEXP '^MSQ[A-Z0-9]{2}B2-'
+       OR d.die_number REGEXP '^MXS[A-Z0-9]{2}B-'
+       OR d.die_number LIKE 'MXQ%'
+       OR d.die_number REGEXP '^CXS[A-Z0-9]{2}S[23]-'
+       OR d.die_number LIKE 'MGP%'
+       OR d.die_number LIKE 'PS%'
+       OR d.die_number REGEXP '^XLA[A-Z0-9]{2}B2-'";
 
 $sql = "
     SELECT
       d.id, d.die_number, hp.die_handover_at, d.die_condition_id, c.name AS condition_name,
+      pn.production_number,
+      c1.id AS cat1_id, c1.name_jp AS cat1_name,
+      c2.id AS cat2_id, c2.name_jp AS cat2_name,
       IFNULL(tpl.total_profile_length, 0) AS total_profile_length,
       tpl.last_press_date_at,
       lp.last_pressing_type,
@@ -59,6 +78,9 @@ $sql = "
       {$yearSelectSql}
     FROM m_dies d
     LEFT JOIN m_die_conditions c ON d.die_condition_id = c.id
+    LEFT JOIN m_production_numbers pn ON pn.id = d.production_number_id
+    LEFT JOIN m_production_numbers_category2 c2 ON c2.id = pn.production_category2_id
+    LEFT JOIN m_production_numbers_category1 c1 ON c1.id = c2.category1_id
     LEFT JOIN t_die_handover_progress hp ON hp.die_id = d.id
     LEFT JOIN (
       SELECT
@@ -97,17 +119,7 @@ $sql = "
       LEFT JOIN m_pressing_type mpt ON mpt.id = ranked.pressing_type_id
       WHERE ranked.rn = 1
     ) lp ON lp.dies_id = d.id
-    WHERE d.die_number LIKE 'CA%'
-       OR d.die_number REGEXP '^CQ[A-Z0-9]{2}T-'
-       OR d.die_number REGEXP '^CQ[A-Z0-9]{2}T3-'
-       OR d.die_number REGEXP '^CP96[A-Z0-9]{2}T-'
-       OR d.die_number REGEXP '^MSQ[A-Z0-9]{2}B2-'
-       OR d.die_number REGEXP '^MXS[A-Z0-9]{2}B-'
-       OR d.die_number LIKE 'MXQ%'
-       OR d.die_number REGEXP '^CXS[A-Z0-9]{2}S[23]-'
-       OR d.die_number LIKE 'MGP%'
-       OR d.die_number LIKE 'PS%'
-       OR d.die_number REGEXP '^XLA[A-Z0-9]{2}B2-'
+    WHERE {$where}
     ORDER BY d.die_number
 ";
 
