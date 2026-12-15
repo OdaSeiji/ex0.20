@@ -146,7 +146,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label data-key="lbl_arrival">到着日 *</label>
+              <label data-key="lbl_arrival">到着日</label>
               <input type="date" id="arrivalDate" onchange="validate()" />
             </div>
             <div class="form-group">
@@ -240,7 +240,7 @@
         mode_new: '新規追加モード', mode_update: '更新モード',
         card_form: '入力フォーム', card_pn: '品番選択 *',
         lbl_die: 'Die Number *', lbl_diameter: 'Diameter *', lbl_bolster: 'Bolster *',
-        lbl_arrival: '到着日 *', lbl_hole: '穴数 * (1–6)', lbl_position: '棚番',
+        lbl_arrival: '到着日', lbl_hole: '穴数 * (1–6)', lbl_position: '棚番',
         col_cat1: 'Category 1', col_cat2: 'Category 2', col_pn: '品番', col_lnk: 'Lnk',
         col_die: '型番', col_dim: '直径', col_bolster: 'Bolster', col_pn_h: 'PN',
         col_arrival_h: '到着', col_updated: '更新', col_hole_h: '穴数', col_pos: '棚番',
@@ -258,7 +258,7 @@
         mode_new: 'Chế độ thêm mới', mode_update: 'Chế độ cập nhật',
         card_form: 'Nhập liệu', card_pn: 'Chọn mã SP *',
         lbl_die: 'Số khuôn *', lbl_diameter: 'Đường kính *', lbl_bolster: 'Bolster *',
-        lbl_arrival: 'Ngày đến *', lbl_hole: 'Số lỗ * (1–6)', lbl_position: 'Vị trí',
+        lbl_arrival: 'Ngày đến', lbl_hole: 'Số lỗ * (1–6)', lbl_position: 'Vị trí',
         col_cat1: 'Category 1', col_cat2: 'Category 2', col_pn: 'Mã SP', col_lnk: 'Lnk',
         col_die: 'Số khuôn', col_dim: 'Đường kính', col_bolster: 'Bolster', col_pn_h: 'Mã SP',
         col_arrival_h: 'Ngày đến', col_updated: 'Cập nhật', col_hole_h: 'Số lỗ', col_pos: 'Vị trí',
@@ -513,10 +513,10 @@
       const dieOk     = document.getElementById('dieNumber').value.trim().length >= 3;
       const diamOk    = !!document.getElementById('diameter').value;
       const boltOk    = !!document.getElementById('bolster').value;
-      const arrivalOk = !!document.getElementById('arrivalDate').value;
       const holeVal   = parseInt(document.getElementById('hole').value);
       const holeOk    = Number.isInteger(holeVal) && holeVal >= 1 && holeVal <= 6;
-      const ok        = dieOk && diamOk && boltOk && arrivalOk && holeOk && !!selectedPNId;
+      // 到着日・棚番は空でもよい（到着日は空なら NULL、棚番は空のまま保存。PHP 側で対応済み）
+      const ok        = dieOk && diamOk && boltOk && holeOk && !!selectedPNId;
 
       if (isUpdateMode) {
         document.getElementById('updateBtn').disabled = !ok;
