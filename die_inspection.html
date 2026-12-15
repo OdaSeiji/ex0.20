@@ -267,6 +267,12 @@
       .measure-status button[aria-pressed=true][data-result=NG]{background:#fce7e7;border-color:#d87979;color:#a92323;font-weight:bold}
       .measure-status button[data-result="GO"],.measure-status button[data-result="NO GO"]{min-width:49px;white-space:nowrap}
       .measure-status button[aria-pressed=true][data-result="GO"],.measure-status button[aria-pressed=true][data-result="NO GO"]{background:#e5f1ff;border-color:#247ac4;color:#125a9c;font-weight:bold}
+      .measure-group.gauge-group{grid-column:1/-1}
+      .gauge-group .measure-row,.gauge-head{display:grid;grid-template-columns:minmax(100px,1fr) minmax(62px,90px) minmax(62px,90px) 94px 25px;gap:5px;align-items:center}
+      .gauge-head{font-size:11px;color:#526a80;padding:3px 0}
+      .gauge-group .measure-row input.gauge-pin{width:100%;min-width:0;margin:0;padding:3px 5px;height:28px;font-size:12px}
+      .gauge-group .measure-status{justify-content:center}
+      @media(max-width:480px){.gauge-group .measure-row,.gauge-head{grid-template-columns:minmax(64px,1fr) 48px 48px 82px 23px;gap:3px}.gauge-group .measure-status button{padding:4px 5px}}
       .measure-add{margin-top:4px;color:#1769aa;padding:3px 7px}
       .measure-remove{padding:3px 5px}
       .measure-legacy{white-space:pre-wrap;overflow-wrap:anywhere;color:#755522;font-size:11px;background:#fff7e7;padding:5px;margin:4px 0}
@@ -713,10 +719,15 @@
       function measureRender(){
         const grid=document.getElementById("measureGrid");grid.replaceChildren();
         for(const [key,spec] of Object.entries(measureSpecs)){
-          const state=measureState[key],group=document.createElement("section");group.className="measure-group";
+          const state=measureState[key],group=document.createElement("section");group.className="measure-group"+(key==="gage"?" gauge-group":"");
           const title=document.createElement("h3");title.textContent=mt(...spec.title);group.append(title);
           if(state.legacy){
             const old=document.createElement("div");old.className="measure-legacy";old.textContent=mt("旧データ：","Dữ liệu cũ: ")+state.legacy;group.append(old);
+          }
+          if(key==="gage"){
+            const head=document.createElement("div");head.className="gauge-head";
+            for(const label of [mt("溝名称","Tên rãnh"),"GO (mm)","NO GO (mm)",mt("判定","Đánh giá"),""]){const cell=document.createElement("span");cell.textContent=label;head.append(cell);}
+            group.append(head);
           }
           for(const row of state.rows){
             const line=document.createElement("div");line.className="measure-row";
@@ -726,11 +737,17 @@
             }else{
               const label=document.createElement("span");label.className="measure-name";label.textContent=mt(row.ja,row.vi);line.append(label);
             }
+            if(key==="gage"){
+              for(const [field,label] of [["go","GO (mm)"],["nogo","NO GO (mm)"]]){
+                const input=document.createElement("input");input.className="gauge-pin";input.inputMode="decimal";input.maxLength=16;input.placeholder="Ø mm";input.value=row[field]||"";input.setAttribute("aria-label",label);
+                input.oninput=()=>row[field]=input.value;line.append(input);
+              }
+            }
             if(row.hasValue){
               const input=document.createElement("input");input.className="measure-value";input.maxLength=20;input.placeholder="µm";input.value=row.value||"";input.setAttribute("aria-label","Rz (µm)");input.oninput=()=>row.value=input.value;line.append(input);
             }
             const buttons=document.createElement("div");buttons.className="measure-status";
-            for(const result of key==="gage"?["GO","NO GO"]:["OK","NG"]){
+            for(const result of ["OK","NG"]){
               const b=document.createElement("button");b.type="button";b.dataset.result=result;b.textContent=result;b.setAttribute("aria-label",(row.custom?(key==="gage"?(row.name||mt("溝","Rãnh")):mt("その他","Khác")):mt(row.ja,row.vi))+" "+result);b.setAttribute("aria-pressed",String(row.result===result));
               b.onclick=()=>{row.result=row.result===result?"":result;for(const x of buttons.children)x.setAttribute("aria-pressed",String(x.dataset.result===row.result));};buttons.append(b);
             }
@@ -745,13 +762,13 @@
         const state=measureState[key];raw=String(raw??"");
         if(!raw)return;
         if(key==="gage"){
-          // Never infer GO/NO GO from an old OK/NG judgement.
+          // Old formats have no pin diameters; preserve them verbatim.
           if(!raw.startsWith("[QC]\n")){state.legacy=raw;return;}
           const rows=[];
           for(const line of raw.slice(5).split("\n")){
-            const m=/^Groove: (.+) = (GO|NO GO)$/.exec(line);
+            const m=/^Groove: (.+) \| GO: (\d+(?:\.\d+)?) \| NO GO: (\d+(?:\.\d+)?) mm \| (OK|NG)$/.exec(line);
             if(!m){state.legacy=raw;return;}
-            rows.push({custom:true,name:m[1],result:m[2]});
+            rows.push({custom:true,name:m[1],go:m[2],nogo:m[3],result:m[4]});
           }
           if(rows.length)state.rows=rows;
           return;
@@ -775,17 +792,28 @@
         }
         state.rows.push(...parsed.filter(x=>x.custom));
       }
+      function gaugeEncodeRow(row){
+        const name=(row.name||"").trim(),go=String(row.go??"").trim().replace(",","."),nogo=String(row.nogo??"").trim().replace(",","."),result=row.result||"";
+        if(!name&&!go&&!nogo&&!result)return "";
+        if(!name||!go||!nogo||!["OK","NG"].includes(result))throw Error(mt("溝名称、GO/NO GOの径、判定を入力してください。","Nhập tên rãnh, đường kính GO/NO GO và đánh giá OK/NG."));
+        if(/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));
+        const validPin=v=>/^\d+(?:\.\d+)?$/.test(v)&&Number.isFinite(Number(v))&&Number(v)>0;
+        if(!validPin(go)||!validPin(nogo))throw Error(mt("ピン径は正の数値を入力してください。","Đường kính pin phải là số lớn hơn 0 (mm)."));
+        if(Number(go)>=Number(nogo))throw Error(mt("GO径はNO GO径より小さくしてください。","Đường kính GO phải nhỏ hơn NO GO."));
+        return "Groove: "+name+" | GO: "+go+" | NO GO: "+nogo+" mm | "+result;
+      }
       function measureEncode(key,state){
         const lines=[];
         for(const row of state.rows){
+          if(key==="gage"){const line=gaugeEncodeRow(row);if(line)lines.push(line);continue;}
           const name=(row.name||"").trim(),value=(row.value||"").trim();
           if(row.custom&&(name||row.result)&&(!name||!row.result))throw Error(key==="gage"?mt("溝名称とGO/NO GOを入力してください。","Nhập tên rãnh và chọn GO/NO GO."):mt("その他の名称と判定を入力してください。","Nhập tên kích thước khác và chọn OK/NG."));
-          if(row.result&&!(key==="gage"?["GO","NO GO"]:["OK","NG"]).includes(row.result))throw Error(mt("判定が不正です。","Kết quả không hợp lệ."));
+          if(row.result&&!["OK","NG"].includes(row.result))throw Error(mt("判定が不正です。","Kết quả không hợp lệ."));
           if(name&&/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));
           if(row.hasValue&&value&&!row.result)throw Error(mt("Rzの判定を選択してください。","Chọn OK/NG cho Rz."));
           if(row.hasValue&&value&&!/^\d+(?:[.,]\d+)?$/.test(value))throw Error(mt("Rzは数値を入力してください。","Rz phải là số (µm)."));
           if(!row.result)continue;
-          lines.push(row.custom?(key==="gage"?"Groove: ":"Other: ")+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
+          lines.push(row.custom?"Other: "+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
         }
         if(!lines.length)return state.legacy||"";
         const result="[QC]\n"+lines.join("\n");
