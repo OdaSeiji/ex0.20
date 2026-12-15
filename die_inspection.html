@@ -254,7 +254,7 @@
       .die-form-section h2{margin-bottom:6px}
       .die-fields{gap:5px 10px}
       .die-card{padding:8px 10px;margin-bottom:7px}
-      .measure-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;align-items:start}
+      .measure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;align-items:start}
       .measure-group{border:1px solid #dce4ed;border-radius:5px;padding:7px 9px;min-width:0}
       .measure-group h3{font-size:13px;margin:0 0 4px}
       .measure-row{display:flex;align-items:center;gap:5px;min-height:29px;padding:2px 0;border-top:1px solid #eef2f6}
@@ -267,18 +267,30 @@
       .measure-status button[aria-pressed=true][data-result=NG]{background:#fce7e7;border-color:#d87979;color:#a92323;font-weight:bold}
       .measure-status button[data-result="GO"],.measure-status button[data-result="NO GO"]{min-width:49px;white-space:nowrap}
       .measure-status button[aria-pressed=true][data-result="GO"],.measure-status button[aria-pressed=true][data-result="NO GO"]{background:#e5f1ff;border-color:#247ac4;color:#125a9c;font-weight:bold}
-      .measure-group.gauge-group{grid-column:1/-1}
-      .gauge-group .measure-row,.gauge-head{display:grid;grid-template-columns:minmax(100px,1fr) minmax(62px,90px) minmax(62px,90px) 94px 25px;gap:5px;align-items:center}
+      .measure-group.gauge-group{grid-column:auto;container-type:inline-size}
+      .gauge-group .measure-row,.gauge-head{display:grid;grid-template-columns:minmax(0,1fr) 56px 60px 76px 21px;gap:4px;align-items:center}
       .gauge-head{font-size:11px;color:#526a80;padding:3px 0}
       .gauge-group .measure-row input.gauge-pin{width:100%;min-width:0;margin:0;padding:3px 5px;height:28px;font-size:12px}
       .gauge-group .measure-status{justify-content:center}
-      @media(max-width:480px){.gauge-group .measure-row,.gauge-head{grid-template-columns:minmax(64px,1fr) 48px 48px 82px 23px;gap:3px}.gauge-group .measure-status button{padding:4px 5px}}
+      #measureGrid .measure-row{min-width:0}
+      #measureGrid .measure-name{min-width:0}
+      #measureGrid input.measure-value{width:76px;max-width:76px;min-width:0;flex:0 0 76px;margin:0;padding:3px 5px}
+      #measureGrid input.measure-custom{width:0;min-width:0;flex:1 1 0;margin:0;padding:3px 5px}
+      #measureGrid .gauge-group input.measure-custom,#measureGrid .gauge-group input.gauge-pin{width:100%;min-width:0;max-width:100%;margin:0;padding:3px 4px}
+      #measureGrid .gauge-group .measure-status button{padding:4px 6px;min-width:0}
+      #measureGrid .measure-remove{padding:3px 4px;flex:none}
+      .measure-tags{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 2px}
+      .measure-tag{font:inherit;font-size:11px;line-height:1.2;cursor:pointer;color:#145b94;border:1px solid #c7dceb;background:#f0f7fd;border-radius:4px;padding:4px 6px}
+      .measure-tag:hover{background:#e2effc}
+      .measure-ng-label{font-size:11px;font-weight:600;color:#a92323;flex:none;background:#fce7e7;padding:3px 6px;border-radius:3px}
+      @container (max-width:285px){.gauge-head{display:none}.gauge-group .measure-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px 21px}.gauge-group .measure-row input.measure-custom{grid-column:1/-1}.gauge-group .gauge-pin{font-size:11px}}
+      @media(max-width:480px){.gauge-group .measure-status button{padding:4px 5px}}
       .measure-add{margin-top:4px;color:#1769aa;padding:3px 7px}
       .measure-remove{padding:3px 5px}
       .measure-legacy{white-space:pre-wrap;overflow-wrap:anywhere;color:#755522;font-size:11px;background:#fff7e7;padding:5px;margin:4px 0}
       .attach-section input[type=file]{padding:4px 6px;max-width:420px}
       .die-form-actions{padding:6px 0;margin-top:6px}
-      @media(max-width:650px){.measure-grid{grid-template-columns:1fr}}
+      @media(max-width:700px){.measure-grid{grid-template-columns:minmax(0,1fr)}}
       .die-field select[data-result=NG]{border-color:#d87979;color:#a92323;background:#fff1f1}
       .die-field select[data-result=OK]{border-color:#8cbd9d;color:#17683b;background:#f1faf3}
       .preview-area,.file-list{gap:7px;margin-top:6px}
@@ -703,16 +715,17 @@
 
       const measureSpecs={
         cmm:{title:["CMM","CMM"],rows:[["Hole max","穴 最大","Lỗ max"],["Hole min","穴 最小","Lỗ min"],["Flatness","平面度","Độ phẳng"]]},
-        lm_im:{title:["LM/IM","LM/IM"],rows:[["Result","判定","Kết quả"]]},
+        lm_im:{title:["LM/IM – NG寸法","LM/IM – Kích thước NG"],rows:[]},
         gage:{title:["ゲージ（センサー溝）","Gauge – Rãnh cảm biến"],rows:[]},
         surface_roughness:{title:["表面粗さ","Độ nhám bề mặt"],rows:[["Rz","Rz","Rz",true]]},
         diesmark:{title:["Diesmark","Diesmark"],rows:[["Result","判定","Kết quả"]]}
       };
+      const cmmTags=[["Flatness","平面度","Độ phẳng"],["Parallelism","平行度","Độ song song"],["Perpendicularity","直角度","Độ vuông góc"],["Roundness","真円度","Độ tròn"]];
       const measureState={};
       const mt=(ja,vi)=>(localStorage.getItem("lang")||"ja")==="vi"?vi:ja;
       function measureInit(){
         for(const [key,spec] of Object.entries(measureSpecs)){
-          measureState[key]={rows:key==="gage"?[{custom:true,name:"",result:""}]:spec.rows.map(([id,ja,vi,value])=>({id,ja,vi,hasValue:!!value,result:"",value:""})),legacy:""};
+          measureState[key]={rows:key==="gage"?[{custom:true,name:"",result:""}]:key==="lm_im"?[{custom:true,name:"",result:"NG"}]:spec.rows.map(([id,ja,vi,value])=>id==="Flatness"?{id,custom:true,name:mt(ja,vi),result:"",initialName:mt(ja,vi)}:{id,ja,vi,hasValue:!!value,result:"",value:""}),legacy:""};
         }
         measureRender();
       }
@@ -732,7 +745,7 @@
           for(const row of state.rows){
             const line=document.createElement("div");line.className="measure-row";
             if(row.custom){
-              const input=document.createElement("input");input.className="measure-custom";input.maxLength=60;input.placeholder=key==="gage"?mt("溝名称","Tên rãnh cảm biến"):mt("測定寸法名","Tên kích thước");input.value=row.name||"";input.setAttribute("aria-label",input.placeholder);
+              const input=document.createElement("input");input.className="measure-custom";input.maxLength=60;input.placeholder=key==="gage"?mt("溝名称","Tên rãnh cảm biến"):key==="lm_im"?mt("NG寸法名","Tên kích thước NG"):mt("測定寸法名","Tên kích thước");input.value=row.name||"";input.setAttribute("aria-label",input.placeholder);
               input.oninput=()=>row.name=input.value;line.append(input);
             }else{
               const label=document.createElement("span");label.className="measure-name";label.textContent=mt(row.ja,row.vi);line.append(label);
@@ -740,27 +753,46 @@
             if(key==="gage"){
               for(const [field,label] of [["go","GO (mm)"],["nogo","NO GO (mm)"]]){
                 const input=document.createElement("input");input.className="gauge-pin";input.inputMode="decimal";input.maxLength=16;input.placeholder="Ø mm";input.value=row[field]||"";input.setAttribute("aria-label",label);
-                input.oninput=()=>row[field]=input.value;line.append(input);
+                input.title=label;input.oninput=()=>row[field]=input.value;line.append(input);
               }
             }
             if(row.hasValue){
               const input=document.createElement("input");input.className="measure-value";input.maxLength=20;input.placeholder="µm";input.value=row.value||"";input.setAttribute("aria-label","Rz (µm)");input.oninput=()=>row.value=input.value;line.append(input);
             }
+            if(key==="lm_im"){const mark=document.createElement("span");mark.className="measure-ng-label";mark.textContent="NG";line.append(mark);}else{
             const buttons=document.createElement("div");buttons.className="measure-status";
             for(const result of ["OK","NG"]){
               const b=document.createElement("button");b.type="button";b.dataset.result=result;b.textContent=result;b.setAttribute("aria-label",(row.custom?(key==="gage"?(row.name||mt("溝","Rãnh")):mt("その他","Khác")):mt(row.ja,row.vi))+" "+result);b.setAttribute("aria-pressed",String(row.result===result));
               b.onclick=()=>{row.result=row.result===result?"":result;for(const x of buttons.children)x.setAttribute("aria-pressed",String(x.dataset.result===row.result));};buttons.append(b);
             }
-            line.append(buttons);
-            if(row.custom){const del=document.createElement("button");del.type="button";del.className="measure-remove";del.textContent="×";del.setAttribute("aria-label",mt("削除","Xóa dòng"));del.onclick=()=>{state.rows=state.rows.filter(x=>x!==row);if(key==="gage"&&!state.rows.length)state.rows.push({custom:true,name:"",result:""});measureRender();};line.append(del);}
+            line.append(buttons);}
+            if(row.custom){const del=document.createElement("button");del.type="button";del.className="measure-remove";del.textContent="×";del.setAttribute("aria-label",mt("削除","Xóa dòng"));del.onclick=()=>{state.rows=state.rows.filter(x=>x!==row);if((key==="gage"||key==="lm_im")&&!state.rows.length)state.rows.push({custom:true,name:"",result:key==="lm_im"?"NG":""});measureRender();};line.append(del);}
             group.append(line);
           }
-          const add=document.createElement("button");add.type="button";add.className="measure-add";add.textContent=key==="gage"?mt("+ 溝を追加","+ Thêm rãnh"):mt("+ その他","+ Khác");add.onclick=()=>{state.rows.push({custom:true,name:"",result:""});measureRender();const current=grid.children[Object.keys(measureSpecs).indexOf(key)];const inputs=current.querySelectorAll("input.measure-custom");inputs[inputs.length-1]?.focus();};group.append(add);grid.append(group);
+          const addRow=(name="",id)=>{state.rows.push({custom:true,name,result:key==="lm_im"?"NG":"",...(id?{tag:id,initialName:name}:{})});measureRender();const current=grid.children[Object.keys(measureSpecs).indexOf(key)];const inputs=current.querySelectorAll("input.measure-custom");const last=inputs[inputs.length-1];last?.focus();if(name&&last)last.setSelectionRange(name.length,name.length);};
+          if(key==="cmm"){
+            const tags=document.createElement("div");tags.className="measure-tags";
+            for(const [id,ja,vi] of cmmTags){const tag=document.createElement("button");tag.type="button";tag.className="measure-tag";tag.textContent="#"+mt(ja,vi);tag.onclick=()=>addRow(mt(ja,vi)+" ",id);tags.append(tag);}
+            group.append(tags);
+          }
+          const add=document.createElement("button");add.type="button";add.className="measure-add";add.textContent=key==="gage"?mt("+ 溝を追加","+ Thêm rãnh"):key==="lm_im"?mt("+ NG寸法","+ Thêm kích thước NG"):mt("+ その他","+ Khác");add.onclick=()=>addRow();group.append(add);grid.append(group);
         }
       }
       function measureDecode(key,raw){
         const state=measureState[key];raw=String(raw??"");
         if(!raw)return;
+        if(key==="lm_im"){
+          // LM/IM now records NG dimensions only; retain historical mixed judgments.
+          if(!raw.startsWith("[QC]\n")){state.legacy=raw;return;}
+          const rows=[];
+          for(const line of raw.slice(5).split("\n")){
+            const m=/^Other: (.+) = NG$/.exec(line);
+            if(!m){state.legacy=raw;return;}
+            rows.push({custom:true,name:m[1],result:"NG"});
+          }
+          if(rows.length)state.rows=rows;
+          return;
+        }
         if(key==="gage"){
           // Old formats have no pin diameters; preserve them verbatim.
           if(!raw.startsWith("[QC]\n")){state.legacy=raw;return;}
@@ -790,7 +822,7 @@
           const m=/^(Hole max|Hole min|Flatness|Result|Rz): (OK|NG)(?: \(([^()\r\n]+) µm\))?$/.exec(line);
           if(m){const row=state.rows.find(x=>x.id===m[1]);row.result=m[2];row.value=m[3]||"";}
         }
-        state.rows.push(...parsed.filter(x=>x.custom));
+        state.rows.push(...parsed.filter(x=>x.custom&&!x.id));
       }
       function gaugeEncodeRow(row){
         const name=(row.name||"").trim(),go=String(row.go??"").trim().replace(",","."),nogo=String(row.nogo??"").trim().replace(",","."),result=row.result||"";
@@ -806,14 +838,16 @@
         const lines=[];
         for(const row of state.rows){
           if(key==="gage"){const line=gaugeEncodeRow(row);if(line)lines.push(line);continue;}
+          if(key==="lm_im"){const name=(row.name||"").trim();if(name){if(/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));lines.push("Other: "+name+" = NG");}continue;}
           const name=(row.name||"").trim(),value=(row.value||"").trim();
-          if(row.custom&&(name||row.result)&&(!name||!row.result))throw Error(key==="gage"?mt("溝名称とGO/NO GOを入力してください。","Nhập tên rãnh và chọn GO/NO GO."):mt("その他の名称と判定を入力してください。","Nhập tên kích thước khác và chọn OK/NG."));
+          if(row.custom&&!row.result&&row.initialName&&name===row.initialName.trim())continue;
+          if(row.custom&&(name||row.result)&&(!name||!row.result))throw Error(mt("その他の名称と判定を入力してください。","Nhập tên kích thước khác và chọn OK/NG."));
           if(row.result&&!["OK","NG"].includes(row.result))throw Error(mt("判定が不正です。","Kết quả không hợp lệ."));
           if(name&&/[\r\n]/.test(name))throw Error(mt("名称に改行は使用できません。","Tên không được xuống dòng."));
           if(row.hasValue&&value&&!row.result)throw Error(mt("Rzの判定を選択してください。","Chọn OK/NG cho Rz."));
           if(row.hasValue&&value&&!/^\d+(?:[.,]\d+)?$/.test(value))throw Error(mt("Rzは数値を入力してください。","Rz phải là số (µm)."));
           if(!row.result)continue;
-          lines.push(row.custom?"Other: "+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
+          lines.push(row.custom&&!(row.id==="Flatness"&&name===row.initialName)?"Other: "+name+" = "+row.result:row.id+": "+row.result+(row.hasValue&&value?" ("+value+" µm)":""));
         }
         if(!lines.length)return state.legacy||"";
         const result="[QC]\n"+lines.join("\n");
