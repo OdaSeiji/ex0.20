@@ -582,6 +582,33 @@
       #dieEditorTitle{font-size:18px;margin:4px 0 0;color:#233e57}
       #dieEditorClose{width:34px;height:34px;border:1px solid #d5dfe8;background:white;color:#4b657c;border-radius:5px;font-size:24px;cursor:pointer}
       #dieEditorFrame{width:100%;flex:1;min-height:0;border:0;background:#f1f5f9}
+      .preview-shell{width:min(1100px,100%);max-height:calc(100vh - 20px)}
+      .preview-header{padding:9px 14px}
+      #previewTitle{font-size:17px;margin:2px 0 0}
+      .preview-tabs{padding:5px 14px;gap:4px}
+      .preview-tabs button{padding:5px 8px;font-size:11px}
+      .preview-scroll{padding:8px 12px;min-height:0}
+      #previewDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      #previewDetails>.pv-section:first-child{grid-column:1/-1}
+      #previewDetails>.pv-section{min-width:0;margin:0;padding:8px 10px}
+      #previewDetails>.pv-section:only-child{grid-column:1/-1}
+      .preview-scroll h3{font-size:12px;margin:0 0 6px}
+      .pv-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+      #previewDetails>.pv-section:first-child .pv-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .pv-label{margin-bottom:2px}
+      .pv-value{font-size:12px;line-height:1.35}
+      .pv-field.wide .pv-value{padding:5px 7px;min-height:26px}
+      #previewAttachments{margin-top:6px;padding:8px 10px}
+      #pv_files{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
+      .pv-file{padding:3px;gap:3px}
+      .pv-file img{height:58px}
+      .pv-file-icon{height:44px;font-size:13px}
+      .preview-footer{padding:7px 12px}
+      .die-editor{width:min(1360px,calc(100vw - 16px));height:min(920px,calc(100vh - 16px))}
+      .die-editor-header{padding:6px 12px}
+      #dieEditorTitle{font-size:16px;margin:2px 0 0}
+      #dieEditorClose{height:30px;width:30px}
+      @media(max-width:650px){#previewDetails{grid-template-columns:1fr}#previewDetails>.pv-section:first-child .pv-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-scroll{padding:6px}}
     </style>
     <link rel="stylesheet" href="./css/lang_buttons.css" />
   </head>
