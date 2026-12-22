@@ -7932,13 +7932,17 @@ ORDER BY
 - 本番サーバーに ex0.20 と ex0.20-review の 2 つがあって、どっちを見ているか間違えやすい（12/14、pull したのに反映されないと思ったら review 側を見ていた）。
 - いつか一つにまとめる。まとめる前に確かめること：review 側は誰が何に使っているか（Hiệu さんの確認用？）、どのブランチを pull しているか、DB は同じか。
 
-## 型別の押出長さ・押出回数の実績 SQL（Claude、12/15、穴数で割るように直した）
+## 型別の押出長さ・押出回数の実績 SQL（Claude、12/15、12/16 に押出長さを窒化と同じ計算に変えた）
 - 期間は先頭の @from（この日から）・@to（この日の前日まで）で変える。下の例は 2026 年 4 月〜11 月。
 - 押出回数 ＝ 押出（t_press）の件数。ビレット本数 ＝ actual_billet_quantities の合計。
-- **押出長さ ＝ 時効ラックの本数 × 1本の長さ ÷ 穴数**（型から出た長さ。2 穴なら製品の長さの半分）。
-- 製品長さ ＝ 時効ラックの本数 × 1本の長さ（NG 込み、穴数で割らない）。良品長さ ＝ NG を引いた本数 × 1本の長さ（カテゴリ別・品番別の良品実績と同じ）。
-- 1本の長さ ＝ 実測の長さ first_actual_length（mm）、無ければ品番の製品長 × 1000。
-- 穴数 m_dies.hole が NULL か 0 の型は 1 穴として計算し、「穴数」の列は空のまま（手元の DB では NULL 194 型・0 が 5 型。4〜11 月の押出では 0 穴の型が 4 回だけ）。
+- **押出長さ（km）は窒化処理の距離（php/DieMaitenance/SelNitriding.php）と同じ計算**：
+  ビレットの重さ（π ×（ビレット径 inch × 25.4 ÷ 2）² × ビレット長さ × 2.70 × ビレット本数）÷ 単重（kg/m）÷ 穴数。
+  型を通ったアルミ全部（ディスカード・切り捨て・スクラップ・NG も入る）。
+  - π も SelNitriding.php と同じ 3.141459 にした（本当は 3.14159…。差は 0.004% だが、PI() にすると小数 2 桁目が窒化の画面とずれることがある）。
+  - 窒化の画面と違うところ：窒化の画面は「最後の窒化の次の日から」、この SQL は @from〜@to の期間。
+  - 穴数 m_dies.hole が NULL か 0 の型は 1 穴として計算し、「穴数」の列は空のまま（窒化の画面では 0 km になる）。単重が無い品番の型は押出長さが空。
+- 製品長さ（m）＝ 時効ラックの本数 × 1本の長さ（NG 込み、穴数で割らない）。良品長さ（m）＝ NG を引いた本数 × 1本の長さ（カテゴリ別・品番別の良品実績と同じ）。1本の長さ ＝ 実測の長さ first_actual_length（mm）、無ければ品番の製品長 × 1000。
+  - 製品長さ ÷ 穴数 は、押出長さより 1〜3 割短い（12/16、手元 4〜11 月で確認。例 DM106-V01B 押出長さ 29.28 km、製品長さ 25.62 km）。
 - 型は使えない印（is_disable = 1）の付いていないものを全部出す（期間中に押出の無い型は 0 回）。0 回の型が要らなければ、最後の ORDER BY の前に `HAVING 押出回数 > 0` を足す。
 
 ```sql
@@ -7951,9 +7955,9 @@ SELECT
     NULLIF(d.hole, 0)                              AS 穴数,
     COUNT(x.press_id)                              AS 押出回数,
     IFNULL(SUM(x.billet_qty), 0)                   AS ビレット本数,
+    ROUND(IFNULL(SUM(x.billet_kg), 0) / pn.specific_weight / IFNULL(NULLIF(d.hole, 0), 1) / 1000, 2) AS 押出長さ_km,
     IFNULL(SUM(x.work_qty), 0)                     AS 押出本数,
     IFNULL(SUM(x.ng_qty), 0)                       AS NG本数,
-    ROUND(IFNULL(SUM(x.work_qty * x.len_mm), 0) / IFNULL(NULLIF(d.hole, 0), 1) / 1000, 1) AS 押出長さ_m,
     ROUND(IFNULL(SUM(x.work_qty * x.len_mm), 0) / 1000, 1)                AS 製品長さ_m,
     ROUND(IFNULL(SUM((x.work_qty - x.ng_qty) * x.len_mm), 0) / 1000, 1)   AS 良品長さ_m,
     MIN(x.press_date_at)                           AS 最初の押出日,
@@ -7966,6 +7970,9 @@ LEFT JOIN (
         p.dies_id,
         p.press_date_at,
         IFNULL(p.actual_billet_quantities, 0)      AS billet_qty,
+        -- ビレットの重さ（kg）：窒化処理の距離と同じ（π 3.141459、径 inch → mm、長さ mm、比重 2.70）
+        3.141459 * POWER(p.billet_size * 25.4 / 2, 2) * p.billet_length * 0.001 * 2.70
+            * IFNULL(p.actual_billet_quantities, 0) / 1000 AS billet_kg,
         IFNULL(r.work_qty, 0)                      AS work_qty,
         IFNULL(q.ng_qty, 0)                        AS ng_qty,
         COALESCE(p.first_actual_length, mpn.production_length * 1000, 0) AS len_mm
@@ -7988,8 +7995,8 @@ LEFT JOIN (
       AND p.billet_size > 0
 ) x ON x.dies_id = d.id
 WHERE IFNULL(d.is_disable, 0) = 0
-GROUP BY d.id, d.die_number, pn.production_number, d.hole
-ORDER BY 押出長さ_m DESC, d.die_number;
+GROUP BY d.id, d.die_number, pn.production_number, pn.specific_weight, d.hole
+ORDER BY 押出長さ_km DESC, d.die_number;
 ```
 
 ## 型検進捗管理に「投入ビレット本数」の列（Claude、12/15）
@@ -8013,3 +8020,7 @@ ORDER BY 押出長さ_m DESC, d.die_number;
 - 本番：先に documents/2026-12-15_die_condition_unusable.sql（m_die_conditions に 4 = Unusable）、その後 git pull。
 - die_condition_manage.html のプルダウンに「使用不可」（バッジは赤）。他の画面（型検進捗一覧・金型不具合一覧・不具合進捗・金型ウォッチ）は DB の名前「Unusable」を赤のバッジで出す。
 - 気をつけること：診断の承認で「修理が要る」になると、コンディションは Trial（1）に自動で変わる（approve_diagnosis.php）。使用不可の型でも同じ。使用不可のときは診断承認での昇格（1→2→3）はしない。
+
+## 品番別良品実績：良品長さ → 良品本数（Claude、12/22）
+- pn_good_report.html の切り替えを「✅ 良品重量（kg）／🔢 良品本数」に。良品本数 ＝ 時効ラックの本数 − NG（品番ごと・月ごと）。年度平均の列は月平均の本数。
+- get_pn_good_monthly.php は length（m）をやめて count（本）を返す。

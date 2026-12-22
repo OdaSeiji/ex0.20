@@ -68,7 +68,7 @@
     <button class="btn btn-back" onclick="location.href='index.html'" data-key="btn_back">← 戻る</button>
     <div class="seg" id="metricSeg">
       <button data-metric="weight" class="active" data-key="metric_weight">✅ 良品重量（kg）</button>
-      <button data-metric="length" data-key="metric_length">📏 良品長さ（m）</button>
+      <button data-metric="count" data-key="metric_count">🔢 良品本数</button>
     </div>
     <button class="btn btn-toggle" id="btnToggleView" onclick="toggleView()">📆 月別に展開</button>
     <button class="btn btn-csv" onclick="exportCSV()" data-key="btn_csv">📥 CSV出力</button>
@@ -89,16 +89,16 @@
     const dict = {
       ja: {
         title: "🔖 品番別 良品実績",
-        subtitle: "品番ごとの月次の良品重量（kg）と良品長さ（m）",
+        subtitle: "品番ごとの月次の良品重量（kg）と良品本数",
         metric_weight: "✅ 良品重量（kg）",
-        metric_length: "📏 良品長さ（m）",
+        metric_count: "🔢 良品本数",
         col_dies: "保有型数",
         title_dies: "この品番の型の数（使えない印の付いた型は数えない）",
         btn_back: "← 戻る",
         btn_csv: "📥 CSV出力",
         btn_expand: "📆 月別に展開",
         btn_collapse: "📅 年度平均で表示",
-        note: "※ 計算は「カテゴリ別 良品実績」と同じ（重量の単位は kg）。良品長さ ＝ 良品本数 × 1本の長さ。保有型数は使えない印の付いていない型の数。過去の年度（4月〜3月）は月平均の1列にまとめ、▸ で月別に開けます。行はカテゴリ1・カテゴリ2・品番の順。",
+        note: "※ 計算は「カテゴリ別 良品実績」と同じ（重量の単位は kg）。良品本数 ＝ 時効ラックの本数 − NG。保有型数は使えない印の付いていない型の数。過去の年度（4月〜3月）は月平均の1列にまとめ、▸ で月別に開けます。行はカテゴリ1・カテゴリ2・品番の順。",
         col_cat1: "カテゴリ1",
         col_cat2: "カテゴリ2",
         col_pn: "品番",
@@ -111,20 +111,20 @@
         title_collapse: "この年度を月平均に戻す",
         title_avg_excl_current: "当年度(4月〜)の月平均。進行中の当月は除く",
         csv_name: "品番別良品重量",
-        csv_name_length: "品番別良品長さ",
+        csv_name_count: "品番別良品本数",
       },
       vi: {
         title: "🔖 Thực tế hàng tốt theo mã SP",
-        subtitle: "Trọng lượng hàng tốt (kg) và chiều dài hàng tốt (m) theo tháng, theo từng mã SP",
+        subtitle: "Trọng lượng hàng tốt (kg) và số cây tốt theo tháng, theo từng mã SP",
         metric_weight: "✅ Trọng lượng tốt (kg)",
-        metric_length: "📏 Chiều dài tốt (m)",
+        metric_count: "🔢 Số cây tốt",
         col_dies: "Số khuôn",
         title_dies: "Số khuôn của mã SP này (không tính khuôn bị đánh dấu không dùng được)",
         btn_back: "← Quay lại",
         btn_csv: "📥 Xuất CSV",
         btn_expand: "📆 Mở theo tháng",
         btn_collapse: "📅 Hiển thị TB năm",
-        note: "※ Cách tính giống trang 「Thực tế hàng tốt theo danh mục」 (trọng lượng đơn vị kg). Chiều dài tốt = số cây tốt × chiều dài 1 cây. Số khuôn là số khuôn không bị đánh dấu không dùng được. Các năm trước (tháng 4 ~ tháng 3) gộp thành 1 cột trung bình tháng, bấm ▸ để mở theo tháng. Dòng xếp theo danh mục 1, danh mục 2, mã SP.",
+        note: "※ Cách tính giống trang 「Thực tế hàng tốt theo danh mục」 (trọng lượng đơn vị kg). Số cây tốt = số cây trên giá lão hóa − NG. Số khuôn là số khuôn không bị đánh dấu không dùng được. Các năm trước (tháng 4 ~ tháng 3) gộp thành 1 cột trung bình tháng, bấm ▸ để mở theo tháng. Dòng xếp theo danh mục 1, danh mục 2, mã SP.",
         col_cat1: "Danh mục 1",
         col_cat2: "Danh mục 2",
         col_pn: "Mã SP",
@@ -137,7 +137,7 @@
         title_collapse: "Gộp lại thành TB tháng",
         title_avg_excl_current: "TB tháng của năm nay (từ tháng 4), không tính tháng đang chạy",
         csv_name: "trong_luong_hang_tot_theo_ma_sp",
-        csv_name_length: "chieu_dai_hang_tot_theo_ma_sp",
+        csv_name_count: "so_cay_hang_tot_theo_ma_sp",
       },
     };
     let currentLang = "ja";
@@ -160,8 +160,8 @@
     /* =====================================================
        データ
     ===================================================== */
-    let raw = null;   // { months, rows: [{ pn, dies, cat1Jp, cat1Vn, cat2Jp, cat2Vn, weight: {月: kg}, length: {月: m} }] }
-    let metric = "weight";   // weight = 良品重量（kg）、length = 良品長さ（m）
+    let raw = null;   // { months, rows: [{ pn, dies, cat1Jp, cat1Vn, cat2Jp, cat2Vn, weight: {月: kg}, count: {月: 本} }] }
+    let metric = "weight";   // weight = 良品重量（kg）、count = 良品本数
 
     async function loadData() {
       const res = await fetch("./php/report_php/get_pn_good_monthly.php");
@@ -314,7 +314,7 @@
       const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${metric === "length" ? t().csv_name_length : t().csv_name}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `${metric === "count" ? t().csv_name_count : t().csv_name}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
     }

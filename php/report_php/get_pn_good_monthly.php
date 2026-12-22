@@ -1,10 +1,10 @@
 <?php
-// 品番別の良品重量（kg）と良品長さ（m）の月別集計（pn_good_report.html）
+// 品番別の良品重量（kg）と良品本数の月別集計（pn_good_report.html）
 //   計算は get_category_good_monthly.php（カテゴリ別 良品実績）と同じ。重量の単位だけ kg。
 //   良品本数 ＝ 時効ラックの本数の合計 − NG の合計
 //   1本の長さ ＝ 実測の長さ first_actual_length（mm）、無ければ品番の製品長 production_length（m）× 1000
 //   良品重量（kg）＝ 良品本数 × 単重（kg/m）× 1本の長さ（mm）÷ 1,000
-//   良品長さ（m）＝ 良品本数 × 1本の長さ（mm）÷ 1,000
+//   良品本数 ＝ 時効ラックの本数 − NG（12/22 に良品長さから変えた）
 //   品番は押出した型の品番（m_dies.production_number_id）
 //   保有型数 ＝ その品番の型（m_dies）のうち、使えない印（is_disable = 1）が付いていないものの数
 header("Content-Type: application/json; charset=UTF-8");
@@ -25,11 +25,7 @@ $sql = "
             * COALESCE(p.first_actual_length, mpn.production_length * 1000)
             / 1000
         )                                        AS weight_kg,
-        SUM(
-            (IFNULL(t20.work_quantity, 0) - IFNULL(t10.total_ng, 0))
-            * COALESCE(p.first_actual_length, mpn.production_length * 1000)
-            / 1000
-        )                                        AS length_m
+        SUM(IFNULL(t20.work_quantity, 0) - IFNULL(t10.total_ng, 0)) AS good_qty
     FROM t_press p
     JOIN (
         SELECT t_press_id, SUM(work_quantity) AS work_quantity
@@ -81,11 +77,11 @@ foreach ($rows as $r) {
             "cat2Jp" => $r["cat2_jp"],
             "cat2Vn" => $r["cat2_vn"],
             "weight" => [],
-            "length" => [],
+            "count"  => [],
         ];
     }
     $groups[$key]["weight"][$mo] = round((float)$r["weight_kg"], 1);
-    $groups[$key]["length"][$mo] = round((float)$r["length_m"], 1);
+    $groups[$key]["count"][$mo]  = (int)$r["good_qty"];
 }
 
 $months = array_keys($months);
