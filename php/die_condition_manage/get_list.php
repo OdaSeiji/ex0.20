@@ -6,7 +6,8 @@ header("Content-Type: application/json; charset=UTF-8");
 $all = ($_GET["all"] ?? "") === "1";
 
 $currentYear = (int)date("Y");
-$pastYears = [$currentYear - 1, $currentYear - 2, $currentYear - 3];
+// 今年（1/1〜今日まで）と過去 3 年。今年は 12/25 に足した（それまでは去年からだった）
+$pastYears = [$currentYear, $currentYear - 1, $currentYear - 2, $currentYear - 3];
 
 $yearCaseSql = [];
 $yearSelectSql = [];

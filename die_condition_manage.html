@@ -390,7 +390,7 @@
       function yearlyGoodLabel(group) {
         return PAST_YEARS.map((y, i) => {
           const sum = group.reduce((s, d) => s + Number(d[`y${i + 1}_good_quantity`] || 0), 0);
-          return `${y}年:${sum}`;
+          return i === 0 ? `${y}年(今年):${sum}` : `${y}年:${sum}`;
         }).join(" / ");
       }
 
